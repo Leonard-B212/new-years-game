@@ -111,6 +111,10 @@
 
   /* Schwarzmarkt */
   .coat { flex: 1; background: repeating-linear-gradient(135deg, #5e1721 0 18px, #6c1b27 18px 36px); border: 3px solid var(--gold); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  /* Stoffbahnen klappen beim Öffnen vom Dealer aus nach außen auf */
+  .coat.left.coatopen { transform-origin: right center; animation: coatopen 1s 1.1s cubic-bezier(.3,1.2,.6,1) both; }
+  .coat.right.coatopen { transform-origin: left center; animation: coatopen 1s 1.1s cubic-bezier(.3,1.2,.6,1) both; }
+  @keyframes coatopen { from { transform: scaleX(0); opacity: 0 } 20% { opacity: 1 } to { transform: none; opacity: 1 } }
   .coat.left { clip-path: polygon(0 0, 100% 6%, 100% 94%, 0 100%); padding-right: 30px; }
   .coat.right { clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 94%); padding-left: 30px; }
   /* Innentasche im Jackett: Naht rundherum, Haken oben, das Item steckt drin */
@@ -165,7 +169,7 @@
   .clockstrike rect { animation: clockstrike 1.4s ease-out both; }
   @keyframes clockstrike { from { transform: rotate(var(--m)) } to { transform: rotate(0deg) } }
   .pad { position: absolute; bottom: 0; width: 280px; height: 60px; background: #2a2a30; border: 3px solid var(--gold); border-bottom: none; }
-  .liftoff { animation: liftoff 1.4s 5s ease-in-out both; }
+  .liftoff { animation: liftoff 1.1s 3.5s ease-in-out both; }
   @keyframes liftoff { 0% { transform: none } 100% { transform: translateY(-148px) } }
   .wallcover { position: absolute; inset: 0; z-index: 7; background: #0f5132; border: 6px double var(--gold); animation: wallgone .01s 1.05s both; }
   @keyframes wallgone { to { visibility: hidden } }
@@ -176,7 +180,7 @@
   .delayfw .anim-burst { animation: burstlate 1.6s 1.05s ease-out both; } .delayfw2 .anim-burst { animation: burstlate 1.4s 1.4s ease-out both; }
   @keyframes burstlate { 0% { transform: scale(.1); opacity: 0 } 1% { opacity: 1 } 70% { opacity: 1 } 100% { transform: scale(1.15); opacity: 0 } }
   .countdown { position: absolute; left: 760px; width: 560px; top: 230px; z-index: 6; text-align: center; font-family: var(--font-display); font-size: 220px; color: var(--gold); }
-  .countdown span { position: absolute; left: 0; right: 0; opacity: 0; animation: cd 1s ease-out both; }
+  .countdown span { position: absolute; left: 0; right: 0; opacity: 0; animation: cd .7s ease-out both; }
   @keyframes cd { 0% { opacity: 0; transform: scale(1.6) } 20% { opacity: 1; transform: scale(1) } 80% { opacity: 1 } 100% { opacity: 0 } }
   .shard { position: absolute; z-index: 6; background: #0f5132; border: 4px solid var(--gold); opacity: 0; animation: shard 1.5s ease-out both; }
   @keyframes shard { 0% { transform: none; opacity: 1 } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0 } }
@@ -325,11 +329,11 @@ function marketView(state, g) {
   return `<div class="head"><span class="caps">Pause · Schwarzmarkt</span><span style="display:flex;gap:30px;align-items:center">
       <span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span>${timer}</span></div><div class="rule"></div>
     <div style="display:flex;align-items:center;gap:0;flex:1;min-height:0">
-      <div class="coat left">${offer.slice(0, half).map((o, k) => ware(o, k * 2, play)).join('')}</div>
+      <div class="coat left ${play ? 'coatopen' : ''}">${offer.slice(0, half).map((o, k) => ware(o, k * 2, play)).join('')}</div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:400px">
         <div class="bubble ${play ? 'bubblein' : ''}" style="font-size:20px;text-align:center">„Psst. Ich bin Nicht-Ronny. Ich hab da was für euch …“</div>
         <div class="${play ? 'shopopen' : ''}">${ronny(300, 'ronny-bob', { dealer: true, shop: true })}</div></div>
-      <div class="coat right">${offer.slice(half).map((o, k) => ware(o, k * 2 + 1, play)).join('')}</div></div>
+      <div class="coat right ${play ? 'coatopen' : ''}">${offer.slice(half).map((o, k) => ware(o, k * 2 + 1, play)).join('')}</div></div>
     <div class="small" style="text-align:center">Kaufen am Handy · jedes Teil nur einmal · wer zuerst kommt · höchstens 2 Käufe pro Team · niemand sieht, wer was hat</div>`;
 }
 // Ansage des Dealers (Sabotage): eigenes Element über der Ansicht, übersteht das Neuzeichnen, verschwindet nach 7 s
@@ -439,7 +443,7 @@ function finaleView(state, g) {
       <div style="position:absolute;left:${hitX - 220}px;top:${hitY + 80}px;z-index:9" class="delayfw2">${firework(360, ['#e8402a', '#ffd76a'])}</div>` : '';
     return night(`<div class="pad" style="left:${RX - 140}px"></div>
       <div class="${play ? 'liftoff' : ''}" style="position:absolute;z-index:9;left:${RX - 150}px;top:${NH - 560}px;${play ? '' : 'transform:translateY(-148px)'}">${ronny(420, '', { boss: true, sack: true })}</div>
-      <div class="countdown">${play ? '<span style="animation-delay:2s">3</span><span style="animation-delay:3s">2</span><span style="animation-delay:4s">1</span>' : ''}</div>
+      <div class="countdown">${play ? '<span style="animation-delay:1.5s">3</span><span style="animation-delay:2.2s">2</span><span style="animation-delay:2.9s">1</span>' : ''}</div>
       ${pieces}${blast}`, false);
   }
 
