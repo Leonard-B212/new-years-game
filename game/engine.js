@@ -37,6 +37,9 @@ class Engine {
     this.state = Object.assign(initialState(), store.load() || {});
     // Alter Spielstand ohne Spieldaten (vor der Phasen-Engine) → zurück in die Lobby
     if (this.state.phase !== 'lobby' && !this.state.game) this.state.phase = 'lobby';
+    // Ältere Spielstände um neue Felder ergänzen
+    const cur = this.state.game && this.state.game.cur;
+    if (cur) { cur.betDrafts = cur.betDrafts || {}; cur.selections = cur.selections || {}; }
     this.presence = new Map();
     this.deadlineTimer = null;
     this.botTimers = [];
@@ -100,6 +103,8 @@ class Engine {
       me.lockedBet = cur.lockedBets[teamId] ?? null;
       me.side = cur.lockedSide[teamId] || null;
       me.answer = cur.answers[teamId] ? cur.answers[teamId].value : null;
+      me.selection = cur.selections[teamId] ?? null;
+      me.betDraft = cur.betDrafts[teamId] || null;
       me.raise = cur.raises[teamId] || null;
       if (cur.result) me.result = cur.result.teams[teamId] || null;
     }
@@ -174,8 +179,22 @@ class Engine {
   }
 
   // Einsatz + optionale Seitenwette, änderbar bis die Wettphase endet
-  placeBet(teamId, { amount = 0, side = null } = {}) {
+  placeBet(teamId, input = {}) {
     const g = this.requireStep('bet');
+    g.cur.bets[teamId] = this.validateBet(teamId, input);
+    this.commit();
+    this.maybeAdvanceEarly();
+  }
+
+  // Entwurf: wird still gespeichert und gilt, falls die Zeit abläuft, bevor bestätigt wurde
+  draftBet(teamId, input = {}) {
+    const g = this.state.game;
+    if (this.state.phase !== 'playing' || !g || g.step !== 'bet') return; // Entwürfe nie mit Fehler beantworten
+    try { g.cur.betDrafts[teamId] = this.validateBet(teamId, input); } catch { /* ungültige Entwürfe ignorieren */ }
+    this.store.save(this.state);
+  }
+
+  validateBet(teamId, { amount = 0, side = null } = {}) {
     const t = this.team(teamId);
     const a = Math.floor(Number(amount) || 0);
     if (a < 0 || a > t.chips) throw new GameError(`Einsatz muss zwischen 0 und ${t.chips} liegen.`);
@@ -188,9 +207,7 @@ class Engine {
       if (sa > t.chips - a) throw new GameError('So viele Chips hast du nicht.');
       sb = { target, pick: side.pick, amount: sa };
     }
-    g.cur.bets[teamId] = { amount: a, side: sb };
-    this.commit();
-    this.maybeAdvanceEarly();
+    return { amount: a, side: sb };
   }
 
   answer(teamId, raw) {
@@ -203,6 +220,15 @@ class Engine {
     g.cur.answers[teamId] = { value, at: Date.now() };
     this.commit();
     this.maybeAdvanceEarly();
+  }
+
+  // Auswahl ohne Abgeben: zählt automatisch, wenn die Zeit abläuft
+  select(teamId, raw) {
+    const g = this.state.game;
+    if (this.state.phase !== 'playing' || !g || g.step !== 'question' || g.cur.answers[teamId]) return;
+    const q = this.slot();
+    try { g.cur.selections[teamId] = TYPES[q.type].parseAnswer(q, raw, g.cur); } catch { return; }
+    this.store.save(this.state);
   }
 
   raise(teamId, choice) {
@@ -254,6 +280,7 @@ class Engine {
       const type = TYPES[this.slot().type];
       const leaving = g.step;
       if (leaving === 'bet') this.lockBets();
+      if (leaving === 'question') this.lockSelections();
       if (leaving === 'raise') this.applyRaises();
       let next = type.steps[type.steps.indexOf(leaving) + 1];
       // Nachlegen überspringen, wenn niemand etwas gesetzt hat
@@ -280,8 +307,8 @@ class Engine {
     const type = TYPES[q.type];
     g.cur = {
       prep: type.prepare ? type.prepare(q) : {},
-      bets: {}, lockedBets: {}, lockedSide: {}, oddsPreview: null,
-      answers: {}, raises: {}, result: null,
+      bets: {}, betDrafts: {}, lockedBets: {}, lockedSide: {}, oddsPreview: null,
+      answers: {}, selections: {}, raises: {}, result: null,
     };
     this.enterStep(type.steps[0]);
   }
@@ -323,11 +350,20 @@ class Engine {
     return odds;
   }
 
+  // Nicht abgegebene Auswahl wird zur Antwort, zählt aber als langsamste
+  lockSelections() {
+    const cur = this.state.game.cur;
+    const now = Date.now();
+    for (const [id, value] of Object.entries(cur.selections)) {
+      if (!cur.answers[id]) cur.answers[id] = { value, at: now, auto: true };
+    }
+  }
+
   lockBets() {
     const g = this.state.game;
     const cur = g.cur;
     for (const t of this.state.teams) {
-      const b = cur.bets[t.id] || { amount: 0, side: null };
+      const b = cur.bets[t.id] || cur.betDrafts[t.id] || { amount: 0, side: null };
       const amount = Math.min(b.amount, t.chips);
       t.chips -= amount;
       cur.lockedBets[t.id] = amount;

@@ -118,3 +118,28 @@ test('Ablauf bis zum Ende', () => {
   assert.equal(e.state.phase, 'end');
   e.clearTimers();
 });
+
+test('Auswahl ohne Abgeben zählt bei Zeitablauf, aber als langsamste', () => {
+  const { e, a, b, g } = setup();
+  e.control('next'); // Trivia
+  e.select(a.id, 1); // richtig, aber nicht abgegeben
+  e.answer(b.id, 1); // richtig und abgegeben
+  assert.equal(g().step, 'question'); // Alpha hat noch nicht abgegeben
+  e.control('next'); // Zeit vorbei
+  assert.equal(g().step, 'reveal');
+  assert.equal(e.team(b.id).chips, 130); // Beta war schneller
+  assert.equal(e.team(a.id).chips, 120); // Alphas Auswahl zählt als Platz 2
+  e.clearTimers();
+});
+
+test('Wett-Entwurf gilt, wenn nicht bestätigt wurde', () => {
+  const { e, a, b, g } = setup();
+  e.control('next'); e.answer(a.id, 3); e.answer(b.id, 3);
+  e.control('next'); e.control('next'); // → bet
+  e.draftBet(a.id, { amount: 15 });
+  e.placeBet(b.id, { amount: 0 });
+  e.control('next'); // Zeit vorbei
+  assert.equal(g().cur.lockedBets[a.id], 15);
+  assert.equal(e.team(a.id).chips, 85);
+  e.clearTimers();
+});
