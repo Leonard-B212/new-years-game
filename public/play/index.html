@@ -67,6 +67,16 @@
   .ans.on { background: var(--ivory); color: var(--bg); border-color: var(--gold); }
   .ans.on .l { color: var(--burgundy); }
   .months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .months .choice { padding: 18px 6px; font-size: 18px; }
+  .qtext { flex: 1; min-height: 110px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 30px; font-weight: 700; line-height: 1.25; padding: 8px 4px; }
+  .agrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .agrid .ans { flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 118px; padding: 12px 8px; gap: 6px; position: relative; }
+  .agrid .ans .l { position: absolute; left: 10px; top: 8px; width: auto; font-size: 18px; }
+  .agrid .ans .t { font-size: 28px; line-height: 1.2; }
+  .alist { display: flex; flex-direction: column; gap: 10px; }
+  .alist .ans { min-height: 64px; }
+  .sorthint { color: var(--text-muted); font-size: 13px; letter-spacing: .1em; }
+  .sortrow { min-height: 58px; }
   .sortrow { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--gold-dim); padding: 8px 8px 8px 14px; font-size: 18px; }
   .sortrow .lbl { flex: 1; }
   .sortrow .sbtn { min-width: 46px; padding: 8px 0; }
@@ -537,6 +547,13 @@ function betView(g) {
 }
 
 // ---------- Fragen ----------
+// Antworten: kurze als 2×2-Kacheln, lange untereinander
+function answerGrid(options, order, sel, attr, disabled, gone = []) {
+  const tiles = options.length <= 4 && options.every((o) => String(o).length <= 22);
+  return `<div class="${tiles ? 'agrid' : 'alist'}">${order.map((i) => `<button class="choice ans ${sel === i ? 'on' : ''} ${gone.includes(i) ? 'gone' : ''}" data-${attr}="${i}" ${disabled(i) ? 'disabled' : ''}>
+      <span class="l">${LETTERS[i]}</span><span class="t">${esc(options[i])}</span></button>`).join('')}</div>`;
+}
+
 function questionView(g) {
   const q = g.question;
   const d = draftFor(g);
@@ -544,14 +561,13 @@ function questionView(g) {
   const fx = (me.market && me.market.fx) || {};
   const fogged = fx.fogUntil && serverNow() < fx.fogUntil;
   const wrap = (html) => `<div class="qwrap ${fogged ? 'fog' : ''}" id="qwrap">${html}</div>`;
-  const head = `<div class="big" style="font-weight:700">${esc(q.text)}</div>`;
+  // Frage mittig im oberen Bereich, Antworten unten im Daumenbereich
+  const head = `<div class="qtext">${esc(q.text)}</div>`;
   if (g.type === 'trivia') {
     const sel = answered ? me.answer : d.opt;
     const gone = (me.market && me.market.fifty) || [];
     const order = fx.jelly && !answered ? jellyOrder(q.options.length) : q.options.map((_, i) => i);
-    return wrap(head + order.map((i) => [q.options[i], i]).map(([o, i]) => `<button class="choice ans ${sel === i ? 'on' : ''} ${gone.includes(i) ? 'gone' : ''}" data-opt="${i}" ${answered || gone.includes(i) ? 'disabled' : ''}>
-      <span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join(''))
-      + '<div class="grow"></div>'
+    return wrap(head + answerGrid(q.options, order, sel, 'opt', (i) => answered || gone.includes(i), gone))
       + (answered ? '<button class="btn full locked" disabled>✓ Abgegeben</button>'
         : `           <button class="btn full" id="sendAns" ${sel === null || sel === undefined ? 'disabled' : ''}>Abgeben</button>`);
   }
@@ -560,21 +576,21 @@ function questionView(g) {
   const hint = '';
   if (g.type === 'estimate') {
     return wrap(`${head}<input id="est" class="input" inputmode="decimal" ${dis} ${answered ? `value="${esc(me.answer)}"` : ''} placeholder="Zahl${q.unit ? ` in ${esc(q.unit)}` : ''}" style="font-size:28px;text-align:center">`)
-      + `<div class="grow"></div>${hint}${btn}`;
+      + `${hint}${btn}`;
   }
   if (g.type === 'timeline') {
     const m = answered ? me.answer : d.month;
     const order = fx.jelly && !answered ? jellyOrder(q.months.length) : q.months.map((_, i) => i);
     return wrap(`${head}<div class="months">${order.map((i) => `<button class="choice ${m === i + 1 ? 'on' : ''}" data-month="${i + 1}" ${dis}>${esc(q.months[i].slice(0, 3))}</button>`).join('')}</div>`)
-      + `<div class="grow"></div>${hint}${btn}`;
+      + `${hint}${btn}`;
   }
   if (g.type === 'sort') {
     if (answered) d.sort = me.answer.slice();
     if (!d.sort) d.sort = Array.isArray(me.selection) ? me.selection.slice() : q.items.map((it) => it.id);
     const label = (id) => q.items.find((it) => it.id === id).label;
-    return wrap(`${head}<p class="muted" style="margin:0">Oben = zuerst</p>${d.sort.map((id, i) => `<div class="sortrow"><span class="lbl">${i + 1}. ${esc(label(id))}</span>
+    return wrap(`${head}<div class="sorthint">↑ zuerst</div>${d.sort.map((id, i) => `<div class="sortrow"><span class="lbl">${i + 1}. ${esc(label(id))}</span>
       <button class="sbtn" data-up="${i}" ${i === 0 || answered ? 'disabled' : ''}>▲</button><button class="sbtn" data-down="${i}" ${i === d.sort.length - 1 || answered ? 'disabled' : ''}>▼</button></div>`).join('')}`)
-      + `<div class="grow"></div>${hint}${btn}`;
+      + `${hint}${btn}`;
   }
   return head;
 }
@@ -626,9 +642,9 @@ function finaleView(g) {
     const answered = mine.answer !== null && mine.answer !== undefined;
     const sel = answered ? mine.answer : d.opt;
     const stake = (f.phase === 'question' ? f.stakes : f.allInStakes || {})[id] || 0;
-    return `${info(f.phase === 'question' ? `${fmt(stake)} Chips geladen` : `${fmt(stake)} Chips gesetzt`)}<div class="big" style="font-weight:700">${esc(q.text)}</div>
-      ${q.options.map((o, i) => `<button class="choice ans ${sel === i ? 'on' : ''}" data-fopt="${i}" ${answered ? 'disabled' : ''}><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}
-      <div class="grow"></div>${answered ? '<button class="btn full locked" disabled>✓ Abgegeben</button>'
+    return `${info(f.phase === 'question' ? `${fmt(stake)} Chips geladen` : `${fmt(stake)} Chips gesetzt`)}<div class="qtext">${esc(q.text)}</div>
+      ${answerGrid(q.options, q.options.map((_, i) => i), sel, 'fopt', () => answered)}
+      ${answered ? '<button class="btn full locked" disabled>✓ Abgegeben</button>'
         : `
            <button class="btn full" id="finAns" ${sel === null || sel === undefined ? 'disabled' : ''}>Abgeben</button>`}`;
   }
