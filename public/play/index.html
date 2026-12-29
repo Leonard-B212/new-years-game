@@ -68,7 +68,7 @@
 <div id="rotate">📱 Bitte das Handy hochkant halten.</div>
 <script type="module">
 import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown } from '/shared/net.js';
-import { chip, ronny, sparks, once } from '/shared/ui.js';
+import { chip, ronny, sparks, once, towerFor } from '/shared/ui.js';
 
 const TOKEN_KEY = 'nyg_token';
 // Testmodus (/play?test): Jeder Tab merkt sich sein eigenes Team, ohne App-Pflicht
@@ -292,21 +292,23 @@ function chainView(g) {
   const s = ch.status[id];
   const pot = ch.pots[id];
   const prev = ch.cards[ch.cards.length - 1];
-  const potBox = (label, cls = '') => `<div class="card" style="text-align:center"><p class="muted caps" style="margin:0">${label}</p>
-    <div class="huge ${cls}" style="color:var(--gold)">${fmt(pot)}</div></div>`;
+  const meT = state.teams.find((t) => t.id === id) || me.team;
+  const tower = (o = {}) => towerFor(meT, ch, `${g.round}/${g.slot}`, { width: 84, disc: 9, ...o });
+  const potBox = (label) => `<div class="card" style="display:flex;align-items:flex-end;justify-content:center;gap:22px">${tower()}
+    <div style="padding-bottom:6px"><p class="muted caps" style="margin:0">${label}</p><div class="huge" style="color:var(--gold)">${fmt(pot)}</div></div></div>`;
   const info = `<p class="muted" style="margin:0">${esc(g.category)} · Glied ${ch.link} von ${ch.links}</p>`;
   if (s === 'cashed') {
     const p = ch.payouts[id];
-    return `${info}<div class="center"><p class="muted caps">Kassiert</p><div class="huge plus ${once(`cc/${g.slot}`, 'anim-pop')}">+${fmt(p.amount)}</div>
+    return `${info}<div class="center">${tower()}<p class="muted caps">Kassiert</p><div class="huge plus ${once(`cc/${g.slot}`, 'anim-pop')}">+${fmt(p.amount)}</div>
       <p class="muted">Schaut zu, wie weit die anderen sich trauen.</p></div>`;
   }
   if (s === 'lost') {
-    return `${info}<div class="center"><p class="muted caps">Raus</p><div class="huge minus"><s>${fmt(pot)}</s></div>
+    return `${info}<div class="center">${tower()}<p class="muted caps">Raus</p><div class="huge minus"><s>${fmt(pot)}</s></div>
       <p class="muted">Der Topf ist im Jackpot. Schaut zu, wie es weitergeht.</p></div>`;
   }
   if (ch.phase === 'flip') {
     const ok = ch.last && ch.last.correct[id];
-    return `${info}<div class="center"><p class="big" style="margin:0">${esc(prev.label)}: <b>${fmt(prev.value)}</b> ${esc(ch.unit)}</p>
+    return `${info}<div class="center"><p class="big" style="margin:0">${esc(prev.label)}: <b>${fmt(prev.value)}</b> ${esc(ch.unit)}</p>${tower()}
       <div class="huge ${ok ? 'plus' : 'minus'} ${once(`cf/${g.slot}/${ch.link}`, 'anim-pop')}" style="margin-top:12px">${ok ? 'Richtig!' : 'Falsch'}</div>
       <p class="muted">Topf jetzt ${fmt(pot)} Chips</p></div>`;
   }
@@ -324,7 +326,7 @@ function chainView(g) {
   }
   // decide
   const more = Math.round(pot * 1.5);
-  return `${info}${potBox('Richtig! Euer Topf')}
+  return `${info}${potBox('Euer Topf')}
     <button class="choice ${d.value === 'cash' ? 'on' : ''}" data-cpick="cash" ${dis} style="font-size:20px;justify-content:center">Kassieren (+${fmt(pot)})</button>
     <button class="choice ${d.value === 'go' ? 'on' : ''}" data-cpick="go" ${dis} style="font-size:20px;justify-content:center">Weiter (richtig: ${fmt(more)})</button>
     <p class="muted" style="margin:0">Weiter heißt: Bei der nächsten Karte falsch, und der ganze Topf ist weg.</p>

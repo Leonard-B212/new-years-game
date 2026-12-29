@@ -73,10 +73,13 @@
   .pc.back .lb { background: var(--ivory); color: var(--bg); padding: 6px 4px; border-radius: 6px; }
   .pc.back .q { font-family: var(--font-display); font-size: 64px; color: var(--gold); }
   .ctable { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
-  .crow { background: var(--bg); border: 1px solid var(--gold-dim); padding: 12px 16px; display: flex; align-items: center; gap: 14px; font-size: 22px; }
+  .crow { background: var(--bg); border: 1px solid var(--gold-dim); padding: 10px 16px; display: flex; align-items: flex-end; gap: 14px; font-size: 22px; }
+  .crow .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-bottom: 4px; }
+  .crow .line1 { display: flex; align-items: center; gap: 10px; }
+  .crow .line2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
   .crow .n { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .crow .pot { font-family: var(--font-display); color: var(--gold); font-size: 30px; }
-  .crow.out { opacity: .45; }
+  .crow.out .info { opacity: .5; }
   .crow .st { font-size: 17px; color: var(--text-muted); text-align: right; white-space: nowrap; }
 
   /* Ergebnis- und Ranglisten */
@@ -117,7 +120,7 @@
 </div>
 <script type="module">
 import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown } from '/shared/net.js';
-import { chip, ronny, ronnyLine, sparks, once } from '/shared/ui.js';
+import { chip, ronny, ronnyLine, sparks, once, towerFor } from '/shared/ui.js';
 
 const view = document.getElementById('view');
 let joinUrl = '';
@@ -259,8 +262,9 @@ function chainTeams(state, g) {
     else st = sub.has(t.id) ? 'eingeloggt' : ch.phase === 'decide' ? 'überlegt …' : 'tippt …';
     if (ch.phase !== 'guess' && ch.last && ch.last.correct[t.id] === false) st = `${arrow(ch.last.picks[t.id])} <span class="minus">✗ raus</span>`;
     const pot = s === 'lost' ? `<s>${fmt(ch.pots[t.id])}</s>` : fmt(ch.pots[t.id]);
-    return `<div class="crow ${s === 'in' ? '' : 'out'}">${C(state, t, 40, sub.has(t.id) ? once(`cl/${g.slot}/${ch.link}/${ch.phase}/${t.id}`, 'anim-drop') : '')}
-      <span class="n">${esc(t.name)}</span><span class="pot">${pot}</span><span class="st">${st}</span></div>`;
+    return `<div class="crow ${s === 'in' ? '' : 'out'}">${towerFor(t, ch, `${g.round}/${g.slot}`, { width: 54, disc: 7 })}
+      <div class="info"><div class="line1">${C(state, t, 32, sub.has(t.id) ? once(`cl/${g.slot}/${ch.link}/${ch.phase}/${t.id}`, 'anim-drop') : '')}<span class="n">${esc(t.name)}</span></div>
+        <div class="line2"><span class="pot">${pot}</span><span class="st">${st}</span></div></div></div>`;
   }).join('')}</div>`;
 }
 

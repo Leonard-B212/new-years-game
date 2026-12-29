@@ -90,3 +90,48 @@ export function once(key, cls) {
   played.add(key);
   return cls;
 }
+
+// Chipturm für Töpfe (Höher oder tiefer): wächst mit dem Topf, in den Farben des Team-Chips.
+// pot 20 → 3 Chips, jede ×1,5 zwei Chips mehr. grown = Chips, die gerade neu dazukommen (fallen rein).
+export function towerDiscs(pot) {
+  if (!pot || pot <= 0) return 0;
+  return Math.max(1, Math.min(16, Math.round(3 + 2 * Math.log(pot / 20) / Math.log(1.5))));
+}
+// falling: Turm fliegt auseinander (Topf verloren), empty: nur noch der leere Teller
+// Wie der Turm eines Teams gerade aussehen soll (gleich auf Beamer und Handy)
+export function towerFor(team, ch, slotKey, opts = {}) {
+  const id = team.id;
+  const s = ch.status[id];
+  const pot = ch.pots[id];
+  const last = ch.phase !== 'guess' ? ch.last : null;
+  const key = `tower/${slotKey}/${ch.link}/${id}`;
+  if (s === 'lost') {
+    // Beim ersten Zeichnen nach dem Verlust fliegt der Turm auseinander, danach bleibt der leere Teller
+    const falling = !!(last && last.correct[id] === false && once(key, 'x'));
+    return chipTower(team, pot, { ...opts, falling, empty: !falling });
+  }
+  const grew = last && last.correct[id] === true && s !== 'cashed';
+  const grown = grew && once(key, 'x') ? towerDiscs(pot) - towerDiscs(Math.round(pot / 1.5)) : 0;
+  return chipTower(team, pot, { ...opts, grown, cls: s === 'cashed' ? 'cashed' : '' });
+}
+
+export function chipTower(team, pot, { width = 48, disc = 7, grown = 0, cls = '', falling = false, empty = false } = {}) {
+  const s = chipStyle(team);
+  const n = empty ? 0 : towerDiscs(pot);
+  const H = 16 * disc + disc; // feste Höhe, damit nichts springt
+  const ry = disc * 0.45;
+  let g = '';
+  for (let i = 0; i < n; i++) {
+    const y = H - (i + 1) * disc - ry;
+    const isNew = i >= n - grown;
+    // Streifen am Rand wie beim Pokerchip
+    const stripes = [0.12, 0.38, 0.62, 0.88].map((f) => `<rect x="${f * width - width * 0.05}" y="${ry}" width="${width * 0.1}" height="${disc - 1}" fill="${s.stripe}"/>`).join('');
+    const anim = falling ? `tfly${i % 3}` : isNew ? 'tnew' : '';
+    const delay = falling ? (n - i) * 0.05 : isNew ? (i - (n - grown)) * 0.12 : 0;
+    g += `<g transform="translate(0 ${y})"><g class="${anim}" style="animation-delay:${delay}s">
+      <rect x="0" y="${ry}" width="${width}" height="${disc - 1}" rx="2" fill="${s.base}"/>${stripes}
+      <ellipse cx="${width / 2}" cy="${ry}" rx="${width / 2}" ry="${ry}" fill="${s.base}" stroke="${s.stripe}" stroke-width="1"/></g></g>`;
+  }
+  if (!n) g = `<ellipse cx="${width / 2}" cy="${H - ry - 1}" rx="${width / 2}" ry="${ry}" fill="none" stroke="${s.stripe}" stroke-opacity=".4" stroke-dasharray="3 3"/>`;
+  return `<svg class="tower ${cls}" width="${width}" height="${H}" viewBox="0 0 ${width} ${H}" style="overflow:visible;flex:none" aria-hidden="true">${g}</svg>`;
+}

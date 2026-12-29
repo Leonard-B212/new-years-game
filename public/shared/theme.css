@@ -84,6 +84,15 @@ button { font: inherit; }
 @keyframes flipdown { from { transform: perspective(700px) rotateX(180deg) } to { transform: perspective(700px) rotateX(0) } }
 .anim-flipup { animation: flipup .8s ease-out both; backface-visibility: hidden; }
 .anim-flipdown { animation: flipdown .8s ease-out both; backface-visibility: hidden; }
+/* Chipturm: neue Chips fallen rein, verlorener Turm kippt um, kassierter leuchtet */
+@keyframes tdrop { 0% { transform: translateY(-60px); opacity: 0 } 70% { opacity: 1 } 100% { transform: translateY(0); opacity: 1 } }
+.tower .tnew { animation: tdrop .45s ease-in both; }
+@keyframes tfly0 { to { transform: translate(-40px, -120px) rotate(-200deg); opacity: 0 } }
+@keyframes tfly1 { to { transform: translate(10px, -150px) rotate(160deg); opacity: 0 } }
+@keyframes tfly2 { to { transform: translate(45px, -110px) rotate(240deg); opacity: 0 } }
+.tower .tfly0, .tower .tfly1, .tower .tfly2 { transform-box: fill-box; transform-origin: center; animation: .9s ease-in both; }
+.tower .tfly0 { animation-name: tfly0 } .tower .tfly1 { animation-name: tfly1 } .tower .tfly2 { animation-name: tfly2 }
+.tower.cashed { filter: drop-shadow(0 0 8px rgba(212,175,55,.8)); }
 @keyframes fadeup { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .anim-drop { animation: drop .6s ease-out both; }
 .anim-pop { animation: pop .6s ease-out both; }
