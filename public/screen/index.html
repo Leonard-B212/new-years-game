@@ -113,6 +113,9 @@
   .coat { flex: 1; background: repeating-linear-gradient(135deg, #5e1721 0 18px, #6c1b27 18px 36px); border: 3px solid var(--gold); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
   .coat.left { clip-path: polygon(0 0, 100% 6%, 100% 94%, 0 100%); padding-right: 30px; }
   .coat.right { clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 94%); padding-left: 30px; }
+  /* Innentasche im Jackett: Naht rundherum, Haken oben, das Item steckt drin */
+  .pocket { position: relative; border: 2px dashed rgba(212,175,55,.75); border-radius: 4px 4px 16px 16px; background: rgba(40,8,13,.55); padding: 8px 8px 10px; }
+  .pocket::before { content: ''; position: absolute; left: 50%; top: -11px; width: 16px; height: 12px; margin-left: -8px; border: 3px solid var(--gold); border-bottom: none; border-radius: 10px 10px 0 0; }
   .ware { position: relative; background: var(--ivory); color: var(--bg); border-radius: 8px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; border: 2px solid var(--gold); }
   .ware .ic { font-size: 40px; width: 52px; text-align: center; }
   .ware .lb { font-weight: 800; font-size: 22px; }
@@ -248,8 +251,8 @@ function resultTable(state, g) {
 // ---------- Schwarzmarkt ----------
 function ware(o) {
   const i = ITEM_INFO[o.item] || { icon: '?', label: o.item, kind: '' };
-  return `<div class="ware ${o.sold ? 'sold' : ''}"><span class="ic">${i.icon}</span><div><div class="kd">${esc(i.kind)}</div><div class="lb">${esc(i.label)}</div></div>
-    <span class="pr">${fmt(o.price)}</span>${o.sold ? `<span class="stamp"><span class="${once(`sold/${o.id}`, 'anim-pop')}" style="display:inline-block">VERKAUFT</span></span>` : ''}</div>`;
+  return `<div class="pocket"><div class="ware ${o.sold ? 'sold' : ''}"><span class="ic">${i.icon}</span><div><div class="kd">${esc(i.kind)}</div><div class="lb">${esc(i.label)}</div></div>
+    <span class="pr">${fmt(o.price)}</span>${o.sold ? `<span class="stamp"><span class="${once(`sold/${o.id}`, 'anim-pop')}" style="display:inline-block">VERKAUFT</span></span>` : ''}</div></div>`;
 }
 function marketView(state, g) {
   const offer = g.market.offer;
@@ -260,7 +263,7 @@ function marketView(state, g) {
     <div style="display:flex;align-items:center;gap:0;flex:1;min-height:0">
       <div class="coat left">${offer.slice(0, half).map(ware).join('')}</div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:330px">
-        <div class="bubble" style="font-size:20px;text-align:center">„Psst. Ich bin auf keinen Fall Ronny. Ich hab da was für euch …“</div>
+        <div class="bubble" style="font-size:20px;text-align:center">„Psst. Ich bin Nicht-Ronny. Ich hab da was für euch …“</div>
         ${ronny(330, 'ronny-bob', { dealer: true })}</div>
       <div class="coat right">${offer.slice(half).map(ware).join('')}</div></div>
     <div class="small" style="text-align:center">Kaufen am Handy · jedes Teil nur einmal · wer zuerst kommt · höchstens 2 Käufe pro Team · niemand sieht, wer was hat</div>`;

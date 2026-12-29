@@ -1,5 +1,5 @@
 'use strict';
-// Schwarzmarkt. Der Dealer („auf-keinen-Fall-Ronny“) öffnet in jeder Pause vor dem Roulette.
+// Schwarzmarkt. Der Dealer Nicht-Ronny öffnet in jeder Pause vor dem Roulette.
 //
 // Schritt 'market': 6 zufällige Items aus dem Pool, jedes nur einmal (wer zuerst kauft).
 // Käufe sind geheim, die Chips gehen an den Dealer (nicht in den Jackpot).
