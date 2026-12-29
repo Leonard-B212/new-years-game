@@ -53,6 +53,9 @@
   .sortrow .sbtn { min-width: 46px; padding: 8px 0; }
   .done { color: var(--good); font-weight: 700; }
   .btn.full { width: 100%; padding: 17px; font-size: 16px; }
+  .breakdown { width: 100%; margin-top: 14px; text-align: left; font-size: 14px; }
+  .bdrow { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; }
+  .bdrow.total { border-top: 1px solid var(--gold); margin-top: 6px; padding-top: 9px; color: var(--gold); }
   /* Eingeloggt: Knopf und Eingaben grau, ein Tipp auf den Knopf löst wieder */
   .btn.locked { background: transparent; color: var(--good); border: 1px solid var(--good); }
   .sbtn:disabled, .pchip:disabled, .choice:disabled, .input:disabled { opacity: .4; }
@@ -64,7 +67,7 @@
 <span class="status"><span id="dot" class="dot"></span></span>
 <div id="rotate">📱 Bitte das Handy hochkant halten.</div>
 <script type="module">
-import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer } from '/shared/net.js';
+import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown } from '/shared/net.js';
 import { chip, ronny, sparks, once } from '/shared/ui.js';
 
 const TOKEN_KEY = 'nyg_token';
@@ -297,11 +300,14 @@ function revealView(g) {
   if (g.type === 'timeline') solText = sol.monthName;
   if (g.type === 'sort') solText = `${r.detail.hits} von ${r.detail.of} richtig`;
   const key = `rev/${g.round}/${g.slot}`;
+  const bd = breakdown(r);
   return `<div class="center"><p class="muted caps">${r.correct ? 'Richtig!' : 'Auflösung'}</p>
     <div class="big">${esc(solText)}</div>
     <div class="huge ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''} ${once(key, 'anim-pop')}" style="margin-top:16px;font-size:64px">${signed(r.delta)}</div>
     ${r.delta > 0 && once(key + '/s', 'x') ? sparks(12, 100) : ''}
-    ${r.side ? `<p class="muted">Seitenwette ${r.side.win ? `gewonnen: +${fmt(r.side.payout)}` : 'verloren'}</p>` : ''}</div>`;
+    <p class="muted" style="margin:0">Gewinn nach Abzug eurer Einsätze</p>
+    ${bd.lines.length ? `<div class="card breakdown">${bd.lines.map((l) => `<div class="bdrow"><span>${esc(l.label)}</span><b class="${l.tone}">${l.value}</b></div>`).join('')}
+      ${bd.payout > 0 ? `<div class="bdrow total"><span>Jetzt aufs Konto</span><b>${fmt(bd.payout)} Chips</b></div>` : ''}</div>` : ''}</div>`;
 }
 
 // ---------- Eingaben verdrahten ----------

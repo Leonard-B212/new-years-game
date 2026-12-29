@@ -80,3 +80,26 @@ export function formatAnswer(game, value) {
     default: return String(value);
   }
 }
+
+// Aufschlüsselung eines Ergebnisses: was gesetzt war, was zurückkam.
+// delta ist immer netto (Kontostand nachher minus vorher), payout ist das,
+// was bei der Auflösung aufs Konto fließt (Einsätze wurden vorher schon abgezogen).
+export function breakdown(r) {
+  const lines = [];
+  if (r.base > 0) lines.push({ label: 'Antwort', value: `+${fmt(r.base)}`, tone: 'plus' });
+  if (r.folded) {
+    const back = Math.floor(r.folded / 2);
+    lines.push({ label: `Ausgestiegen: ${fmt(r.folded)} gesetzt, ${fmt(back)} zurück`, value: signed(back - r.folded), tone: 'minus' });
+  } else if (r.bet > 0) {
+    const net = r.returned - r.bet;
+    const label = r.returned > 0 ? `Einsatz ${fmt(r.bet)} → ${fmt(r.returned)} zurück` : `Einsatz ${fmt(r.bet)} verloren`;
+    lines.push({ label, value: signed(net), tone: net > 0 ? 'plus' : net < 0 ? 'minus' : '' });
+  }
+  if (r.side) {
+    const net = r.side.payout - r.side.amount;
+    const label = r.side.win ? `Seitenwette ${fmt(r.side.amount)} → ${fmt(r.side.payout)} zurück` : `Seitenwette ${fmt(r.side.amount)} verloren`;
+    lines.push({ label, value: signed(net), tone: net > 0 ? 'plus' : 'minus' });
+  }
+  const payout = (r.base || 0) + (r.folded ? 0 : r.returned || 0) + (r.side ? r.side.payout : 0);
+  return { lines, payout };
+}
