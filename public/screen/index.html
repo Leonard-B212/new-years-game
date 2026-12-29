@@ -120,7 +120,7 @@
 </div>
 <script type="module">
 import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown } from '/shared/net.js';
-import { chip, ronny, ronnyLine, sparks, once, towerFor, bomb } from '/shared/ui.js';
+import { chip, ronny, ronnyLine, sparks, once, towerFor, bomb, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
 const view = document.getElementById('view');
 let joinUrl = '';
@@ -226,6 +226,51 @@ function resultTable(state, g) {
       <td class="num deco ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''}" style="font-size:28px">${signed(r.delta)}</td></tr>`;
   }).join('');
   return `<table class="res">${rows}</table>`;
+}
+
+// ---------- Raketen-Roulette ----------
+function rBall(n, size = 44) {
+  return `<span style="display:inline-flex;width:${size}px;height:${size}px;border-radius:50%;background:${R_FILL[rColor(n)]};border:2px solid var(--gold);
+    align-items:center;justify-content:center;font-family:var(--font-display);font-size:${Math.round(size * 0.45)}px;color:var(--ivory);flex:none">${n}</span>`;
+}
+
+function rouletteView(state, g) {
+  const r = g.roulette;
+  const res = r.result;
+  const spinning = r.phase === 'spin';
+  // Rad: dreht in der Spin-Phase einmal animiert, sonst steht es auf der letzten Zahl
+  const angle = res ? wheelAngle(res.wheelIndex) - (spinning ? 360 * 6 : 0) : 0;
+  const wheel = rouletteWheel(500, angle, { spin: spinning && !!once(`spin/${g.round}/${r.spin}`, 'x'), seconds: r.spinSeconds });
+  const history = r.history.length ? `<div style="display:flex;gap:8px;align-items:center"><span class="caps small" style="margin-right:6px">Zuletzt</span>${r.history.map((n) => rBall(n, 38)).join('')}</div>` : '';
+  let side = '';
+  if (r.phase === 'result') {
+    const rows = state.teams.map((t) => {
+      const p = res.payouts[t.id];
+      if (!p) return '';
+      return `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td><td class="small">gesetzt ${fmt(p.staked)}</td>
+        <td class="num deco ${p.delta > 0 ? 'plus' : p.delta < 0 ? 'minus' : ''}" style="font-size:30px">${signed(p.delta)}</td></tr>`;
+    }).join('');
+    side = `<div style="display:flex;align-items:center;gap:24px">${rBall(res.number, 120)}<div><h1 class="title ${once(`rres/${g.round}/${r.spin}`, 'anim-pop')}" style="font-size:64px">${res.number === 0 ? 'Null!' : 'Die ' + res.number}</h1>
+        <div class="subtitle">${rDescribe(res.number)}</div></div></div>
+      ${rows ? `<table class="res">${rows}</table>` : '<div class="subtitle">Niemand hat gesetzt.</div>'}`;
+  } else {
+    const rows = state.teams.map((t) => {
+      const mine = r.bets[t.id];
+      if (!mine) return '';
+      const total = Object.values(mine).reduce((s, a) => s + a, 0);
+      return `<tr><td><span class="who">${C(state, t, 36, once(`rb/${g.round}/${r.spin}/${t.id}`, 'anim-drop'))}${esc(t.name)}</span></td>
+        <td class="small">${Object.entries(mine).map(([k, a]) => `${esc(rLabel(k))} <b style="color:var(--gold)">${fmt(a)}</b>`).join(' · ')}</td>
+        <td class="num deco" style="color:var(--gold)">${fmt(total)}</td></tr>`;
+    }).join('');
+    side = `<h1 class="title" style="font-size:70px">${spinning ? 'Rien ne va plus!' : 'Faites vos jeux!'}</h1>
+      <div class="subtitle">${spinning ? 'Die Rakete dreht …' : 'Setzt am Handy: Farbe, Gerade/Ungerade, Hälften, Dutzende oder eine Zahl.'}</div>
+      ${rows ? `<table class="res">${rows}</table>` : `<div class="subtitle" style="color:var(--gold-soft)">Noch keine Einsätze.</div>`}
+      <div class="small">Zahl ×36 · Dutzend ×3 · alles andere ×2 · Null: nur die Zahl 0 gewinnt</div>`;
+  }
+  return `<div class="head"><span class="caps">Pause · Raketen-Roulette${r.spin ? ` · Drehung ${r.spin}` : ''}</span>
+      <span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span></div><div class="rule"></div>
+    <div style="flex:1;display:flex;gap:60px;align-items:center;min-height:0;padding-top:50px">${wheel}
+      <div style="flex:1;display:flex;flex-direction:column;gap:18px;min-width:0">${side}</div></div>${history}`;
 }
 
 // ---------- Zündschnur ----------
@@ -410,6 +455,9 @@ function render(state) {
     case 'chain':
       body = chainView(state, g);
       break;
+    case 'roulette':
+      view.innerHTML = table(rouletteView(state, g)) + strip(state, g);
+      return;
     case 'fuse':
       body = fuseView(state, g);
       break;

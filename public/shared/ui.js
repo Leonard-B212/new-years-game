@@ -146,3 +146,40 @@ export function bomb(size = 220, extraClass = 'bomb-tick') {
     <circle cx="92" cy="118" r="70" fill="#151519" stroke="#d4af37" stroke-width="3"/>
     <ellipse cx="66" cy="90" rx="18" ry="11" transform="rotate(-35 66 90)" fill="#f5efe0" opacity=".18"/></svg>`;
 }
+
+// ---------- Raketen-Roulette ----------
+const R_RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+export const R_WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+export const rColor = (n) => (n === 0 ? 'green' : R_RED.has(n) ? 'red' : 'black');
+export const R_FILL = { red: '#9e1b2a', black: '#151519', green: '#0f5132' };
+const R_LABELS = { red: 'Rot', black: 'Schwarz', even: 'Gerade', odd: 'Ungerade', low: '1–18', high: '19–36', d1: '1–12', d2: '13–24', d3: '25–36' };
+export const rLabel = (key) => (key.startsWith('n:') ? key.slice(2) : R_LABELS[key] || key);
+export const rDescribe = (n) => (n === 0 ? 'Null' : `${rColor(n) === 'red' ? 'Rot' : 'Schwarz'} · ${n % 2 ? 'Ungerade' : 'Gerade'}`);
+
+// Rad mit Raketen-Zeiger. angle = aktuelle Drehung; spinFrom gesetzt → dreht animiert von dort
+export function wheelAngle(index) {
+  const step = 360 / 37;
+  return -(index * step + step / 2);
+}
+export function rouletteWheel(size, angle, { spin = false, seconds = 7 } = {}) {
+  const step = 360 / 37;
+  const c = 200, R = 190, r = 140;
+  const pt = (rad, a) => { const t = (a - 90) * Math.PI / 180; return `${(c + rad * Math.cos(t)).toFixed(2)} ${(c + rad * Math.sin(t)).toFixed(2)}`; };
+  const segs = R_WHEEL.map((n, i) => {
+    const a0 = i * step, a1 = (i + 1) * step, am = a0 + step / 2;
+    const tp = pt(165, am).split(' ');
+    return `<path d="M ${pt(r, a0)} L ${pt(R, a0)} A ${R} ${R} 0 0 1 ${pt(R, a1)} L ${pt(r, a1)} A ${r} ${r} 0 0 0 ${pt(r, a0)} Z" fill="${R_FILL[rColor(n)]}" stroke="#d4af37" stroke-width="1"/>
+      <text x="${tp[0]}" y="${tp[1]}" transform="rotate(${am} ${tp[0]} ${tp[1]})" fill="#f5efe0" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Josefin Sans, sans-serif">${n}</text>`;
+  }).join('');
+  const style = `transform:rotate(${angle}deg);` + (spin ? `--to:${angle}deg;animation:wheelspin ${seconds - 0.5}s cubic-bezier(.12,.6,.18,1) both` : '');
+  return `<div style="position:relative;width:${size}px;height:${size}px;flex:none">
+    <svg width="${size}" height="${size}" viewBox="0 0 400 400" style="position:absolute;inset:0"><circle cx="200" cy="200" r="198" fill="#2a1d0e" stroke="#d4af37" stroke-width="4"/>
+      <g class="wheel" style="transform-origin:200px 200px;${style}">${segs}
+        <circle cx="200" cy="200" r="138" fill="#0f5132" stroke="#d4af37" stroke-width="3"/>
+        <circle cx="200" cy="200" r="100" fill="none" stroke="#d4af37" stroke-opacity=".5" stroke-width="2"/>
+        ${[0, 45, 90, 135].map((a) => `<rect x="196" y="70" width="8" height="260" rx="4" fill="#d4af37" transform="rotate(${a} 200 200)"/>`).join('')}
+        <circle cx="200" cy="200" r="24" fill="#d4af37"/></g></svg>
+    <svg width="${size * 0.09}" height="${size * 0.135}" viewBox="0 0 40 60" style="position:absolute;left:50%;top:${-size * 0.115}px;transform:translateX(-50%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))">
+      <path d="M20 58 L8 30 C6 16 12 6 20 2 C28 6 34 16 32 30 Z" fill="#f5efe0" stroke="#d4af37" stroke-width="2"/>
+      <path d="M20 2 C25 6 28 10 29 15 L11 15 C12 10 15 6 20 2Z" fill="#7a1f2b"/><circle cx="20" cy="26" r="4" fill="#1d4e89"/></svg></div>`;
+}

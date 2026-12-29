@@ -115,6 +115,10 @@ wss.on('connection', (ws, req) => {
           engine.unbet(c.teamId);
         } else if (msg.t === 'unanswer' && c.teamId) {
           engine.unanswer(c.teamId);
+        } else if (msg.t === 'rouletteBet' && c.teamId) {
+          engine.rouletteBet(c.teamId, msg.field, msg.amount);
+        } else if (msg.t === 'rouletteClear' && c.teamId) {
+          engine.rouletteClear(c.teamId);
         } else if (msg.t === 'fusePass' && c.teamId) {
           engine.fusePass(c.teamId);
         } else if (msg.t === 'chainSelect' && c.teamId) {
