@@ -3,7 +3,7 @@
 // danach wird gespeichert und an alle Clients verteilt.
 //
 // Ablauf: lobby → playing (Runde → Slot → Schritt) → end
-// Schritte: roundIntro → [Schritte des Fragetyps] → … → roundEnd
+// Schritte: roundIntro → [Schritte des Fragetyps] → … → roundEnd → roulette (Pause, nicht nach der letzten Runde)
 //   Höher oder tiefer: announce → chain (Unterphasen in game/chain.js) → reveal
 //   Zündschnur: announce → fuse (game/fuse.js) → reveal
 //   Wett-Fragen: announce → bet → question → raise → reveal
@@ -12,13 +12,14 @@ const crypto = require('crypto');
 const { TYPES } = require('./types');
 const { chainMethods } = require('./chain');
 const { fuseMethods } = require('./fuse');
+const { rouletteMethods } = require('./roulette');
 
 const MAX_TEAMS = 6;
 const START_CHIPS = 100;
 // Teamfarben = Pokerchip-Designs (siehe public/shared/ui.js)
 const TEAM_COLORS = ['#7a1f2b', '#1d4e89', '#0f5132', '#0b0b0d', '#f5efe0', '#4b2a6b'];
 const BOT_NAMES = ['Bot Böller', 'Bot Wunderkerze', 'Bot Bleigießer', 'Bot Sektkorken', 'Bot Knallfrosch', 'Bot Tischfeuerwerk'];
-const TIMED_STEPS = ['bet', 'question', 'raise', 'chain', 'fuse'];
+const TIMED_STEPS = ['bet', 'question', 'raise', 'chain', 'fuse', 'roulette'];
 
 function initialState() {
   return {
@@ -75,6 +76,10 @@ class Engine {
     const base = {
       round: g.round + 1, rounds: rounds.length, step: g.step, deadline: g.deadline, jackpot: g.jackpot,
     };
+    if (g.step === 'roulette') {
+      base.roulette = this.roulettePublic();
+      return base;
+    }
     if (g.step === 'roundIntro' || g.step === 'roundEnd') {
       base.slotsOverview = (rounds[g.round] || { slots: [] }).slots.map((sl) => TYPES[sl.type].label);
       return base;
@@ -302,13 +307,19 @@ class Engine {
         this.state.phase = 'end';
         g.step = null;
         g.deadline = null;
-      } else {
-        g.round += 1;
-        g.slot = 0;
+      } else if (this.content.settings.roulette !== false) {
+        // Pause: Raketen-Roulette, der Moderator entscheidet, wann es weitergeht
+        g.step = 'roulette';
         g.cur = null;
-        g.step = 'roundIntro';
-        g.deadline = null;
+        this.rouletteStart();
+        this.resumeTimers();
+      } else {
+        this.nextRound();
       }
+    } else if (g.step === 'roulette') {
+      if (this.rouletteAdvance()) { this.resumeTimers(); this.commit(); return; }
+      g.roulette.phase = 'closed';
+      this.nextRound();
     } else {
       const type = TYPES[this.slot().type];
       const leaving = g.step;
@@ -334,6 +345,15 @@ class Engine {
       }
     }
     this.commit();
+  }
+
+  nextRound() {
+    const g = this.state.game;
+    g.round += 1;
+    g.slot = 0;
+    g.cur = null;
+    g.step = 'roundIntro';
+    g.deadline = null;
   }
 
   enterSlot() {
@@ -367,7 +387,7 @@ class Engine {
   // Alle haben gehandelt → nicht auf den Timer warten
   maybeAdvanceEarly() {
     const g = this.state.game;
-    if (!g || !TIMED_STEPS.includes(g.step)) return;
+    if (!g || !TIMED_STEPS.includes(g.step) || g.step === 'roulette') return;
     if (g.step === 'chain') {
       const active = this.chainActive();
       if (g.cur.chain.phase !== 'flip' && active.length && active.every((id) => g.cur.chain.locked[id])) this.advance();
@@ -494,7 +514,8 @@ class Engine {
     if (this.state.phase !== 'playing' || !g || !TIMED_STEPS.includes(g.step)) return;
     const keyOf = (h) => `${h.round}/${h.slot}/${h.step}`
       + (h.step === 'chain' && h.cur.chain ? `/${h.cur.chain.link}/${h.cur.chain.phase}` : '')
-      + (h.step === 'fuse' && h.cur.fuse ? `/${h.cur.fuse.passes}` : '');
+      + (h.step === 'fuse' && h.cur.fuse ? `/${h.cur.fuse.passes}` : '')
+      + (h.step === 'roulette' && h.roulette ? `/${h.roulette.spin}/${h.roulette.phase}` : '');
     const key = keyOf(g);
     const still = () => { const h = this.state.game; return h && keyOf(h) === key; };
     // Bei der Zündschnur ist der Knall-Zeitpunkt geheim und steht nicht in g.deadline
@@ -514,6 +535,7 @@ class Engine {
     const g = this.state.game;
     const t = this.team(teamId);
     if (!t) return;
+    if (g.step === 'roulette') { try { this.rouletteBot(teamId); } catch (e) { if (!(e instanceof GameError)) console.error('[bot]', e); } return; }
     const q = this.slot();
     try {
       if (g.step === 'fuse') {
@@ -584,6 +606,8 @@ class Engine {
       case 'removeBots':
         s.teams = s.teams.filter((t) => !t.isBot);
         break;
+      case 'rouletteAgain':
+        return this.rouletteAgain();
       case 'fusePass':
         return this.fusePass(); // speichert selbst
       case 'fuseBack':
@@ -598,6 +622,6 @@ class Engine {
   }
 }
 
-Object.assign(Engine.prototype, chainMethods, fuseMethods);
+Object.assign(Engine.prototype, chainMethods, fuseMethods, rouletteMethods);
 
 module.exports = { Engine, GameError, MAX_TEAMS, START_CHIPS };

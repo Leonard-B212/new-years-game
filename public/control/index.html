@@ -45,7 +45,7 @@ const NEXT_LABEL = {
 };
 const STEP_NAME = {
   roundIntro: 'Rundenstart', announce: 'Ansage', bet: 'Wetten', question: 'Frage', raise: 'Nachlegen oder aussteigen',
-  reveal: 'Auflösung', roundEnd: 'Zwischenstand', fuse: 'Zündschnur brennt',
+  reveal: 'Auflösung', roundEnd: 'Zwischenstand', fuse: 'Zündschnur brennt', roulette: 'Pause · Raketen-Roulette',
 };
 
 // Spielsteuerung. Zeigt bewusst KEINE Lösungen vor der Auflösung, der Moderator spielt mit.
@@ -62,7 +62,9 @@ function gameCard() {
   const waiting = timed ? state.teams.filter((t) => need.includes(t.id) && !sub.has(t.id)).map((t) => esc(t.name)) : [];
   let label = NEXT_LABEL[g.step] || 'Weiter';
   if (g.step === 'reveal' && g.slot === g.slots) label = 'Zum Zwischenstand';
-  if (g.step === 'roundEnd') label = g.round === g.rounds ? 'Spiel beenden' : 'Nächste Runde';
+  if (g.step === 'roundEnd') label = g.round === g.rounds ? 'Spiel beenden' : 'Zur Pause (Roulette)';
+  const rl = g.step === 'roulette' ? g.roulette : null;
+  if (rl) label = rl.phase === 'bet' ? 'Rien ne va plus · drehen' : rl.phase === 'spin' ? 'Kugel liegt' : `Pause beenden · Runde ${g.round + 1}`;
   if (g.step === 'announce' && g.type === 'chain') label = 'Kette starten';
   if (g.step === 'announce' && g.type === 'fuse') label = 'Lunte zünden';
   const fz = g.step === 'fuse' ? g.fuse : null;
@@ -77,7 +79,9 @@ function gameCard() {
     ${g.question && g.step !== 'reveal' ? `<div style="margin:6px 0">${esc(g.question.text)}</div>` : ''}
     ${timed ? `<div class="muted">${waiting.length ? `Warten auf: ${waiting.join(', ')}` : 'Alle fertig'}</div>` : ''}
     <div class="muted">Jackpot: <span class="chip-count">${g.jackpot}</span></div>
-    ${fz ? `<div style="margin:8px 0">Kategorie: <b>${esc(g.category)}</b> · Bombe bei <b>${esc((state.teams.find((t) => t.id === fz.holder) || {}).name || '?')}</b></div>
+    ${rl ? `<div class="muted" style="margin:6px 0">${rl.phase === 'bet' ? `${Object.keys(rl.bets).length} von ${state.teams.length} Teams haben gesetzt` : rl.phase === 'result' ? `Ergebnis: ${rl.result.number}` : 'Rad dreht …'}</div>` : ''}
+    ${rl && rl.phase === 'result' ? `<button class="btn" data-act="rouletteAgain" style="width:100%;margin-top:6px;padding:18px;font-size:20px">Nochmal drehen</button>
+      <button class="btn secondary" data-act="next" style="width:100%;margin-top:8px">${label}</button></div>` : fz ? `<div style="margin:8px 0">Kategorie: <b>${esc(g.category)}</b> · Bombe bei <b>${esc((state.teams.find((t) => t.id === fz.holder) || {}).name || '?')}</b></div>
       <button class="btn" data-act="fusePass" style="width:100%;margin-top:6px;padding:18px;font-size:20px">Gültig · weitergeben</button>
       <button class="btn secondary" data-act="fuseBack" style="width:100%;margin-top:8px" ${fz.canBack ? '' : 'disabled'}>Ungültig · Bombe zurück</button>
       <button class="btn secondary" data-act="next" style="width:100%;margin-top:8px">${label}</button></div>`

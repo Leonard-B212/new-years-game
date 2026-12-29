@@ -57,6 +57,15 @@
   .bdrow { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; }
   .bdrow.total { border-top: 1px solid var(--gold); margin-top: 6px; padding-top: 9px; font-size: 16px; }
   /* Eingeloggt: Knopf und Eingaben grau, ein Tipp auf den Knopf löst wieder */
+  /* Roulette-Tisch */
+  .rchips { display: flex; gap: 8px; justify-content: center; }
+  .rchips button { width: 54px; height: 54px; border-radius: 50%; font-weight: 800; font-size: 15px; border: 4px dashed var(--ivory); background: var(--surface); color: var(--ivory); }
+  .rchips button.on { background: var(--gold); color: var(--bg); border-color: var(--bg); }
+  .rout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .rnums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .rf { position: relative; padding: 11px 2px; border: 1px solid var(--gold-dim); color: var(--ivory); background: var(--surface); font-weight: 700; font-size: 15px; border-radius: 4px; }
+  .rnums .rf { padding: 9px 0; font-size: 15px; }
+  .rf .amt { position: absolute; right: -4px; top: -7px; background: var(--gold); color: var(--bg); border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 800; }
   .btn.locked { background: transparent; color: var(--good); border: 1px solid var(--good); }
   .sbtn:disabled, .pchip:disabled, .choice:disabled, .input:disabled { opacity: .4; }
   .choice.on:disabled { opacity: 1; }
@@ -68,7 +77,7 @@
 <div id="rotate">📱 Bitte das Handy hochkant halten.</div>
 <script type="module">
 import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown } from '/shared/net.js';
-import { chip, ronny, sparks, once, towerFor, bomb } from '/shared/ui.js';
+import { chip, ronny, sparks, once, towerFor, bomb, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
 const TOKEN_KEY = 'nyg_token';
 // Testmodus (/play?test): Jeder Tab merkt sich sein eigenes Team, ohne App-Pflicht
@@ -170,6 +179,7 @@ function draw() {
 
   let body = '';
   switch (g.step) {
+    case 'roulette': body = rouletteView(g); break;
     case 'roundIntro':
       body = `<div class="center">${ronny(160)}<div class="huge" style="color:var(--gold)">Runde ${g.round}</div><p class="muted">Schaut auf den Beamer.</p></div>`; break;
     case 'roundEnd': {
@@ -275,6 +285,41 @@ function questionView(g) {
       <div class="grow"></div>${hint}${btn}`;
   }
   return head;
+}
+
+// ---------- Raketen-Roulette ----------
+let rChip = 10; // gewählter Chipwert (nur Eingabehilfe)
+function rouletteView(g) {
+  const r = g.roulette;
+  const mine = r.bets[me.team.id] || {};
+  const staked = Object.values(mine).reduce((s, a) => s + a, 0);
+  const amt = (k) => (mine[k] ? `<span class="amt">${fmt(mine[k])}</span>` : '');
+  if (r.phase === 'result') {
+    const n = r.result.number;
+    const p = r.result.payouts[me.team.id];
+    return `<div class="center"><p class="muted caps">Drehung ${r.spin}</p>
+      <div style="width:110px;height:110px;border-radius:50%;background:${R_FILL[rColor(n)]};border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:54px">${n}</div>
+      <p class="big">${rDescribe(n)}</p>
+      ${p ? `<div class="huge ${p.delta > 0 ? 'plus' : p.delta < 0 ? 'minus' : ''} ${once(`rr/${g.round}/${r.spin}`, 'anim-pop')}">${signed(p.delta)}</div>
+        ${p.delta > 0 && once(`rr/${g.round}/${r.spin}/s`, 'x') ? sparks(12, 100) : ''}` : '<p class="muted">Ihr habt diesmal nicht gesetzt.</p>'}
+      <p class="muted">Gleich geht es weiter, der Croupier entscheidet.</p></div>`;
+  }
+  if (r.phase !== 'bet') {
+    return `<div class="center"><div class="huge" style="font-size:40px;color:var(--gold)">Rien ne va plus!</div><p class="muted">Schaut auf den Beamer.</p>
+      ${staked ? `<div class="card" style="width:100%">${Object.entries(mine).map(([k, a]) => `<div class="bdrow"><span>${esc(rLabel(k))}</span><b>${fmt(a)}</b></div>`).join('')}</div>` : '<p class="muted">Ihr habt nichts gesetzt.</p>'}</div>`;
+  }
+  const outs = ['red', 'black', 'even', 'odd', 'low', 'high', 'd1', 'd2', 'd3'];
+  const style = (k) => (k === 'red' ? `background:${R_FILL.red}` : k === 'black' ? `background:${R_FILL.black}` : '');
+  const nums = Array.from({ length: 36 }, (_, i) => i + 1);
+  return `<p class="muted" style="margin:0">Pause · Raketen-Roulette · freiwillig</p>
+    <div class="rchips">${[5, 10, 25, 50].map((v) => `<button data-rchip="${v}" class="${rChip === v ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <p class="muted" style="margin:0;text-align:center">Chip wählen, dann aufs Feld tippen. Mehrmals tippen legt mehr drauf.</p>
+    <div class="rout">${outs.map((k) => `<button class="rf" data-rfield="${k}" style="${style(k)}">${esc(rLabel(k))}${amt(k)}</button>`).join('')}</div>
+    <button class="rf" data-rfield="n:0" style="background:${R_FILL.green}">0${amt('n:0')}</button>
+    <div class="rnums">${nums.map((n) => `<button class="rf" data-rfield="n:${n}" style="background:${R_FILL[rColor(n)]}">${n}${amt(`n:${n}`)}</button>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span>Gesetzt: <b class="chip-count">${fmt(staked)}</b> von ${fmt(me.team.chips)}</span>
+      <button class="btn secondary" id="rClear" ${staked ? '' : 'disabled'} style="padding:10px 14px">Zurücknehmen</button></div>
+    <p class="muted" style="margin:0">Zahl ×36 · Dutzend ×3 · sonst ×2. Bei Null gewinnt nur die 0.</p>`;
 }
 
 // ---------- Zündschnur ----------
@@ -431,6 +476,10 @@ function bind(g) {
   const est = document.getElementById('est');
   if (est) est.oninput = () => sendDraft({ t: 'select', value: est.value });
   $$('[data-raise]', (el) => net.send({ t: 'raise', choice: el.dataset.raise }));
+  $$('[data-rchip]', (el) => { rChip = Number(el.dataset.rchip); render(); });
+  $$('[data-rfield]', (el) => { error = ''; net.send({ t: 'rouletteBet', field: el.dataset.rfield, amount: rChip }); });
+  const rc = document.getElementById('rClear');
+  if (rc) rc.onclick = () => { error = ''; net.send({ t: 'rouletteClear' }); };
   const fp = document.getElementById('fusePass');
   if (fp) fp.onclick = () => { error = ''; fuseSent = `${g.slot}/${g.fuse.passes}`; net.send({ t: 'fusePass' }); render(); };
   // Höher oder tiefer: auswählen (zählt bei Zeitablauf), einloggen, wieder lösen

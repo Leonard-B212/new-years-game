@@ -308,3 +308,64 @@ test('Zündschnur: Bots geben weiter, der Timer lässt es knallen', async () => 
   assert.equal(e.state.game.jackpot, 30);
   e.clearTimers();
 });
+
+test('Raketen-Roulette: Pause zwischen den Runden, Auszahlung, Verluste in den Jackpot', () => {
+  const rc = { title: 'Test', settings: {}, rounds: [
+    { slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] },
+    { slots: [{ type: 'trivia', text: 'U?', options: ['a', 'b'], correct: 0 }] }] };
+  const e = new Engine(store, rc);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  e.control('start');
+  const g = () => e.state.game;
+  e.control('next'); e.control('next'); e.control('next'); // Intro → Frage → Auflösung → Zwischenstand
+  assert.equal(g().step, 'roundEnd');
+  e.control('next');
+  assert.equal(g().step, 'roulette');
+  assert.equal(g().roulette.phase, 'bet');
+  e.rouletteBet(a.id, 'red', 10);
+  e.rouletteBet(a.id, 'n:7', 5);
+  e.rouletteBet(a.id, 'n:7', 5); // addiert sich
+  assert.throws(() => e.rouletteBet(b.id, 'red', 500), GameError);
+  assert.throws(() => e.rouletteBet(b.id, 'n:37', 5), GameError);
+  e.rouletteBet(b.id, 'black', 20);
+  const rnd = Math.random;
+  Math.random = () => 7.5 / 37; // → 7 (rot, ungerade)
+  e.control('next'); // Rien ne va plus
+  Math.random = rnd;
+  assert.equal(g().roulette.phase, 'spin');
+  assert.equal(e.team(a.id).chips, 80);
+  assert.throws(() => e.rouletteBet(a.id, 'red', 5), GameError);
+  e.control('next'); // Kugel liegt
+  assert.equal(g().roulette.result.number, 7);
+  assert.equal(e.team(a.id).chips, 80 + 20 + 360);
+  assert.equal(e.team(b.id).chips, 80);
+  assert.equal(g().jackpot, 20);
+  e.control('rouletteAgain');
+  assert.equal(g().roulette.phase, 'bet');
+  e.control('next'); e.control('next'); // ohne Einsätze drehen
+  assert.deepEqual(g().roulette.history.length, 2);
+  e.control('next'); // Pause vorbei
+  assert.equal(g().step, 'roundIntro');
+  assert.equal(g().round, 1);
+  e.clearTimers();
+});
+
+test('Raketen-Roulette: Bots setzen, Drehung endet von selbst', async () => {
+  const rc = { title: 'Test', settings: {}, rounds: [{ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] }, { slots: [{ type: 'trivia', text: 'U?', options: ['a', 'b'], correct: 0 }] }] };
+  const e = new Engine(store, rc, () => {}, { botDelay: [5, 10] });
+  e.control('addBot'); e.control('addBot'); e.control('addBot'); e.control('addBot');
+  e.control('start');
+  e.control('next'); e.control('next'); e.control('next'); e.control('next');
+  await new Promise((r) => setTimeout(r, 60));
+  const r = e.state.game.roulette;
+  assert.ok(Object.keys(r.bets).length >= 1);
+  const before = e.state.teams.reduce((s, t) => s + t.chips, 0) + e.state.game.jackpot;
+  e.control('next');
+  r.result && (e.state.game.deadline = Date.now()); // Animation nicht abwarten
+  e.control('next');
+  assert.equal(r.phase, 'result');
+  const after = e.state.teams.reduce((s, t) => s + t.chips, 0) + e.state.game.jackpot;
+  assert.ok(after >= before - 0); // nichts geht verloren außer an den Jackpot, Gewinne kommen von der Bank
+  e.clearTimers();
+});

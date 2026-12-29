@@ -178,6 +178,19 @@ Ronny ruft zwischen Fragen zufällig Ereignisse aus (Chance pro Frage, Moderator
 ### 7.5 Raketen-Roulette (Pause)
 Echtes Roulette mit Raketen-Design: Rot/Schwarz, Gerade/Ungerade, Zahl. Freiwillige Einsätze, Kugel rollt animiert auf dem Beamer. Open end.
 
+**Umgesetzt (Raketen-Roulette):**
+- Kommt nach jeder Runde außer der letzten, direkt nach dem Zwischenstand. Abschaltbar mit `"roulette": false` in `settings`.
+- Europäisches Rad 0–36. Statt einer Kugel zeigt eine Rakete oben die Zahl.
+- Felder und Auszahlung (inklusive Einsatz):
+  - Zahl ×36
+  - Dutzend (1–12, 13–24, 25–36) ×3
+  - Rot/Schwarz, Gerade/Ungerade, 1–18/19–36 ×2
+  - Bei 0 gewinnt nur die Zahl 0.
+- Handy: Chip wählen (5/10/25/50) und auf Felder tippen. Mehrmals tippen legt mehr drauf, „Zurücknehmen“ nimmt alles zurück. Die Einsätze sind offen und stehen auf dem Beamer.
+- Der Moderator sagt „Rien ne va plus“, das Rad dreht 7 s, dann wird ausgezahlt. Danach „Nochmal drehen“ oder „Pause beenden“.
+- Verlorene Einsätze wandern in den Jackpot.
+- Bots setzen zufällig.
+
 ## 8. Finale – entschieden: Variante B
 
 ~~Variante A – reines All-In~~ (verworfen): Letzte Frage, jedes Team setzt verdeckt einen beliebigen Teil seiner Chips. Richtig = Einsatz × 2. Wer mehr hat, kann mehr setzen, also bleibt Erspieltes wertvoll, aber die Verfolger können überholen.
@@ -205,7 +218,8 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 **Stufe 2 – Specials**
 - [x] Höher oder tiefer (Kette)
 - [x] Zündschnur
-- [ ] Raketen-Roulette (Pause) + Ronnys Rundenregel
+- [x] Raketen-Roulette (Pause)
+- [ ] Ronnys Rundenregel
 - [ ] Finale: Endgegner „Ronny hebt ab“ + All-In
 
 **Stufe 3 – Secret-Mechaniken** (jede einzeln ausarbeiten)
