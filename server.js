@@ -68,6 +68,8 @@ const clients = new Set(); // { ws, role, teamId, authed }
 const store = new Store(DATA_FILE);
 const content = loadContent(CONTENT_FILE);
 console.log(`[server] Fragen geladen: ${content.rounds.length} Runden aus ${CONTENT_FILE}`);
+// Für automatische Tests: keine Zufallsereignisse
+if (process.env.NO_EVENTS) content.settings.events = false;
 const engine = new Engine(store, content, () => broadcast());
 
 function send(c, msg) { if (c.ws.readyState === 1) c.ws.send(JSON.stringify(msg)); }
@@ -115,6 +117,8 @@ wss.on('connection', (ws, req) => {
           engine.unbet(c.teamId);
         } else if (msg.t === 'unanswer' && c.teamId) {
           engine.unanswer(c.teamId);
+        } else if (msg.t === 'eventInput' && c.teamId) {
+          engine.eventInput(c.teamId, msg.value || {});
         } else if (msg.t === 'buyItem' && c.teamId) {
           engine.buyItem(c.teamId, msg.offer);
         } else if (msg.t === 'useItem' && c.teamId) {

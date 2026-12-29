@@ -198,11 +198,22 @@ Ronny zieht eine Regel für die Runde, z. B.: „Doppelte Einsätze“, „Seite
 - Alle Regeln aus: `"rules": false` in `settings`.
 - Anzeige: Regelkarte beim Rundenstart auf Beamer und Handy, danach als Hinweis oben. Was Steuer bzw. Robin Hood bewirkt haben, sagt Ronny beim Zwischenstand.
 
-### 7.4 Zufallsereignisse
-Ronny ruft zwischen Fragen zufällig Ereignisse aus (Chance pro Frage, Moderator kann auch manuell auslösen):
-- **Steuerprüfung:** Führender zahlt 20 % in den Jackpot
+### 7.4 Zufallsereignisse (umgesetzt)
+Der echte Ronny ruft nach der Auflösung einer Frage ein Ereignis aus. Chance pro Frage `eventChance` (Standard 15 %), höchstens eins pro Runde, nie nach der letzten Frage einer Runde, nie im Finale oder in einer Pause. Der Moderator kann bei jeder Auflösung manuell auslösen (Entwicklerwerkzeuge: bestimmtes Ereignis). Abschalten mit `settings.events: false`. Beträge steigen pro Runde um 20 %. Verluste gehen in den Jackpot.
+
+**Sofort** (Beamer zeigt Ergebnis, Moderator klickt weiter):
 - **Glückskeks:** Zufälliges Team +30
-- **Raketenstart:** Reaktionstest auf allen Handys (Messung lokal am Handy, fair trotz WLAN), Schnellster gewinnt, Frühstarter zahlt
+- **Spendierlaune:** Alle Teams +15
+- **Jackpot-Leck:** Letzter Platz bekommt 10 % des Jackpots
+
+**Am Handy:**
+- **Raketenstart:** Reaktionstest. „JETZT!“ kommt nach 2–6 s zur Serverzeit, gemessen wird lokal am Handy (fair trotz WLAN). Schnellster +40, Frühstart zahlt 20 in den Jackpot.
+- **Münzwurf:** Bis zu 20 auf Kopf oder Zahl setzen, richtig verdoppelt den Einsatz (15 s).
+- **Ronnys Zahl:** Zahl 1–10 tippen, genau getroffen +30, am nächsten dran +10 (15 s).
+
+**In echt (Ronnys Challenge):** Zufällige Aufgabe, der Moderator tippt den Sieger an (+40). Standardaufgaben: „Bring mir was“ (zufälliger Gegenstand), „Alle auf einem Bein“, „Alle müssen mit beiden Händen den Boden berühren“. Eigene Aufgaben über `challenges` in `content/game.json`.
+
+Bots machen bei allen Ereignissen automatisch mit.
 
 ### 7.4b Hinterzimmer-Angebote (Idee von Leo, noch nicht ausgearbeitet)
 Derselbe Dealer wie beim Schwarzmarkt (Nicht-Ronny mit Scherzbrille und Schnauzer) taucht ab und zu auf und macht **einem einzelnen Team heimlich ein Angebot**. So sieht man den zweiten Ronny auch außerhalb der Pause.
@@ -314,7 +325,7 @@ Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 **Stufe 3 – Secret-Mechaniken** (jede einzeln ausarbeiten)
 - [x] Schwarzmarkt (Items, Preise, Sabotage/Abwehr-Balance)
 - [x] Finale-Inszenierung: Zwischensequenz mit Dealer-Twist und eigene Bühne (8b)
-- [ ] Zufallsereignisse
+- [x] Zufallsereignisse
 - [ ] Geheimaufträge
 - [ ] Hinterzimmer-Angebote vom Dealer (7.4b, optional)
 

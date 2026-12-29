@@ -16,7 +16,7 @@ function startServer() {
   return new Promise((resolve) => {
     proc = spawn(process.execPath, ['server.js'], {
       cwd: path.join(__dirname, '..'),
-      env: { ...process.env, PORT, DATA_FILE: DATA, CONTROL_PIN: '4711', PUBLIC_URL: `http://localhost:${PORT}` },
+      env: { ...process.env, PORT, DATA_FILE: DATA, CONTROL_PIN: '4711', NO_EVENTS: '1', PUBLIC_URL: `http://localhost:${PORT}` },
     });
     proc.stdout.on('data', (d) => { if (String(d).includes('läuft')) resolve(); });
   });

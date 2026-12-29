@@ -7,7 +7,7 @@ const { Engine, GameError } = require('../game/engine');
 const store = { load: () => null, save() {} };
 const content = {
   title: 'Test',
-  settings: { betSeconds: 60, raiseSeconds: 60, rules: false },
+  settings: { events: false, betSeconds: 60, raiseSeconds: 60, rules: false },
   rounds: [{
     slots: [
       { type: 'trivia', text: 'T?', options: ['a', 'b', 'c', 'd'], correct: 1 },
@@ -169,7 +169,7 @@ test('Einloggen und wieder lösen: Einsatz und Antwort', () => {
 
 test('Höher oder tiefer: Topf wächst, kassieren, verlieren, Jackpot', () => {
   const chainContent = {
-    title: 'Test', settings: { rules: false, betSeconds: 60, raiseSeconds: 60, chainGuessSeconds: 60, chainFlipSeconds: 60, chainDecideSeconds: 60 },
+    title: 'Test', settings: { events: false, rules: false, betSeconds: 60, raiseSeconds: 60, chainGuessSeconds: 60, chainFlipSeconds: 60, chainDecideSeconds: 60 },
     rounds: [{ slots: [{ type: 'chain', text: 'Mehr oder weniger?', start: { label: 'S', value: 10 },
       steps: [{ label: 'a', value: 20 }, { label: 'b', value: 5 }, { label: 'c', value: 5 }, { label: 'd', value: 30 }] }] }],
   };
@@ -219,7 +219,7 @@ test('Höher oder tiefer: Topf wächst, kassieren, verlieren, Jackpot', () => {
 
 test('Höher oder tiefer: ohne Tipp raus, ohne Entscheidung kassiert, letztes Glied zahlt aus', () => {
   const chainContent = {
-    title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60, rules: false },
+    title: 'Test', settings: { events: false, betSeconds: 60, raiseSeconds: 60, rules: false },
     rounds: [{ slots: [{ type: 'chain', text: '?', start: { label: 'S', value: 10 }, steps: [{ label: 'a', value: 20 }, { label: 'b', value: 40 }] }] }],
   };
   const e = new Engine(store, chainContent);
@@ -247,7 +247,7 @@ test('Höher oder tiefer: ohne Tipp raus, ohne Entscheidung kassiert, letztes Gl
 
 test('Höher oder tiefer: Bot-Teams spielen die Kette allein durch', async () => {
   const chainContent = {
-    title: 'Test', settings: { rules: false, betSeconds: 60, raiseSeconds: 60, chainGuessSeconds: 60, chainFlipSeconds: 0.05, chainDecideSeconds: 60 },
+    title: 'Test', settings: { events: false, rules: false, betSeconds: 60, raiseSeconds: 60, chainGuessSeconds: 60, chainFlipSeconds: 0.05, chainDecideSeconds: 60 },
     rounds: [{ slots: [{ type: 'chain', text: '?', start: { label: 'S', value: 10 },
       steps: [{ label: 'a', value: 20 }, { label: 'b', value: 5 }, { label: 'c', value: 8 }] }] }],
   };
@@ -264,7 +264,7 @@ test('Höher oder tiefer: Bot-Teams spielen die Kette allein durch', async () =>
 
 test('Zündschnur: weitergeben, zurückholen, Knall kostet den Halter', () => {
   const fuseContent = {
-    title: 'Test', settings: { rules: false },
+    title: 'Test', settings: { events: false, rules: false },
     rounds: [{ slots: [{ type: 'fuse', category: 'Automarken', minSeconds: 60, maxSeconds: 60, penalty: 30 }] }],
   };
   const e = new Engine(store, fuseContent);
@@ -297,7 +297,7 @@ test('Zündschnur: weitergeben, zurückholen, Knall kostet den Halter', () => {
 });
 
 test('Zündschnur: Bots geben weiter, der Timer lässt es knallen', async () => {
-  const fuseContent = { title: 'Test', settings: { rules: false }, rounds: [{ slots: [{ type: 'fuse', category: 'X', minSeconds: 0.3, maxSeconds: 0.3 }] }] };
+  const fuseContent = { title: 'Test', settings: { events: false, rules: false }, rounds: [{ slots: [{ type: 'fuse', category: 'X', minSeconds: 0.3, maxSeconds: 0.3 }] }] };
   const e = new Engine(store, fuseContent, () => {}, { botDelay: [20, 40] });
   e.control('addBot'); e.control('addBot');
   e.control('start');
@@ -310,7 +310,7 @@ test('Zündschnur: Bots geben weiter, der Timer lässt es knallen', async () => 
 });
 
 test('Raketen-Roulette: Pause zwischen den Runden, Auszahlung, Verluste in den Jackpot', () => {
-  const rc = { title: 'Test', settings: { rules: false, market: false }, rounds: [
+  const rc = { title: 'Test', settings: { events: false, rules: false, market: false }, rounds: [
     { slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] },
     { slots: [{ type: 'trivia', text: 'U?', options: ['a', 'b'], correct: 0 }] }] };
   const e = new Engine(store, rc);
@@ -352,7 +352,7 @@ test('Raketen-Roulette: Pause zwischen den Runden, Auszahlung, Verluste in den J
 });
 
 test('Raketen-Roulette: Bots setzen, Drehung endet von selbst', async () => {
-  const rc = { title: 'Test', settings: { rules: false, market: false }, rounds: [{ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] }, { slots: [{ type: 'trivia', text: 'U?', options: ['a', 'b'], correct: 0 }] }] };
+  const rc = { title: 'Test', settings: { events: false, rules: false, market: false }, rounds: [{ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] }, { slots: [{ type: 'trivia', text: 'U?', options: ['a', 'b'], correct: 0 }] }] };
   const e = new Engine(store, rc, () => {}, { botDelay: [5, 10] });
   e.control('addBot'); e.control('addBot'); e.control('addBot'); e.control('addBot');
   e.control('start');
@@ -393,7 +393,7 @@ test('Entwickler-Werkzeuge: springen und zurück, nur wenn eingeschaltet', () =>
 
 test('Rundenregeln: doppelte Gewinne, Pflichteinsatz, Kein Zurück, Steuer, Robin Hood, Quote +1', () => {
   const T = (rule, slots) => ({ rule, slots });
-  const rc = { title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60, roulette: false, market: false }, rounds: [
+  const rc = { title: 'Test', settings: { events: false, betSeconds: 60, raiseSeconds: 60, roulette: false, market: false }, rounds: [
     T('double', [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }]),
     T('minBet', [{ type: 'estimate', text: 'E?', answer: 10 }]),
     T('noFold', [{ type: 'estimate', text: 'E?', answer: 10 }]),
@@ -454,7 +454,7 @@ test('Rundenregeln: doppelte Gewinne, Pflichteinsatz, Kein Zurück, Steuer, Robi
 });
 
 test('Rundenregeln: zufällig ohne Wiederholung', () => {
-  const rc = { title: 'Test', settings: { roulette: false, market: false }, rounds: Array.from({ length: 6 }, () => ({ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] })) };
+  const rc = { title: 'Test', settings: { events: false, roulette: false, market: false }, rounds: Array.from({ length: 6 }, () => ({ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] })) };
   const e = new Engine(store, rc);
   e.join('Alpha'); e.join('Beta');
   e.control('start');
@@ -466,7 +466,7 @@ test('Rundenregeln: zufällig ohne Wiederholung', () => {
 
 test('Finale: Raketen laden, Treffer mit Bonus, Ausweichen, Absturz verteilt den Schatz, All-In', () => {
   const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b', 'c'], correct });
-  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false, finaleCutscene: false, finaleAutoShotSeconds: 600, finaleAutoEndSeconds: 600 }, rounds: [{ slots: [Q(0)] }],
+  const fc = { title: 'Test', settings: { events: false, betSeconds: 60, rules: false, finaleCutscene: false, finaleAutoShotSeconds: 600, finaleAutoEndSeconds: 600 }, rounds: [{ slots: [Q(0)] }],
     finale: { boss: [Q(0), Q(1), Q(2), Q(0)], allIn: Q(1) } };
   const e = new Engine(store, fc);
   const a = e.join('Alpha');
@@ -520,7 +520,7 @@ test('Finale: Raketen laden, Treffer mit Bonus, Ausweichen, Absturz verteilt den
 
 test('Finale: Ronny überlebt und haut mit dem Schatz ab', () => {
   const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b'], correct });
-  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false, finaleCutscene: false, finaleAutoShotSeconds: 600, finaleAutoEndSeconds: 600 }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0)] } };
+  const fc = { title: 'Test', settings: { events: false, betSeconds: 60, rules: false, finaleCutscene: false, finaleAutoShotSeconds: 600, finaleAutoEndSeconds: 600 }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0)] } };
   const e = new Engine(store, fc);
   const a = e.join('Alpha');
   const b = e.join('Beta');
@@ -540,7 +540,7 @@ test('Finale: Ronny überlebt und haut mit dem Schatz ab', () => {
 
 test('Finale: Bots spielen mit', async () => {
   const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b'], correct });
-  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false, finaleCutscene: false, finaleAutoShotSeconds: 600, finaleAutoEndSeconds: 600 }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0), Q(1)], allIn: Q(0) } };
+  const fc = { title: 'Test', settings: { events: false, betSeconds: 60, rules: false, finaleCutscene: false, finaleAutoShotSeconds: 600, finaleAutoEndSeconds: 600 }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0), Q(1)], allIn: Q(0) } };
   const e = new Engine(store, fc, () => {}, { botDelay: [5, 10] });
   e.control('addBot'); e.control('addBot'); e.control('addBot');
   e.control('start');
@@ -555,7 +555,7 @@ test('Finale: Bots spielen mit', async () => {
 
 test('Schwarzmarkt: kaufen (wer zuerst kommt), Grenzen, Preise steigen, geheim', () => {
   const T = { type: 'trivia', text: 'T?', options: ['a', 'b', 'c', 'd'], correct: 0 };
-  const mc = { title: 'Test', settings: { rules: false, roulette: false }, rounds: [{ slots: [T] }, { slots: [T] }, { slots: [T] }] };
+  const mc = { title: 'Test', settings: { events: false, rules: false, roulette: false }, rounds: [{ slots: [T] }, { slots: [T] }, { slots: [T] }] };
   const e = new Engine(store, mc);
   const a = e.join('Alpha');
   const b = e.join('Beta');
@@ -589,7 +589,7 @@ test('Schwarzmarkt: kaufen (wer zuerst kommt), Grenzen, Preise steigen, geheim',
 test('Schwarzmarkt: Items wirken (Sabotage, Spiegel, Schutzengel, Zeitplus, 50:50, Spion, Zweite Chance)', () => {
   const T = { type: 'trivia', text: 'T?', options: ['a', 'b', 'c', 'd'], correct: 0 };
   const E = { type: 'estimate', text: 'E?', answer: 10 };
-  const mc = { title: 'Test', settings: { rules: false, roulette: false, betSeconds: 60, raiseSeconds: 60 }, rounds: [{ slots: [T, E, T] }] };
+  const mc = { title: 'Test', settings: { events: false, rules: false, roulette: false, betSeconds: 60, raiseSeconds: 60 }, rounds: [{ slots: [T, E, T] }] };
   const e = new Engine(store, mc);
   const a = e.join('Alpha');
   const b = e.join('Beta');
@@ -646,7 +646,7 @@ test('Schwarzmarkt: Items wirken (Sabotage, Spiegel, Schutzengel, Zeitplus, 50:5
 
 test('Finale: Zwischensequenz läuft vor dem Intro', () => {
   const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b'], correct });
-  const fc = { title: 'Test', settings: { rules: false }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0)] } };
+  const fc = { title: 'Test', settings: { events: false, rules: false }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0)] } };
   const e = new Engine(store, fc);
   e.join('Alpha'); e.join('Beta');
   e.control('start');
@@ -660,7 +660,7 @@ test('Finale: Zwischensequenz läuft vor dem Intro', () => {
 
 test('Finale: nach dem letzten Abschuss und dem Ergebnis geht es von selbst weiter', async () => {
   const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b'], correct });
-  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false, finaleCutscene: false, finaleAutoShotSeconds: 0.05, finaleAutoEndSeconds: 0.05 },
+  const fc = { title: 'Test', settings: { events: false, betSeconds: 60, rules: false, finaleCutscene: false, finaleAutoShotSeconds: 0.05, finaleAutoEndSeconds: 0.05 },
     rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0), Q(0)], allIn: Q(0) } };
   const e = new Engine(store, fc);
   const a = e.join('Alpha');
@@ -683,5 +683,97 @@ test('Entwickler-Werkzeuge: +100 Chips für alle', () => {
   e.control('devChips');
   assert.equal(e.team(a.id).chips, 200);
   assert.equal(e.team(b.id).chips, 200);
+  e.clearTimers();
+});
+
+test('Ereignisse: Sofort-Ereignisse, Münzwurf, Zahl, Raketenstart, Challenge', () => {
+  const T = { type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 };
+  const ec = { title: 'Test', settings: { rules: false, eventChance: 0 }, rounds: [{ slots: [T, T, T, T, T, T, T, T] }] };
+  const e = new Engine(store, ec);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  e.control('start');
+  const g = () => e.state.game;
+  const toReveal = () => { e.control('next'); if (g().step === 'roundIntro') e.control('next'); e.answer(a.id, 0); e.answer(b.id, 1); };
+  e.control('next'); e.answer(a.id, 0); e.answer(b.id, 1); // Frage 1 → Auflösung
+  assert.equal(g().step, 'reveal');
+  // Spendierlaune
+  const ca = e.team(a.id).chips;
+  e.control('triggerEvent', { id: 'treat' });
+  assert.equal(g().step, 'event');
+  assert.equal(g().event.phase, 'result');
+  assert.equal(e.team(a.id).chips, ca + 15);
+  e.control('next'); // → Frage 2
+  assert.equal(g().step, 'question');
+  assert.equal(g().slot, 1);
+  e.answer(a.id, 0); e.answer(b.id, 1);
+  // Münzwurf
+  e.control('triggerEvent', { id: 'coin' });
+  e.control('next'); // Intro → Mitmachen
+  assert.throws(() => e.eventInput(a.id, { side: 'heads', amount: 999 }), GameError);
+  e.eventInput(a.id, { side: 'heads', amount: 20 });
+  assert.equal(e.publicState().game.event.inputs, null); // geheim bis zum Ergebnis
+  const before = e.team(a.id).chips;
+  e.eventInput(b.id, { side: 'tails', amount: 0 }); // alle haben gesetzt → Ergebnis
+  assert.equal(g().event.phase, 'result');
+  const side = g().event.data.side;
+  assert.equal(e.team(a.id).chips, before + (side === 'heads' ? 20 : -20));
+  e.control('next');
+  e.answer(a.id, 0); e.answer(b.id, 1);
+  // Ronnys Zahl
+  const rnd = Math.random;
+  e.control('triggerEvent', { id: 'number' });
+  e.control('next');
+  e.eventInput(a.id, { value: 4 });
+  Math.random = () => 0.35; // → 4
+  e.eventInput(b.id, { value: 9 });
+  Math.random = rnd;
+  assert.equal(g().event.data.secret, 4);
+  assert.equal(g().event.result.deltas[a.id], 30);
+  assert.equal(g().event.result.deltas[b.id], undefined);
+  e.control('next');
+  e.answer(a.id, 0); e.answer(b.id, 1);
+  // Raketenstart: Frühstart zahlt, Schnellster gewinnt
+  e.control('triggerEvent', { id: 'reaction' });
+  e.control('next');
+  e.eventInput(b.id, { early: true });
+  g().event.data.goAt = Date.now() - 100; // „JETZT!“ ist erschienen
+  const cb = e.team(b.id).chips;
+  e.eventInput(a.id, { ms: 250 });
+  assert.equal(g().event.phase, 'result');
+  assert.equal(g().event.result.deltas[a.id], 40);
+  assert.equal(e.team(b.id).chips, cb - 20);
+  e.control('next');
+  e.answer(a.id, 0); e.answer(b.id, 1);
+  // Challenge: Moderator kürt den Sieger
+  e.control('triggerEvent', { id: 'challenge' });
+  assert.ok(g().event.data.task);
+  e.control('next');
+  const cbb = e.team(b.id).chips;
+  e.control('eventWinner', { team: b.id });
+  assert.equal(e.team(b.id).chips, cbb + 40);
+  e.control('next');
+  assert.equal(g().step, 'question');
+  e.clearTimers();
+});
+
+test('Ereignisse: höchstens eins pro Runde, nicht nach der letzten Frage', () => {
+  const T = { type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 };
+  const ec = { title: 'Test', settings: { rules: false, eventChance: 1, market: false, roulette: false }, rounds: [{ slots: [T, T, T] }, { slots: [T] }] };
+  const e = new Engine(store, ec);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  e.control('start');
+  const g = () => e.state.game;
+  e.control('next'); e.answer(a.id, 0); e.answer(b.id, 0);
+  e.control('next'); // Chance 100 % → Ereignis
+  assert.equal(g().step, 'event');
+  while (g().step === 'event') e.control('next');
+  e.answer(a.id, 0); e.answer(b.id, 0);
+  e.control('next'); // schon eins in dieser Runde → nächste Frage
+  assert.equal(g().step, 'question');
+  e.answer(a.id, 0); e.answer(b.id, 0);
+  e.control('next'); // letzte Frage → Zwischenstand, kein Ereignis
+  assert.equal(g().step, 'roundEnd');
   e.clearTimers();
 });

@@ -45,7 +45,7 @@ const NEXT_LABEL = {
 };
 const STEP_NAME = {
   roundIntro: 'Rundenstart', announce: 'Ansage', bet: 'Wetten', question: 'Frage', raise: 'Nachlegen oder aussteigen',
-  reveal: 'Auflösung', roundEnd: 'Zwischenstand', fuse: 'Zündschnur brennt', roulette: 'Pause · Raketen-Roulette', market: 'Pause · Schwarzmarkt',
+  reveal: 'Auflösung', roundEnd: 'Zwischenstand', fuse: 'Zündschnur brennt', roulette: 'Pause · Raketen-Roulette', market: 'Pause · Schwarzmarkt', event: 'Zufallsereignis',
 };
 
 // Springen zu jeder Frage (nur zum Entwickeln). Zeigt nur die Fragetypen, keine Inhalte.
@@ -59,6 +59,9 @@ function devCard() {
       ${r < state.dev.rounds.length - 1 ? btn('Markt', { round: r, target: 'market' }, here(r, 0, 'market')) + btn('Roulette', { round: r, target: 'roulette' }, here(r, 0, 'roulette'))
         : (state.dev.finale ? btn('Finale', { round: r, target: 'finale' }, g && g.step === 'finale') : '') + btn('Ende', { round: r, target: 'end' }, state.phase === 'end')}</div></div>`).join('');
   return `<div class="card" style="margin-top:10px;border-color:var(--bad)"><b>Springen</b> <span class="muted">(Chips bleiben, nur zum Testen)</span>
+    <div class="muted" style="margin-top:8px">Bestimmtes Ereignis (bei einer Auflösung):</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${[['luck', 'Glückskeks'], ['treat', 'Spendierlaune'], ['leak', 'Jackpot-Leck'], ['reaction', 'Raketenstart'], ['coin', 'Münzwurf'], ['number', 'Ronnys Zahl'], ['challenge', 'Challenge']]
+      .map(([id, l]) => `<button class="btn secondary" style="padding:8px 10px;font-size:13px" data-evid="${id}">${l}</button>`).join('')}</div>
     <div style="margin-top:8px;display:flex;gap:8px"><button class="btn secondary" data-act="back" style="flex:1">Eine Frage zurück</button>
       <button class="btn secondary" data-act="devChips" style="flex:1">+100 Chips für alle</button></div>${rows}</div>`;
 }
@@ -80,6 +83,8 @@ function gameCard() {
   if (g.step === 'reveal' && g.slot === g.slots) label = 'Zum Zwischenstand';
   if (g.step === 'roundEnd') label = g.round === g.rounds ? (state.hasFinale ? 'Zum Finale' : 'Spiel beenden') : 'Zur Pause (Schwarzmarkt)';
   if (g.step === 'market') label = 'Schwarzmarkt schließen · Roulette';
+  const ev = g.step === 'event' ? g.event : null;
+  if (ev) label = ev.phase === 'intro' ? (ev.kind === 'Sofort' ? 'Weiter' : 'Los geht’s') : ev.phase === 'play' ? (ev.id === 'challenge' ? 'Ohne Sieger beenden' : 'Auflösen') : 'Weiter';
   if (fi) {
     const last = fi.hp <= 0 || fi.q >= fi.qs;
     label = { intro: 'Raketen laden', load: 'Laden beenden', question: 'Feuer!', shot: last ? 'Zum Ergebnis' : 'Nächste Boss-Frage',
@@ -104,6 +109,9 @@ function gameCard() {
     ${fi && fi.question && ['question', 'allInQuestion'].includes(fi.phase) ? `<div style="margin:6px 0">${esc(fi.question.text)}</div>` : ''}
     ${timed ? `<div class="muted">${waiting.length ? `Warten auf: ${waiting.join(', ')}` : 'Alle fertig'}</div>` : ''}
     <div class="muted">Jackpot: <span class="chip-count">${g.jackpot}</span>${g.rule && g.rule.id ? ` · Regel: <b>${esc(g.rule.label)}</b>` : ''}</div>
+    ${ev ? `<div style="margin:6px 0"><b>${esc(ev.label)}</b>${ev.task ? ` · ${esc(ev.task)}` : ''}</div>` : ''}
+    ${ev && ev.id === 'challenge' && ev.phase === 'play' ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${state.teams.map((t) => `<button class="btn" data-winner="${t.id}" style="padding:10px 12px">Sieger: ${esc(t.name)}</button>`).join('')}</div>` : ''}
+    ${g.step === 'reveal' ? `<button class="btn secondary" data-act="triggerEvent" style="width:100%;margin-top:8px">Zufallsereignis auslösen</button>` : ''}
     ${g.step === 'market' && g.market ? `<div style="margin:6px 0;display:flex;flex-wrap:wrap;gap:6px">${g.market.offer.map((o) => `<span class="muted" style="border:1px solid var(--gold-dim);padding:3px 8px;${o.sold ? 'text-decoration:line-through' : ''}">${esc((ITEM_INFO[o.item] || {}).label || o.item)} ${o.price}</span>`).join('')}</div>
       <div class="muted">Wer was gekauft hat, siehst du nicht.</div>` : ''}
     ${rl ? `<div class="muted" style="margin:6px 0">${rl.phase === 'bet' ? `${Object.keys(rl.bets).length} von ${state.teams.length} Teams haben gesetzt` : rl.phase === 'result' ? `Ergebnis: ${rl.result.number}` : 'Rad dreht …'}</div>` : ''}
@@ -174,6 +182,8 @@ function render() {
   view.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => { error = ''; act(b.dataset.act); }; });
   view.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => { if (confirm('Team entfernen?')) act('kick', { teamId: Number(b.dataset.kick) }); }; });
   view.querySelectorAll('[data-confirm]').forEach((b) => { b.onclick = () => { if (confirm(b.dataset.msg)) act(b.dataset.confirm); }; });
+  view.querySelectorAll('[data-winner]').forEach((b) => { b.onclick = () => act('eventWinner', { team: Number(b.dataset.winner) }); });
+  view.querySelectorAll('[data-evid]').forEach((b) => { b.onclick = () => { error = ''; act('triggerEvent', { id: b.dataset.evid }); }; });
   view.querySelectorAll('[data-dev]').forEach((b) => { b.onclick = () => act('setDevTools', { value: b.dataset.dev === '1' }); });
   view.querySelectorAll('[data-jump]').forEach((b) => { b.onclick = () => { error = ''; act('jump', JSON.parse(b.dataset.jump)); }; });
   view.querySelectorAll('[data-req]').forEach((b) => { b.onclick = () => act('setRequireApp', { value: b.dataset.req === '1' }); });
