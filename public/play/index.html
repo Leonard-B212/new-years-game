@@ -15,44 +15,86 @@
 <link rel="stylesheet" href="/shared/theme.css">
 <style>
   html, body { height: 100%; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); display: flex; flex-direction: column; }
-  #view { flex: 1; display: flex; flex-direction: column; gap: var(--gap); }
-  h1 { font-family: var(--font-display); font-size: 30px; margin: 0; color: var(--accent); }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  body { padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; }
+  #view { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-family: var(--font-display); font-size: 28px; margin: 0; color: var(--accent); }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin: 8px 0 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
   .steps { margin: 0; padding-left: 22px; line-height: 1.9; font-size: 18px; }
   .grow { flex: 1; }
-  .teamhead { border-left: 8px solid; padding-left: 14px; }
-  .teamhead .name { font-size: 28px; font-weight: 800; }
   .big { font-size: 22px; }
+  .huge { font-size: 44px; font-weight: 800; }
   .error { background: var(--bad); color: #fff; padding: 12px 14px; border-radius: var(--radius); }
-  .status { position: fixed; top: calc(env(safe-area-inset-top) + 6px); right: 10px; font-size: 12px; }
+  .status { position: fixed; top: calc(env(safe-area-inset-top) + 4px); right: 8px; font-size: 12px; }
+  .center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; flex: 1; }
+
+  /* Kopf mit Team, Chips, Timer */
+  .top { display: flex; justify-content: space-between; align-items: center; border-left: 8px solid; padding-left: 12px; }
+  .top .name { font-size: 20px; font-weight: 800; }
+  .top .timer { font-size: 34px; }
+
+  /* Bedienelemente */
+  .stepper { display: flex; align-items: center; gap: 8px; }
+  .stepper .val { flex: 1; text-align: center; font-size: 36px; font-weight: 800; color: var(--accent); }
+  .sbtn { min-width: 56px; padding: 12px 0; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 18px; font-weight: 700; }
+  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choice { padding: 14px 10px; border-radius: var(--radius); border: 2px solid var(--line); background: var(--surface); color: var(--text); font-size: 17px; font-weight: 700; text-align: center; }
+  .choice.on { border-color: var(--accent); background: var(--surface-2); }
+  .ans { display: flex; gap: 12px; align-items: center; text-align: left; padding: 18px 16px; font-size: 19px; }
+  .ans .l { font-weight: 800; color: var(--accent); width: 20px; }
+  .ans.on { border-color: var(--good); }
+  .months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sortrow { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 8px 8px 14px; font-size: 18px; }
+  .sortrow .lbl { flex: 1; }
+  .sortrow .sbtn { min-width: 46px; padding: 8px 0; }
+  .done { color: var(--good); font-weight: 700; }
+  .btn.full { width: 100%; padding: 16px; font-size: 18px; }
 </style>
 </head>
 <body>
 <div id="view"><p class="muted">Verbinde …</p></div>
 <span class="status"><span id="dot" class="dot"></span></span>
+<div id="rotate">📱 Bitte das Handy hochkant halten.</div>
 <script type="module">
-import { connect, esc } from '/shared/net.js';
+import { connect, esc, syncClock, fmt, signed, LETTERS, formatAnswer } from '/shared/net.js';
 
 const TOKEN_KEY = 'nyg_token';
+// Testmodus (/play?test): Jeder Tab merkt sich sein eigenes Team, ohne App-Pflicht
+const TEST = new URLSearchParams(location.search).has('test');
+const tokenStore = TEST ? sessionStorage : localStorage;
 const view = document.getElementById('view');
 const ua = navigator.userAgent;
 const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
 
-let state = null;
-let me = null;
-let error = '';
+let state = null, me = null, error = '';
+// Nur Eingabe-Entwürfe der aktuellen Frage (kein Spielzustand), werden pro Frage zurückgesetzt
+let draft = { key: null };
+
+function draftFor(g) {
+  const key = `${g.round}/${g.slot}`;
+  if (draft.key !== key) draft = { key, bet: 0, sideTarget: null, sidePick: 'right', sideAmount: 0, sort: null, month: null };
+  return draft;
+}
 
 function render() {
   // Eingabe nicht verlieren, wenn während des Tippens ein Update kommt
-  const prev = document.getElementById('name');
-  const draft = prev ? prev.value : '';
+  const prev = document.querySelector('input');
+  const val = prev ? prev.value : '';
+  const id = prev ? prev.id : null;
   const hadFocus = prev && prev === document.activeElement;
   draw();
-  const next = document.getElementById('name');
-  if (next && draft) next.value = draft;
+  const next = id && document.getElementById(id);
+  if (next && val) next.value = val;
   if (next && hadFocus) next.focus();
+}
+
+function top(g) {
+  const t = me.team;
+  const timer = g && g.deadline ? `<span class="timer" data-deadline="${g.deadline}"></span>` : '';
+  return `<div class="top" style="border-color:${t.color}"><div><div class="name">${esc(t.name)}</div>
+    <div class="chip-count">${fmt(t.chips)} Chips</div></div>${timer}</div>`;
 }
 
 function draw() {
@@ -60,8 +102,7 @@ function draw() {
   const err = error ? `<div class="error">${esc(error)}</div>` : '';
 
   if (!me) {
-    // iPhone: App-Pflicht (abschaltbar in der Moderation)
-    if (isIOS && !isStandalone && state.settings.requireApp) {
+    if (isIOS && !isStandalone && state.settings.requireApp && !TEST) {
       view.innerHTML = `
         <h1>Erst installieren</h1>
         <div class="card"><p class="big" style="margin-top:0">Das Spiel läuft als App im Vollbild. So geht's:</p>
@@ -70,22 +111,14 @@ function draw() {
         <p class="muted">Wichtig: In der App beitreten, nicht hier im Browser.</p>`;
       return;
     }
-    if (state.phase !== 'lobby') {
-      view.innerHTML = `<h1>Spiel läuft schon</h1><p class="muted">Frag den Moderator, ob er dich noch reinlässt.</p>`;
-      return;
-    }
-    if (state.teams.length >= state.maxTeams) {
-      view.innerHTML = `<h1>Alle Plätze belegt</h1><p class="muted">Es sind schon ${state.maxTeams} Teams im Spiel.</p>`;
-      return;
-    }
+    if (state.phase !== 'lobby') { view.innerHTML = `<h1>Spiel läuft schon</h1><p class="muted">Frag den Moderator, ob er dich noch reinlässt.</p>`; return; }
+    if (state.teams.length >= state.maxTeams) { view.innerHTML = `<h1>Alle Plätze belegt</h1>`; return; }
     view.innerHTML = `
       <h1>Raketen-Roulette</h1>
-      <p class="muted" style="margin:0">Ein Handy pro Team. Wie heißt ihr?</p>
-      ${err}
+      <p class="muted" style="margin:0">Ein Handy pro Team. Wie heißt ihr?</p>${err}
       <input id="name" class="input" maxlength="20" placeholder="Teamname" autocomplete="off">
-      <button id="join" class="btn">Beitreten</button>
-      <div class="grow"></div>
-      <p class="muted">${state.teams.length} / ${state.maxTeams} Teams sind schon da.</p>`;
+      <button id="join" class="btn full">Beitreten</button>
+      <div class="grow"></div><p class="muted">${state.teams.length} / ${state.maxTeams} Teams sind schon da.</p>`;
     const input = document.getElementById('name');
     const submit = () => { error = ''; net.send({ t: 'join', name: input.value }); };
     document.getElementById('join').onclick = submit;
@@ -93,34 +126,171 @@ function draw() {
     return;
   }
 
-  const t = me.team;
-  view.innerHTML = `
-    <div class="teamhead" style="border-color:${t.color}"><div class="name">${esc(t.name)}</div>
-      <div class="chip-count big">${t.chips} Chips</div></div>
-    ${err}
-    <div class="card grow" style="display:flex;align-items:center;justify-content:center;text-align:center">
-      <div>${state.phase === 'lobby'
-        ? '<p class="big">Ihr seid drin!</p><p class="muted">Wartet, bis der Moderator das Spiel startet.</p>'
-        : '<p class="big">Das Spiel läuft.</p><p class="muted">Fragen kommen im nächsten Bauschritt.</p>'}</div></div>`;
+  const g = state.game;
+  if (state.phase === 'lobby' || !g) {
+    view.innerHTML = `${top(null)}${err}<div class="center card"><p class="big">Ihr seid drin!</p><p class="muted">Wartet, bis der Moderator das Spiel startet.</p></div>`;
+    return;
+  }
+  if (state.phase === 'end') {
+    const rank = 1 + state.teams.filter((t) => t.chips > me.team.chips).length;
+    view.innerHTML = `${top(null)}<div class="center card"><p class="muted">Endstand</p><div class="huge">Platz ${rank}</div><p class="big">${fmt(me.team.chips)} Chips</p></div>`;
+    return;
+  }
+
+  let body = '';
+  switch (g.step) {
+    case 'roundIntro':
+      body = `<div class="center card"><div class="huge">Runde ${g.round}</div><p class="muted">Schaut auf den Beamer.</p></div>`; break;
+    case 'roundEnd': {
+      const rank = 1 + state.teams.filter((t) => t.chips > me.team.chips).length;
+      body = `<div class="center card"><p class="muted">Nach Runde ${g.round}</p><div class="huge">Platz ${rank}</div><p class="big">${fmt(me.team.chips)} Chips</p></div>`; break;
+    }
+    case 'announce':
+      body = `<div class="center card"><p class="muted">${esc(g.category)}</p><div class="huge" style="font-size:34px">${esc(g.typeLabel)}</div>
+        <p>${esc(g.typeHint)}</p><p class="muted">Gleich wird gesetzt, überlegt euch euren Einsatz.</p></div>`; break;
+    case 'bet': body = betView(g); break;
+    case 'question': body = questionView(g); break;
+    case 'raise': body = raiseView(g); break;
+    case 'reveal': body = revealView(g); break;
+  }
+  view.innerHTML = top(g) + err + body;
+  bind(g);
+}
+
+// ---------- Wetten ----------
+function betView(g) {
+  const d = draftFor(g);
+  const chips = me.team.chips;
+  d.bet = Math.min(d.bet, chips);
+  d.sideAmount = Math.min(d.sideAmount, chips - d.bet);
+  const others = state.teams.filter((t) => t.id !== me.team.id);
+  const odds = d.sideTarget && g.odds ? g.odds[d.sideTarget] : null;
+  const sent = me.bet ? `<p class="done">✓ Gesetzt: ${fmt(me.bet.amount)}${me.bet.side ? ` + Seitenwette ${fmt(me.bet.side.amount)}` : ''}. Ändern geht bis zum Ablauf.</p>` : '';
+  return `
+    <p class="muted" style="margin:0">${esc(g.category)} · ${esc(g.typeLabel)}</p>
+    <h2>Einsatz auf euch</h2>
+    <div class="stepper"><button class="sbtn" data-bet="-10">−10</button><button class="sbtn" data-bet="-1">−1</button>
+      <span class="val">${fmt(d.bet)}</span><button class="sbtn" data-bet="1">+1</button><button class="sbtn" data-bet="10">+10</button></div>
+    <div class="quick"><button class="sbtn" data-betset="0">0</button><button class="sbtn" data-betset="10">10</button>
+      <button class="sbtn" data-betset="25">25</button><button class="sbtn" data-betset="${chips}">Alles</button></div>
+    <h2>Seitenwette (optional)</h2>
+    <div class="pick">${others.map((t) => `<button class="choice ${d.sideTarget === t.id ? 'on' : ''}" data-target="${t.id}" style="border-left:6px solid ${t.color}">${esc(t.name)}</button>`).join('')}</div>
+    ${d.sideTarget ? `
+      <div class="pick"><button class="choice ${d.sidePick === 'right' ? 'on' : ''}" data-pickside="right">liegt richtig ${odds ? `×${String(odds.right).replace('.', ',')}` : ''}</button>
+        <button class="choice ${d.sidePick === 'wrong' ? 'on' : ''}" data-pickside="wrong">liegt falsch ${odds ? `×${String(odds.wrong).replace('.', ',')}` : ''}</button></div>
+      <div class="stepper"><button class="sbtn" data-side="-10">−10</button><button class="sbtn" data-side="-1">−1</button>
+        <span class="val">${fmt(d.sideAmount)}</span><button class="sbtn" data-side="1">+1</button><button class="sbtn" data-side="10">+10</button></div>` : ''}
+    <div class="grow"></div>${sent}
+    <button class="btn full" id="sendBet">Einsatz bestätigen</button>`;
+}
+
+// ---------- Fragen ----------
+function questionView(g) {
+  const q = g.question;
+  const d = draftFor(g);
+  const answered = me.answer !== null && me.answer !== undefined;
+  const head = `<p class="muted" style="margin:0">${esc(g.category)}</p><div class="big" style="font-weight:700">${esc(q.text)}</div>`;
+  if (g.type === 'trivia') {
+    return head + q.options.map((o, i) => `<button class="choice ans ${me.answer === i ? 'on' : ''}" data-opt="${i}" ${answered ? 'disabled' : ''}>
+      <span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('') + (answered ? '<p class="done">✓ Antwort abgegeben</p>' : '');
+  }
+  const sent = answered ? `<p class="done">✓ Abgegeben: ${esc(formatAnswer(g, me.answer))}. Ändern geht bis zum Ablauf.</p>` : '';
+  if (g.type === 'estimate') {
+    return `${head}<input id="est" class="input" inputmode="decimal" placeholder="Zahl${q.unit ? ` in ${esc(q.unit)}` : ''}" style="font-size:28px;text-align:center">
+      <div class="grow"></div>${sent}<button class="btn full" id="sendAns">Abgeben</button>`;
+  }
+  if (g.type === 'timeline') {
+    return `${head}<div class="months">${q.months.map((m, i) => `<button class="choice ${(d.month ?? me.answer) === i + 1 ? 'on' : ''}" data-month="${i + 1}">${esc(m.slice(0, 3))}</button>`).join('')}</div>
+      <div class="grow"></div>${sent}<button class="btn full" id="sendAns">Abgeben</button>`;
+  }
+  if (g.type === 'sort') {
+    if (!d.sort) d.sort = Array.isArray(me.answer) ? me.answer.slice() : q.items.map((it) => it.id);
+    const label = (id) => q.items.find((it) => it.id === id).label;
+    return `${head}<p class="muted" style="margin:0">Oben = zuerst</p>${d.sort.map((id, i) => `<div class="sortrow"><span class="lbl">${i + 1}. ${esc(label(id))}</span>
+      <button class="sbtn" data-up="${i}" ${i === 0 ? 'disabled' : ''}>▲</button><button class="sbtn" data-down="${i}" ${i === d.sort.length - 1 ? 'disabled' : ''}>▼</button></div>`).join('')}
+      <div class="grow"></div>${answered ? '<p class="done">✓ Abgegeben. Ändern geht bis zum Ablauf.</p>' : ''}<button class="btn full" id="sendAns">Abgeben</button>`;
+  }
+  return head;
+}
+
+// ---------- Nachlegen ----------
+function raiseView(g) {
+  const stake = me.lockedBet || 0;
+  if (stake <= 0) return `<div class="center card"><p class="big">Kein Einsatz gesetzt.</p><p class="muted">Die anderen entscheiden gerade, ob sie nachlegen.</p></div>`;
+  const can = me.team.chips >= stake;
+  const c = me.raise;
+  return `<div class="card"><p class="muted" style="margin:0">Euer Einsatz</p><div class="huge">${fmt(stake)}</div>
+    <p class="muted">Auf dem Beamer seht ihr, wie die anderen geantwortet haben.</p></div>
+    <button class="choice ${c === 'double' ? 'on' : ''}" data-raise="double" ${can ? '' : 'disabled'}>Verdoppeln (−${fmt(stake)})</button>
+    <button class="choice ${c === 'stay' ? 'on' : ''}" data-raise="stay">Bleiben</button>
+    <button class="choice ${c === 'fold' ? 'on' : ''}" data-raise="fold">Aussteigen (+${fmt(Math.floor(stake / 2))} zurück)</button>
+    ${c ? '<p class="done">✓ Entschieden. Ändern geht bis zum Ablauf.</p>' : ''}`;
+}
+
+// ---------- Auflösung ----------
+function revealView(g) {
+  const r = me.result;
+  if (!r) return `<div class="center card"><p class="muted">Auflösung auf dem Beamer.</p></div>`;
+  const sol = g.result.solution;
+  let solText = '';
+  if (g.type === 'trivia') solText = `${LETTERS[sol.correct]}: ${g.question.options[sol.correct]}`;
+  if (g.type === 'estimate') solText = `${fmt(sol.answer)} ${sol.unit}`;
+  if (g.type === 'timeline') solText = sol.monthName;
+  if (g.type === 'sort') solText = `${r.detail.hits} von ${r.detail.of} richtig`;
+  return `<div class="center card"><p class="muted">${r.correct ? 'Richtig!' : 'Auflösung'}</p>
+    <div class="big">${esc(solText)}</div>
+    <div class="huge ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''}" style="margin-top:16px">${signed(r.delta)}</div>
+    ${r.side ? `<p class="muted">Seitenwette ${r.side.win ? `gewonnen: +${fmt(r.side.payout)}` : 'verloren'}</p>` : ''}</div>`;
+}
+
+// ---------- Eingaben verdrahten ----------
+function bind(g) {
+  const $$ = (sel, fn) => view.querySelectorAll(sel).forEach((el) => { el.onclick = () => fn(el); });
+  const d = g ? draftFor(g) : null;
+  const chips = me.team.chips;
+  $$('[data-bet]', (el) => { d.bet = Math.max(0, Math.min(chips, d.bet + Number(el.dataset.bet))); render(); });
+  $$('[data-betset]', (el) => { d.bet = Math.min(chips, Number(el.dataset.betset)); render(); });
+  $$('[data-target]', (el) => { const id = Number(el.dataset.target); d.sideTarget = d.sideTarget === id ? null : id; render(); });
+  $$('[data-pickside]', (el) => { d.sidePick = el.dataset.pickside; render(); });
+  $$('[data-side]', (el) => { d.sideAmount = Math.max(0, Math.min(chips - d.bet, d.sideAmount + Number(el.dataset.side))); render(); });
+  const sb = document.getElementById('sendBet');
+  if (sb) sb.onclick = () => {
+    error = '';
+    net.send({ t: 'bet', amount: d.bet, side: d.sideTarget && d.sideAmount > 0 ? { target: d.sideTarget, pick: d.sidePick, amount: d.sideAmount } : null });
+  };
+  $$('[data-opt]', (el) => net.send({ t: 'answer', value: Number(el.dataset.opt) }));
+  $$('[data-month]', (el) => { d.month = Number(el.dataset.month); render(); });
+  $$('[data-up]', (el) => { const i = Number(el.dataset.up); [d.sort[i - 1], d.sort[i]] = [d.sort[i], d.sort[i - 1]]; render(); });
+  $$('[data-down]', (el) => { const i = Number(el.dataset.down); [d.sort[i + 1], d.sort[i]] = [d.sort[i], d.sort[i + 1]]; render(); });
+  $$('[data-raise]', (el) => net.send({ t: 'raise', choice: el.dataset.raise }));
+  const sa = document.getElementById('sendAns');
+  if (sa) sa.onclick = () => {
+    error = '';
+    if (g.type === 'estimate') net.send({ t: 'answer', value: document.getElementById('est').value });
+    if (g.type === 'timeline') { if (!d.month) { error = 'Bitte einen Monat wählen.'; return render(); } net.send({ t: 'answer', value: d.month }); }
+    if (g.type === 'sort') net.send({ t: 'answer', value: d.sort });
+  };
 }
 
 const net = connect('play', {
-  onOpen: () => net.send({ t: 'hello', token: localStorage.getItem(TOKEN_KEY) }),
+  onOpen: () => net.send({ t: 'hello', token: tokenStore.getItem(TOKEN_KEY) }),
   onStatus: (ok) => document.getElementById('dot').classList.toggle('on', ok),
   onMessage: (msg) => {
-    if (msg.t === 'joined') { localStorage.setItem(TOKEN_KEY, msg.token); }
-    else if (msg.t === 'hello' && !msg.known) { localStorage.removeItem(TOKEN_KEY); }
+    if (msg.t === 'joined') tokenStore.setItem(TOKEN_KEY, msg.token);
+    else if (msg.t === 'hello' && !msg.known) tokenStore.removeItem(TOKEN_KEY);
     else if (msg.t === 'error') { error = msg.message; render(); }
     else if (msg.t === 'state') {
+      syncClock(msg.now);
+      const stepBefore = state && state.game ? `${state.game.round}/${state.game.slot}/${state.game.step}` : '';
       state = msg.state;
-      if (me && !msg.me) localStorage.removeItem(TOKEN_KEY); // gekickt oder zurückgesetzt
+      if (me && !msg.me) tokenStore.removeItem(TOKEN_KEY);
       me = msg.me;
-      if (me) error = '';
+      const stepNow = state.game ? `${state.game.round}/${state.game.slot}/${state.game.step}` : '';
+      if (stepNow !== stepBefore) error = ''; // alte Fehlermeldungen beim Schrittwechsel weg
       render();
     }
   },
 });
-
 </script>
 </body>
 </html>

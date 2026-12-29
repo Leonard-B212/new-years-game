@@ -1,0 +1,29 @@
+{
+  "title": "Raketen-Roulette",
+  "settings": {
+    "betSeconds": 20,
+    "raiseSeconds": 15
+  },
+  "rounds": [
+    {
+      "slots": [
+        { "type": "trivia", "category": "Test", "text": "3 + 4 = ?", "options": ["6", "7", "8", "9"], "correct": 1 },
+        { "type": "estimate", "category": "Test", "text": "17 × 23 = ?", "answer": 391, "unit": "", "min": 0, "max": 1000 },
+        { "type": "trivia", "category": "Test", "text": "10 − 6 = ?", "options": ["2", "3", "4", "5"], "correct": 2 },
+        { "type": "sort", "category": "Test", "text": "Sortiert aufsteigend, kleinste Zahl zuerst", "items": ["2 + 1", "2 × 3", "3²", "4 × 3"], "labels": ["3", "6", "9", "12"] },
+        { "type": "timeline", "category": "Test", "text": "Welcher Monat ist 2 + 3?", "month": 5, "fact": "2 + 3 = 5 → Mai" },
+        { "type": "trivia", "category": "Test", "text": "5 × 5 = ?", "options": ["20", "25", "30", "35"], "correct": 1 }
+      ]
+    },
+    {
+      "slots": [
+        { "type": "trivia", "category": "Test", "text": "9 + 9 = ?", "options": ["16", "17", "18", "19"], "correct": 2 },
+        { "type": "estimate", "category": "Test", "text": "1234 + 4321 = ?", "answer": 5555, "unit": "", "min": 0, "max": 10000 },
+        { "type": "trivia", "category": "Test", "text": "100 : 4 = ?", "options": ["20", "25", "40", "50"], "correct": 1 },
+        { "type": "sort", "category": "Test", "text": "Sortiert absteigend, größte Zahl zuerst", "items": ["10²", "7 × 7", "30 − 5", "2³"], "labels": ["100", "49", "25", "8"] },
+        { "type": "timeline", "category": "Test", "text": "Welcher Monat ist 4 × 3?", "month": 12, "fact": "4 × 3 = 12 → Dezember" },
+        { "type": "trivia", "category": "Test", "text": "7 × 8 = ?", "options": ["54", "56", "58", "64"], "correct": 1 }
+      ]
+    }
+  ]
+}

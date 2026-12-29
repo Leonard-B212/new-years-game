@@ -9,11 +9,13 @@ const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
 const { Store } = require('./game/store');
 const { Engine, GameError } = require('./game/engine');
+const { loadContent } = require('./game/content');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'state.json');
 const CONTROL_PIN = process.env.CONTROL_PIN || '1234';
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const CONTENT_FILE = process.env.CONTENT_FILE || path.join(__dirname, 'content', 'game.json');
 
 if (!process.env.CONTROL_PIN) console.warn('[server] CONTROL_PIN nicht gesetzt, Standard-PIN ist 1234.');
 
@@ -64,7 +66,9 @@ const server = http.createServer(async (req, res) => {
 // ---------- WebSocket ----------
 const clients = new Set(); // { ws, role, teamId, authed }
 const store = new Store(DATA_FILE);
-const engine = new Engine(store, () => broadcast());
+const content = loadContent(CONTENT_FILE);
+console.log(`[server] Fragen geladen: ${content.rounds.length} Runden aus ${CONTENT_FILE}`);
+const engine = new Engine(store, content, () => broadcast());
 
 function send(c, msg) { if (c.ws.readyState === 1) c.ws.send(JSON.stringify(msg)); }
 
@@ -72,7 +76,7 @@ function broadcast() {
   const pub = engine.publicState();
   for (const c of clients) {
     if (c.role === 'control' && !c.authed) continue;
-    const msg = { t: 'state', state: pub };
+    const msg = { t: 'state', state: pub, now: Date.now() };
     if (c.role === 'play') {
       if (c.teamId && !engine.team(c.teamId)) c.teamId = null; // gekickt oder zurückgesetzt
       msg.me = c.teamId ? engine.privateState(c.teamId) : null;
@@ -105,6 +109,12 @@ wss.on('connection', (ws, req) => {
           if (team) bindTeam(team);
           send(c, { t: 'hello', known: !!team });
           broadcast();
+        } else if (msg.t === 'bet' && c.teamId) {
+          engine.placeBet(c.teamId, msg);
+        } else if (msg.t === 'answer' && c.teamId) {
+          engine.answer(c.teamId, msg.value);
+        } else if (msg.t === 'raise' && c.teamId) {
+          engine.raise(c.teamId, msg.choice);
         } else if (msg.t === 'join') {
           const team = engine.join(msg.name);
           bindTeam(team);

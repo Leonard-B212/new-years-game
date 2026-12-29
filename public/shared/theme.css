@@ -43,3 +43,13 @@ button { font: inherit; }
 .dot.on { background: var(--good); }
 
 .chip-count { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
+
+.timer { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--accent); }
+.timer.hot { color: var(--bad); }
+.plus { color: var(--good); font-weight: 700; }
+.minus { color: var(--bad); font-weight: 700; }
+
+/* Hochformat-Pflicht auf dem Handy */
+#rotate { display: none; position: fixed; inset: 0; z-index: 100; background: var(--bg); color: var(--text);
+  align-items: center; justify-content: center; text-align: center; font-size: 20px; padding: 24px; }
+@media (orientation: landscape) and (max-height: 500px) { #rotate { display: flex; } }
