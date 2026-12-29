@@ -16,13 +16,14 @@ const { rouletteMethods } = require('./roulette');
 const { ruleMethods } = require('./rules');
 const { finaleMethods } = require('./finale');
 const { marketMethods } = require('./market');
+const { eventMethods } = require('./events');
 
 const MAX_TEAMS = 6;
 const START_CHIPS = 100;
 // Teamfarben = Pokerchip-Designs (siehe public/shared/ui.js)
 const TEAM_COLORS = ['#7a1f2b', '#1d4e89', '#0f5132', '#0b0b0d', '#f5efe0', '#4b2a6b'];
 const BOT_NAMES = ['Bot Böller', 'Bot Wunderkerze', 'Bot Bleigießer', 'Bot Sektkorken', 'Bot Knallfrosch', 'Bot Tischfeuerwerk'];
-const TIMED_STEPS = ['bet', 'question', 'raise', 'chain', 'fuse', 'roulette', 'finale', 'market'];
+const TIMED_STEPS = ['bet', 'question', 'raise', 'chain', 'fuse', 'roulette', 'finale', 'market', 'event'];
 
 function initialState() {
   return {
@@ -89,6 +90,10 @@ class Engine {
       base.market = this.marketPublic();
       return base;
     }
+    if (g.step === 'event') {
+      base.event = this.eventPublic();
+      return base;
+    }
     if (g.step === 'roulette') {
       base.roulette = this.roulettePublic();
       return base;
@@ -139,6 +144,7 @@ class Engine {
       if (cur.chain) me.chain = this.chainPrivate(teamId);
     }
     if (g && g.step === 'finale') me.finale = this.finalePrivate(teamId);
+    if (g && g.step === 'event') me.event = this.eventPrivate(teamId);
     if (g) me.market = this.marketPrivate(teamId); // Inventar und Wirkungen, nur für dieses Team
     return me;
   }
@@ -351,6 +357,9 @@ class Engine {
       this.state.phase = 'end';
       g.step = null;
       g.deadline = null;
+    } else if (g.step === 'event') {
+      if (this.eventAdvance()) { this.resumeTimers(); this.commit(); return; }
+      this.afterSlot();
     } else if (g.step === 'roulette') {
       if (this.rouletteAdvance()) { this.resumeTimers(); this.commit(); return; }
       g.roulette.phase = 'closed';
@@ -367,15 +376,8 @@ class Engine {
       // Nachlegen überspringen, wenn niemand etwas gesetzt hat
       if (next === 'raise' && !Object.values(g.cur.lockedBets).some((b) => b > 0)) next = 'reveal';
       if (!next) {
-        if (g.slot + 1 >= this.content.rounds[g.round].slots.length) {
-          g.step = 'roundEnd';
-          g.deadline = null;
-          g.cur = null;
-          this.applyRoundEndRule();
-        } else {
-          g.slot += 1;
-          this.enterSlot();
-        }
+        // Zwischen zwei Fragen kann Ronny ein Zufallsereignis ausrufen
+        if (leaving === 'reveal' && this.rollEvent()) { this.eventStart(); this.resumeTimers(); } else this.afterSlot();
       } else {
         this.enterStep(next);
       }
@@ -424,6 +426,20 @@ class Engine {
     if (g.step === 'roundIntro') return g.round > 0 ? this.devJump({ round: g.round - 1, slot: 99 }) : this.devJump({ round: 0, target: 'intro' });
     if (g.slot > 0) return this.devJump({ round: g.round, slot: g.slot - 1 });
     return this.devJump({ round: g.round, target: 'intro' });
+  }
+
+  // Nach der Auflösung (oder einem Ereignis): nächste Frage oder Zwischenstand
+  afterSlot() {
+    const g = this.state.game;
+    if (g.slot + 1 >= this.content.rounds[g.round].slots.length) {
+      g.step = 'roundEnd';
+      g.deadline = null;
+      g.cur = null;
+      this.applyRoundEndRule();
+    } else {
+      g.slot += 1;
+      this.enterSlot();
+    }
   }
 
   enterBreakRoulette() {
@@ -480,7 +496,7 @@ class Engine {
   // Alle haben gehandelt → nicht auf den Timer warten
   maybeAdvanceEarly() {
     const g = this.state.game;
-    if (!g || !TIMED_STEPS.includes(g.step) || g.step === 'roulette' || g.step === 'market') return;
+    if (!g || !TIMED_STEPS.includes(g.step) || g.step === 'roulette' || g.step === 'market' || g.step === 'event') return;
     if (g.step === 'finale') { if (this.finaleAllDone()) this.advance(); return; }
     if (g.step === 'chain') {
       const active = this.chainActive();
@@ -614,13 +630,15 @@ class Engine {
       + (h.step === 'chain' && h.cur.chain ? `/${h.cur.chain.link}/${h.cur.chain.phase}` : '')
       + (h.step === 'fuse' && h.cur.fuse ? `/${h.cur.fuse.passes}` : '')
       + (h.step === 'roulette' && h.roulette ? `/${h.roulette.spin}/${h.roulette.phase}` : '')
-      + (h.step === 'finale' && h.finale ? `/${h.finale.q}/${h.finale.phase}` : '');
+      + (h.step === 'finale' && h.finale ? `/${h.finale.q}/${h.finale.phase}` : '')
+      + (h.step === 'event' && h.event ? `/${h.event.id}/${h.event.phase}` : '');
     const key = keyOf(g);
     const still = () => { const h = this.state.game; return h && keyOf(h) === key; };
     // Bei der Zündschnur ist der Knall-Zeitpunkt geheim und steht nicht in g.deadline
     const extra = g.step === 'question' && g.cur && g.cur.teamDeadline ? Object.values(g.cur.teamDeadline) : [];
     const until = g.step === 'fuse' && g.cur.fuse ? g.cur.fuse.explodeAt
       : g.step === 'finale' && g.finale && g.finale.autoAt ? g.finale.autoAt
+        : g.step === 'event' && g.event ? g.event.autoAt || null
         : g.deadline && Math.max(g.deadline, ...extra);
     if (until) {
       // Zündschnur: Weitergeben ändert den Schlüssel, der Knall darf trotzdem nicht verloren gehen
@@ -629,7 +647,9 @@ class Engine {
     }
     for (const t of this.state.teams.filter((x) => x.isBot)) {
       const [lo, hi] = this.botDelay;
-      this.botTimers.push(setTimeout(() => { if (still()) this.botAct(t.id); }, lo + Math.random() * (hi - lo)));
+      // Raketenstart: Bots tippen erst nach „JETZT!“
+      const wait = g.step === 'event' && g.event && g.event.id === 'reaction' && g.event.data.goAt ? Math.max(0, g.event.data.goAt - Date.now()) : 0;
+      this.botTimers.push(setTimeout(() => { if (still()) this.botAct(t.id); }, wait + lo + Math.random() * (hi - lo)));
     }
   }
 
@@ -637,6 +657,7 @@ class Engine {
     const g = this.state.game;
     const t = this.team(teamId);
     if (!t) return;
+    if (g.step === 'event') { try { this.eventBot(teamId); } catch (e) { if (!(e instanceof GameError)) console.error('[bot]', e); } return; }
     if (g.step === 'market') { try { this.marketBot(teamId); } catch (e) { if (!(e instanceof GameError)) console.error('[bot]', e); } return; }
     if (g.step === 'finale') { try { this.finaleBot(teamId); } catch (e) { if (!(e instanceof GameError)) console.error('[bot]', e); } return; }
     if (g.step === 'roulette') { try { this.rouletteBot(teamId); } catch (e) { if (!(e instanceof GameError)) console.error('[bot]', e); } return; }
@@ -711,6 +732,17 @@ class Engine {
       case 'removeBots':
         s.teams = s.teams.filter((t) => !t.isBot);
         break;
+      case 'triggerEvent': {
+        // Moderator: Ereignis von Hand (nur bei einer Auflösung zwischen zwei Fragen)
+        const g = s.game;
+        if (!g || g.step !== 'reveal') throw new GameError('Ereignisse gehen nur bei einer Auflösung.');
+        this.clearTimers();
+        this.eventStart(args.id || null);
+        this.resumeTimers();
+        break;
+      }
+      case 'eventWinner':
+        return this.eventWinner(args.team ?? null);
       case 'rouletteAgain':
         return this.rouletteAgain();
       case 'fusePass':
@@ -740,6 +772,6 @@ class Engine {
   }
 }
 
-Object.assign(Engine.prototype, chainMethods, fuseMethods, rouletteMethods, ruleMethods, finaleMethods, marketMethods);
+Object.assign(Engine.prototype, chainMethods, fuseMethods, rouletteMethods, ruleMethods, finaleMethods, marketMethods, eventMethods);
 
 module.exports = { Engine, GameError, MAX_TEAMS, START_CHIPS };

@@ -80,6 +80,11 @@
   .qwrap.fog > * { filter: blur(9px); }
   .scratch { position: absolute; inset: -6px; z-index: 5; touch-action: none; border-radius: 6px; }
   .spycard { border: 1px dashed var(--gold); padding: 8px 12px; font-size: 14px; }
+  /* Raketenstart */
+  .reactbtn { flex: 1; width: 100%; border: 4px solid var(--gold); border-radius: 18px; font-family: var(--font-display); font-size: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; touch-action: manipulation; }
+  .reactbtn small { font-family: var(--font-body, inherit); font-size: 16px; }
+  .reactbtn.wait { background: #5e1721; color: var(--ivory); }
+  .reactbtn.go { background: #2fbf4a; color: #062b10; font-size: 80px; }
   /* Finale im Nachtlook */
   body.night { background: linear-gradient(#04060f, #16244f) fixed; }
   .btn.locked { background: transparent; color: var(--good); border: 1px solid var(--good); }
@@ -204,6 +209,7 @@ function draw() {
   let body = '';
   switch (g.step) {
     case 'market': body = shopView(g); break;
+    case 'event': body = eventView(g); break;
     case 'roulette': body = rouletteView(g); break;
     case 'finale': body = finaleView(g); break;
     case 'roundIntro':
@@ -228,6 +234,67 @@ function draw() {
   view.innerHTML = top(g) + err + spy + body + (invOpen ? invPanel(g) : '');
   bind(g);
   fxAfterDraw(g);
+}
+
+// ---------- Zufallsereignisse ----------
+let evDraft = { key: null, side: null, amount: 0, value: null };
+let react = { key: null, t0: null, timer: null, sent: false };
+function eventView(g) {
+  const e = g.event;
+  const key = `${g.round}/${g.slot}/${e.id}`;
+  if (evDraft.key !== key) evDraft = { key, side: null, amount: 0, value: null };
+  const mine = (me.event && me.event.input) || null;
+  const cardHtml = `<div class="card" style="width:100%;text-align:center"><p class="muted caps" style="margin:0">${e.kind === 'In echt' ? 'Ronnys Challenge' : 'Ereignis'}</p>
+    <div class="huge" style="font-size:32px;color:var(--gold);margin:6px 0">${esc(e.label)}</div><p style="margin:0">${esc(e.task || e.text)}</p></div>`;
+  if (e.phase === 'intro') return `<div class="center">${ronny(130)}${cardHtml}<p class="muted">Schaut auf den Beamer.</p></div>`;
+  if (e.phase === 'result') {
+    const d = e.result.deltas[me.team.id] || 0;
+    return `<div class="center"><p class="muted caps">${esc(e.label)}</p><div class="huge ${d > 0 ? 'plus' : d < 0 ? 'minus' : ''} ${once(`evr/${key}`, 'anim-pop')}" style="font-size:60px">${d ? signed(d) : '±0'}</div>
+      ${d > 0 && once(`evr/${key}/s`, 'x') ? sparks(12, 100) : ''}<p class="big">${esc(e.result.text)}</p></div>`;
+  }
+  // Mitmachen
+  if (e.id === 'reaction') {
+    if (mine) return `<div class="center"><div class="huge" style="font-size:44px">${mine.early ? '<span class="minus">Zu früh!</span>' : `<span class="plus">${mine.ms} ms</span>`}</div><p class="muted">Warten auf die anderen …</p></div>`;
+    return `<button id="reactBtn" class="reactbtn wait">Warten …<small>Erst tippen, wenn „JETZT!“ kommt</small></button>`;
+  }
+  if (e.id === 'coin') {
+    if (mine) return `<div class="center"><p class="big">Gesetzt: <b>${fmt(mine.amount)}</b> auf <b>${mine.side === 'heads' ? 'Kopf' : 'Zahl'}</b></p><p class="muted">Die Münze fliegt gleich …</p></div>`;
+    const max = Math.min(me.team.chips, e.maxCoin);
+    evDraft.amount = Math.min(evDraft.amount, max);
+    return `${cardHtml}<div style="display:flex;gap:10px"><button class="choice ${evDraft.side === 'heads' ? 'on' : ''}" data-coin="heads" style="flex:1;justify-content:center;font-size:22px">Kopf</button>
+        <button class="choice ${evDraft.side === 'tails' ? 'on' : ''}" data-coin="tails" style="flex:1;justify-content:center;font-size:22px">Zahl</button></div>
+      <div class="stepper"><button class="sbtn" data-camt="-5">−5</button><button class="sbtn" data-camt="-1">−1</button><span class="val">${fmt(evDraft.amount)}</span>
+        <button class="sbtn" data-camt="1">+1</button><button class="sbtn" data-camt="5">+5</button></div><p class="muted" style="margin:0;text-align:center">höchstens ${fmt(max)}</p>
+      <div class="grow"></div><button class="btn full" id="evSend" ${evDraft.side ? '' : 'disabled'}>Setzen</button>`;
+  }
+  if (e.id === 'number') {
+    if (mine) return `<div class="center"><p class="big">Euer Tipp: <b style="font-size:40px;color:var(--gold)">${mine.value}</b></p><p class="muted">Ronny verrät gleich seine Zahl …</p></div>`;
+    return `${cardHtml}<div class="rnums" style="grid-template-columns:repeat(5,1fr)">${Array.from({ length: 10 }, (_, i) => `<button class="choice ${evDraft.value === i + 1 ? 'on' : ''}" data-num="${i + 1}" style="justify-content:center;font-size:24px;padding:16px 0">${i + 1}</button>`).join('')}</div>
+      <div class="grow"></div><button class="btn full" id="evSend" ${evDraft.value ? '' : 'disabled'}>Tippen</button>`;
+  }
+  return `<div class="center">${cardHtml}<p class="big">Los, los, los!</p><p class="muted">Der Croupier kürt den Sieger.</p></div>`;
+}
+
+// Raketenstart: „JETZT!“ zur Serverzeit anzeigen, Reaktionszeit lokal messen (fair trotz WLAN)
+function bindReaction(g) {
+  const btn = document.getElementById('reactBtn');
+  if (!btn) return;
+  const e = g.event;
+  const key = `${g.round}/${g.slot}/${e.goAt}`;
+  if (react.key !== key) { clearTimeout(react.timer); react = { key, t0: null, timer: null, sent: false }; }
+  const go = () => { react.t0 = performance.now(); btn.className = 'reactbtn go'; btn.innerHTML = 'JETZT!<small>Tippen!</small>'; };
+  if (react.t0 !== null) go();
+  else {
+    clearTimeout(react.timer);
+    react.timer = setTimeout(go, Math.max(0, e.goAt - serverNow()));
+  }
+  btn.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    if (react.sent) return;
+    react.sent = true;
+    if (react.t0 === null) net.send({ t: 'eventInput', value: { early: true } });
+    else net.send({ t: 'eventInput', value: { ms: Math.round(performance.now() - react.t0) } });
+  });
 }
 
 // ---------- Schwarzmarkt: Shop, Taschen, Wirkungen ----------
@@ -711,6 +778,13 @@ function bind(g) {
   $$('[data-fopt]', (el) => { const fd = finSel(g); fd.opt = Number(el.dataset.fopt); net.send({ t: 'finaleSelect', value: fd.opt }); render(); });
   const fa = document.getElementById('finAns');
   if (fa) fa.onclick = () => { error = ''; const fd = finSel(g); if (fd.opt !== null) net.send({ t: 'finaleAnswer', value: fd.opt }); };
+  // Zufallsereignisse
+  bindReaction(g);
+  $$('[data-coin]', (el) => { evDraft.side = el.dataset.coin; render(); });
+  $$('[data-camt]', (el) => { evDraft.amount = Math.max(0, Math.min(Math.min(me.team.chips, g.event.maxCoin), evDraft.amount + Number(el.dataset.camt))); render(); });
+  $$('[data-num]', (el) => { evDraft.value = Number(el.dataset.num); render(); });
+  const es = document.getElementById('evSend');
+  if (es) es.onclick = () => { error = ''; net.send({ t: 'eventInput', value: g.event.id === 'coin' ? { side: evDraft.side, amount: evDraft.amount } : { value: evDraft.value } }); };
   // Schwarzmarkt und Taschen
   $$('[data-buy]', (el) => { error = ''; net.send({ t: 'buyItem', offer: el.dataset.buy }); });
   const bb = document.getElementById('bagBtn');

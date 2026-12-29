@@ -193,6 +193,15 @@
   .flychip { position: absolute; right: 40px; top: 10px; z-index: 6; animation: flychip 1.1s ease-in both; }
   @keyframes flychip { 0% { transform: none; opacity: 1 } 100% { transform: translate(-420px, 300px) scale(.5); opacity: 0 } }
 
+  /* Zufallsereignisse */
+  .react-wait, .react-go { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); }
+  .react-wait { font-size: 120px; color: var(--ivory); animation: rwait .01s both; }
+  .react-go { font-size: 220px; color: #6ee07a; text-shadow: 0 0 40px #2fbf4a; opacity: 0; animation: rgo .15s both; }
+  @keyframes rwait { to { opacity: 0 } } @keyframes rgo { to { opacity: 1 } }
+  .coin { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9a0, #d4af37 55%, #8a6d1f); border: 6px solid #8a6d1f;
+    display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 110px; color: #5a3d0f; flex: none; }
+  .coin.spin { animation: coinspin 1s linear infinite; } @keyframes coinspin { 0% { transform: rotateY(0) } 100% { transform: rotateY(360deg) } }
+
   /* Ronnys Rundenregel */
   .rulebadge { border: 1px solid var(--gold); color: var(--gold); padding: 6px 14px; font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .rulecard { width: 520px; background: var(--ivory); color: var(--bg); border-radius: 14px; padding: 22px 28px; border: 3px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
@@ -209,7 +218,7 @@
   <div id="offline" class="offline">Verbindung zum Server verloren …</div>
 </div>
 <script type="module">
-import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses } from '/shared/net.js';
+import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
 import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, mortarSvg, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
 const view = document.getElementById('view');
@@ -312,6 +321,56 @@ function resultTable(state, g) {
       <td class="num deco ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''}" style="font-size:28px">${signed(r.delta)}</td></tr>`;
   }).join('');
   return `<table class="res">${rows}</table>`;
+}
+
+// ---------- Zufallsereignisse ----------
+function eventView(state, g) {
+  const e = g.event;
+  const key = `ev/${g.round}/${g.slot}/${e.id}`;
+  const sub = new Set(e.submitted);
+  const timer = g.deadline ? `<span class="ring bigtimer"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
+  const head = `<div class="head"><span class="caps">Runde ${g.round} · Ereignis</span><span style="display:flex;gap:30px;align-items:center">
+      <span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span>${timer}</span></div><div class="rule"></div>`;
+  const card = (size = 1) => `<div class="cardwrap"><div class="rulecard ${once(`${key}/card`, 'flip')}" style="width:${520 * size}px"><div class="k">${esc(e.kind === 'In echt' ? 'Ronnys Challenge' : 'Ereignis')}</div>
+      <div class="t">${esc(e.label)}</div><div class="x">${esc(e.task || e.text)}</div></div></div>`;
+  const teamsLine = () => `<div style="display:flex;gap:18px;flex-wrap:wrap">${state.teams.map((t) => `<div style="display:flex;align-items:center;gap:8px;opacity:${sub.has(t.id) ? 1 : .45}">
+      ${C(state, t, 40, sub.has(t.id) ? once(`${key}/s/${t.id}`, 'anim-drop') : '')}<span style="font-weight:700;font-size:22px">${esc(t.name)}</span>${sub.has(t.id) ? ' ✓' : ''}</div>`).join('')}</div>`;
+  let body = '';
+  if (e.phase === 'intro') {
+    body = `<div class="center" style="flex-direction:row;gap:50px;align-items:center">${card()}
+      <div style="display:flex;align-items:flex-end;gap:12px"><div class="bubble" style="font-size:30px;margin-bottom:80px">„Ereignis!“</div>${ronny(260)}</div></div>`;
+  } else if (e.phase === 'play') {
+    let main = '';
+    if (e.id === 'reaction') {
+      // „JETZT!“ erscheint per Animation genau zur Startzeit, auch wenn zwischendurch neu gezeichnet wird
+      const wait = Math.max(0, (e.goAt - serverNow()) / 1000);
+      main = `<div style="position:relative;height:260px;width:900px;text-align:center">
+        <div class="react-wait" style="animation-delay:${wait}s">Achtung …</div><div class="react-go" style="animation-delay:${wait}s">JETZT!</div></div>`;
+    } else if (e.id === 'coin') {
+      main = `<div class="coin spin">?</div><div class="subtitle">Kopf oder Zahl? Bis zu ${fmt(e.maxCoin)} Chips.</div>`;
+    } else if (e.id === 'number') {
+      main = `<div style="display:flex;align-items:flex-end;gap:16px"><div class="bubble" style="font-size:60px;padding:10px 40px">?</div>${ronny(220)}</div><div class="subtitle">Ronny denkt an eine Zahl von 1 bis 10. Genau: +${fmt(e.reward.number)}, am nächsten: +${fmt(e.reward.near)}.</div>`;
+    } else {
+      main = `<div class="question" style="font-size:60px;text-align:center;max-width:1300px">${esc(e.task)}</div><div class="subtitle">Der Croupier kürt den Sieger: +${fmt(e.reward.challenge)}</div>`;
+    }
+    body = `<div class="center" style="align-items:center;gap:26px;text-align:center"><h1 class="title" style="font-size:72px">${esc(e.label)}</h1>${main}${e.id === 'challenge' ? '' : teamsLine()}</div>`;
+  } else {
+    const r = e.result;
+    const rows = state.teams.map((t) => {
+      const d = r.deltas[t.id] || 0;
+      const inp = e.inputs ? e.inputs[t.id] : null;
+      const info = !inp ? '' : e.id === 'reaction' ? (inp.early ? 'zu früh!' : `${inp.ms} ms`) : e.id === 'coin' ? `${inp.side === 'heads' ? 'Kopf' : 'Zahl'} · ${fmt(inp.amount)}` : e.id === 'number' ? `tippt ${inp.value}` : '';
+      return `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td><td>${esc(info)}</td>
+        <td class="num deco ${d > 0 ? 'plus' : d < 0 ? 'minus' : ''}" style="font-size:30px">${d ? signed(d) : '–'}</td></tr>`;
+    }).join('');
+    const extra = e.id === 'coin' ? `<div class="coin ${once(`${key}/coin`, 'anim-pop')}">${e.side === 'heads' ? 'K' : 'Z'}</div>`
+      : e.id === 'number' ? `<div style="display:flex;align-items:flex-end;gap:16px"><div class="bubble ${once(`${key}/num`, 'anim-pop')}" style="font-size:70px;padding:6px 40px">${e.secret}</div>${ronny(180)}</div>` : card(0.8);
+    body = `<div style="display:flex;gap:50px;align-items:center;flex:1">${extra}
+      <div style="flex:1;display:flex;flex-direction:column;gap:16px"><h1 class="title ${once(`${key}/res`, 'anim-fadeup')}" style="font-size:60px">${esc(r.text)}</h1>
+        ${['luck', 'leak', 'challenge'].includes(e.id) && Object.keys(r.deltas).length ? '' : `<table class="res">${rows}</table>`}
+        ${['luck', 'leak', 'challenge'].includes(e.id) && Object.keys(r.deltas).length && once(`${key}/sp`, 'x') ? `<div style="position:relative;height:10px">${sparks(16, 140)}</div>` : ''}</div></div>`;
+  }
+  return head + body;
 }
 
 // ---------- Schwarzmarkt ----------
@@ -782,6 +841,9 @@ function render(state) {
     case 'chain':
       body = chainView(state, g);
       break;
+    case 'event':
+      view.innerHTML = table(eventView(state, g)) + strip(state, g);
+      return;
     case 'market':
       // Kontostände im Markt verdeckt, sonst sieht man sofort, wer kauft
       view.innerHTML = table(marketView(state, g)) + strip({ ...state, teams: state.teams.map((t) => ({ ...t, hideChips: true })) }, g);
