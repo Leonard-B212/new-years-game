@@ -204,6 +204,31 @@
 
   /* Ronnys Rundenregel */
   .rulebadge { border: 1px solid var(--gold); color: var(--gold); padding: 6px 14px; font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  /* Ereignis: verdeckte Karte dreht sich um */
+  .evtitle { position: relative; z-index: 2; font-size: 96px; animation: evtitle .6s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes evtitle { from { transform: scale(.3); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+  .evstage { position: relative; perspective: 1400px; margin-top: 20px; z-index: 0; }
+  .evcard { position: relative; width: 600px; height: 390px; transform-style: preserve-3d; animation: evcard 2.3s ease-in-out both; }
+  @keyframes evcard {
+    0% { transform: translateY(-700px) rotateY(180deg) rotateZ(-14deg); }
+    30% { transform: translateY(0) rotateY(180deg) rotateZ(3deg); }
+    38% { transform: translateY(0) rotateY(180deg) rotateZ(-2deg); }
+    45% { transform: translateY(0) rotateY(180deg) rotateZ(0) scale(1); }
+    55% { transform: translateY(-20px) rotateY(180deg) scale(1.06); }
+    85% { transform: translateY(-10px) rotateY(-8deg) scale(1.08); }
+    100% { transform: translateY(0) rotateY(0) scale(1); } }
+  .evface { position: absolute; inset: 0; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 4px solid var(--gold); box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+  .evback { transform: rotateY(180deg); background: var(--burgundy); padding: 14px;
+    background-image: repeating-linear-gradient(45deg, rgba(212,175,55,.18) 0 2px, transparent 2px 18px), repeating-linear-gradient(-45deg, rgba(212,175,55,.18) 0 2px, transparent 2px 18px); }
+  .evback-in { height: 100%; border: 2px solid var(--gold); border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 24px; }
+  .evq { font-family: var(--font-display); font-size: 150px; color: var(--gold); line-height: 1; }
+  .evfront { background: var(--ivory); color: var(--bg); padding: 34px 40px; display: flex; flex-direction: column; justify-content: center; }
+  .evfront .k { font-size: 18px; letter-spacing: .25em; font-weight: 700; color: var(--burgundy); text-transform: uppercase; }
+  .evfront .t { font-family: var(--font-display); font-size: 64px; line-height: 1.05; margin: 10px 0 14px; color: var(--burgundy); }
+  .evfront .x { font-size: 26px; line-height: 1.35; }
+  .evburst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: -1; animation: evshow .01s both; }
+  .evbubble { animation: evshow .4s ease-out both; }
+  @keyframes evshow { from { opacity: 0 } to { opacity: 1 } }
   .rulecard { width: 520px; background: var(--ivory); color: var(--bg); border-radius: 14px; padding: 22px 28px; border: 3px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
   .rulecard .k { font-size: 15px; letter-spacing: .25em; font-weight: 700; color: var(--burgundy); text-transform: uppercase; }
   .rulecard .t { font-family: var(--font-display); font-size: 46px; line-height: 1.05; margin: 8px 0 10px; color: var(--burgundy); }
@@ -331,14 +356,25 @@ function eventView(state, g) {
   const timer = g.deadline ? `<span class="ring bigtimer"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
   const head = `<div class="head"><span class="caps">Runde ${g.round} · Ereignis</span><span style="display:flex;gap:30px;align-items:center">
       <span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span>${timer}</span></div><div class="rule"></div>`;
-  const card = (size = 1) => `<div class="cardwrap"><div class="rulecard ${once(`${key}/card`, 'flip')}" style="width:${520 * size}px"><div class="k">${esc(e.kind === 'In echt' ? 'Ronnys Challenge' : 'Ereignis')}</div>
+  const card = (size = 1) => `<div class="cardwrap"><div class="rulecard" style="width:${520 * size}px"><div class="k">${esc(e.kind === 'In echt' ? 'Ronnys Challenge' : 'Ereignis')}</div>
       <div class="t">${esc(e.label)}</div><div class="x">${esc(e.task || e.text)}</div></div></div>`;
   const teamsLine = () => `<div style="display:flex;gap:18px;flex-wrap:wrap">${state.teams.map((t) => `<div style="display:flex;align-items:center;gap:8px;opacity:${sub.has(t.id) ? 1 : .45}">
       ${C(state, t, 40, sub.has(t.id) ? once(`${key}/s/${t.id}`, 'anim-drop') : '')}<span style="font-weight:700;font-size:22px">${esc(t.name)}</span>${sub.has(t.id) ? ' ✓' : ''}</div>`).join('')}</div>`;
   let body = '';
   if (e.phase === 'intro') {
-    body = `<div class="center" style="flex-direction:row;gap:50px;align-items:center">${card()}
-      <div style="display:flex;align-items:flex-end;gap:12px"><div class="bubble" style="font-size:30px;margin-bottom:80px">„Ereignis!“</div>${ronny(260)}</div></div>`;
+    // Zeitplan an der Serverzeit ausgerichtet: neu zeichnen startet nichts von vorn (negative Verzögerung springt vor)
+    const el = (serverNow() - (e.startedAt || serverNow())) / 1000;
+    const at = (s) => `animation-delay:${(s - el).toFixed(2)}s`;
+    const kindName = e.kind === 'In echt' ? 'Ronnys Challenge' : e.kind === 'Handy' ? 'Alle ans Handy' : 'Sofort';
+    body = `<div class="center" style="gap:18px;align-items:center">
+      <h1 class="title evtitle" style="${at(0)}">Ereignis!</h1>
+      <div style="display:flex;align-items:center;gap:60px">
+        <div class="evstage"><div class="evcard" style="${at(0.3)}">
+          <div class="evface evback"><div class="evback-in">${ronny(150)}<div class="evq">?</div></div></div>
+          <div class="evface evfront"><div class="k">${esc(kindName)}</div><div class="t">${esc(e.label)}</div><div class="x">${esc(e.task || e.text)}</div></div>
+        </div>${el < 4 ? `<div class="evburst" style="${at(2.2)}">${sparks(22, 300).replace(/animation-delay:([\d.]+)s/g, (m, d) => at(2.2 + Number(d)))}</div>` : ''}</div>
+        <div style="display:flex;align-items:flex-end;gap:12px"><div class="bubble evbubble" style="font-size:30px;margin-bottom:80px;${at(2.6)}">${esc(e.kind === 'Sofort' ? '„Mal sehen, wen’s trifft!“' : e.kind === 'Handy' ? '„Handys raus!“' : '„Hoch mit euch!“')}</div>${ronny(240)}</div>
+      </div></div>`;
   } else if (e.phase === 'play') {
     let main = '';
     if (e.id === 'reaction') {

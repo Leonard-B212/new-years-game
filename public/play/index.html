@@ -80,6 +80,10 @@
   .qwrap.fog > * { filter: blur(9px); }
   .scratch { position: absolute; inset: -6px; z-index: 5; touch-action: none; border-radius: 6px; }
   .spycard { border: 1px dashed var(--gold); padding: 8px 12px; font-size: 14px; }
+  .evback-p { width: 220px; height: 150px; border: 3px solid var(--gold); border-radius: 14px; background: var(--burgundy); display: flex; align-items: center; justify-content: center; gap: 12px;
+    background-image: repeating-linear-gradient(45deg, rgba(212,175,55,.2) 0 2px, transparent 2px 14px), repeating-linear-gradient(-45deg, rgba(212,175,55,.2) 0 2px, transparent 2px 14px); animation: evpulse 1.4s ease-in-out infinite; }
+  @keyframes evpulse { 50% { transform: scale(1.05) rotate(-2deg) } }
+  .evback-p span { font-family: var(--font-display); font-size: 80px; color: var(--gold); }
   /* Raketenstart */
   .reactbtn { flex: 1; width: 100%; border: 4px solid var(--gold); border-radius: 18px; font-family: var(--font-display); font-size: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; touch-action: manipulation; }
   .reactbtn small { font-family: var(--font-body, inherit); font-size: 16px; }
@@ -246,7 +250,8 @@ function eventView(g) {
   const mine = (me.event && me.event.input) || null;
   const cardHtml = `<div class="card" style="width:100%;text-align:center"><p class="muted caps" style="margin:0">${e.kind === 'In echt' ? 'Ronnys Challenge' : 'Ereignis'}</p>
     <div class="huge" style="font-size:32px;color:var(--gold);margin:6px 0">${esc(e.label)}</div><p style="margin:0">${esc(e.task || e.text)}</p></div>`;
-  if (e.phase === 'intro') return `<div class="center">${ronny(130)}${cardHtml}<p class="muted">Schaut auf den Beamer.</p></div>`;
+  if (e.phase === 'intro') return `<div class="center"><div class="huge ${once(`evi/${key}`, 'anim-pop')}" style="font-size:52px;color:var(--gold)">Ereignis!</div>
+    <div class="evback-p">${ronny(90)}<span>?</span></div><p class="big">Ronny deckt eine Karte auf …</p><p class="muted">Schaut auf den Beamer.</p></div>`;
   if (e.phase === 'result') {
     const d = e.result.deltas[me.team.id] || 0;
     return `<div class="center"><p class="muted caps">${esc(e.label)}</p><div class="huge ${d > 0 ? 'plus' : d < 0 ? 'minus' : ''} ${once(`evr/${key}`, 'anim-pop')}" style="font-size:60px">${d ? signed(d) : '±0'}</div>
