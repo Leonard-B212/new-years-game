@@ -269,7 +269,7 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 - Danach Siegerehrung mit Podest.
 - Rundenregeln gelten im Finale nicht.
 
-## 8b. Finale-Inszenierung (Konzept, noch nicht umgesetzt)
+## 8b. Finale-Inszenierung (umgesetzt)
 Das Finale soll sich deutlich vom normalen Spiel abheben.
 
 **Zwischensequenz „Ich muss euch was gestehen“** (nach dem letzten Zwischenstand, jeder Schritt per Knopfdruck):
@@ -290,6 +290,8 @@ Das Finale soll sich deutlich vom normalen Spiel abheben.
 
 Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 
+**Umgesetzt:** Phasen `cut1`–`cut4` vor dem Intro (abschaltbar mit `"finaleCutscene": false`). Ab `cut4` eigene Nachtbühne ohne Spieltisch, Mörser mit Teamfarbe und Chip unten, Arcade-Lebensbalken oben, Fragen und Texte in einem Kasten rechts. Bei der Siegerehrung nach dem Finale: Nachthimmel mit Feuerwerk, Ronny mit Pflaster.
+
 ## 9. To-do
 
 **Stufe 1 – Kernspiel**
@@ -309,7 +311,7 @@ Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 
 **Stufe 3 – Secret-Mechaniken** (jede einzeln ausarbeiten)
 - [x] Schwarzmarkt (Items, Preise, Sabotage/Abwehr-Balance)
-- [ ] Finale-Inszenierung: Zwischensequenz mit Dealer-Twist und eigene Bühne (8b)
+- [x] Finale-Inszenierung: Zwischensequenz mit Dealer-Twist und eigene Bühne (8b)
 - [ ] Zufallsereignisse
 - [ ] Geheimaufträge
 - [ ] Hinterzimmer-Angebote vom Dealer (7.4b, optional)

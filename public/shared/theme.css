@@ -119,6 +119,20 @@ button { font: inherit; }
 .anim-bossfly { animation: bossfly 2.2s ease-in both; }
 @keyframes rise { from { transform: scaleY(0) } to { transform: scaleY(1) } }
 .anim-rise { animation: rise .8s ease-out both; transform-origin: bottom; }
+/* Ronny: Verwandlung, Schaden */
+@keyframes morphL { 0%, 30% { transform: none } 100% { transform: translate(8px, -44px) rotate(24deg) scale(.95, .7) } }
+@keyframes morphR { 0%, 30% { transform: none } 100% { transform: translate(-8px, -44px) rotate(-24deg) scale(.95, .7) } }
+@keyframes morphEyes { 0%, 60% { opacity: 0 } 100% { opacity: 1 } }
+.morph-left { animation: morphL 2s ease-in-out both; }
+.morph-right { animation: morphR 2s ease-in-out both; }
+.morph-eyes { animation: morphEyes 2.4s ease-in both; }
+@keyframes sputter { 0%, 100% { transform: scaleY(1) } 30% { transform: scaleY(.3) } 50% { transform: scaleY(.9) } 70% { transform: scaleY(.2) } }
+.ronny-flame.sputter { animation: sputter .8s steps(3) infinite !important; }
+@keyframes sweat { 0% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(30px); opacity: 0 } }
+.sweat { animation: sweat 1.2s ease-in infinite; }
+@keyframes smoke { 0% { transform: translateY(0) scale(1); opacity: .7 } 100% { transform: translateY(-50px) scale(2); opacity: 0 } }
+.smoke circle { animation: smoke 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.smoke circle:nth-child(2) { animation-delay: 1s; }
 @keyframes fadeup { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .anim-drop { animation: drop .6s ease-out both; }
 .anim-pop { animation: pop .6s ease-out both; }
@@ -128,7 +142,8 @@ button { font: inherit; }
 .ronny-bob { animation: bob 2.4s ease-in-out infinite; }
 .ronny-flame { transform-origin: 110px 268px; animation: flicker .3s ease-in-out infinite; }
 .spark { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; transform: rotate(45deg); opacity: 0; animation: burst 1.6s ease-out both; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .spark { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .spark { display: none; }
+  .morph-left { transform: translate(8px, -44px) rotate(24deg) scale(.95, .7); } .morph-right { transform: translate(-8px, -44px) rotate(-24deg) scale(.95, .7); } }
 
 /* Hochformat-Pflicht auf dem Handy */
 #rotate { display: none; position: fixed; inset: 0; z-index: 100; background: var(--bg); color: var(--text);

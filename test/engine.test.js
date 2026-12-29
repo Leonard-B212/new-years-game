@@ -466,7 +466,7 @@ test('Rundenregeln: zufällig ohne Wiederholung', () => {
 
 test('Finale: Raketen laden, Treffer mit Bonus, Ausweichen, Absturz verteilt den Schatz, All-In', () => {
   const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b', 'c'], correct });
-  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false }, rounds: [{ slots: [Q(0)] }],
+  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false, finaleCutscene: false }, rounds: [{ slots: [Q(0)] }],
     finale: { boss: [Q(0), Q(1), Q(2), Q(0)], allIn: Q(1) } };
   const e = new Engine(store, fc);
   const a = e.join('Alpha');
@@ -520,7 +520,7 @@ test('Finale: Raketen laden, Treffer mit Bonus, Ausweichen, Absturz verteilt den
 
 test('Finale: Ronny überlebt und haut mit dem Schatz ab', () => {
   const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b'], correct });
-  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0)] } };
+  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false, finaleCutscene: false }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0)] } };
   const e = new Engine(store, fc);
   const a = e.join('Alpha');
   const b = e.join('Beta');
@@ -540,7 +540,7 @@ test('Finale: Ronny überlebt und haut mit dem Schatz ab', () => {
 
 test('Finale: Bots spielen mit', async () => {
   const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b'], correct });
-  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0), Q(1)], allIn: Q(0) } };
+  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false, finaleCutscene: false }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0), Q(1)], allIn: Q(0) } };
   const e = new Engine(store, fc, () => {}, { botDelay: [5, 10] });
   e.control('addBot'); e.control('addBot'); e.control('addBot');
   e.control('start');
@@ -641,5 +641,19 @@ test('Schwarzmarkt: Items wirken (Sabotage, Spiegel, Schutzengel, Zeitplus, 50:5
   const before = e.team(c.id).chips;
   e.useItem(a.id, give(a, 'pickpocket'), c.id);
   assert.equal(e.team(c.id).chips, before - Math.floor(before * 0.1));
+  e.clearTimers();
+});
+
+test('Finale: Zwischensequenz läuft vor dem Intro', () => {
+  const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b'], correct });
+  const fc = { title: 'Test', settings: { rules: false }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0)] } };
+  const e = new Engine(store, fc);
+  e.join('Alpha'); e.join('Beta');
+  e.control('start');
+  e.control('next'); e.control('next'); e.control('next'); e.control('next');
+  const seen = [];
+  for (let i = 0; i < 5; i++) { seen.push(e.state.game.finale.phase); e.control('next'); }
+  assert.deepEqual(seen, ['cut1', 'cut2', 'cut3', 'cut4', 'intro']);
+  assert.equal(e.state.game.finale.phase, 'load');
   e.clearTimers();
 });
