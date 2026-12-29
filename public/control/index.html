@@ -35,6 +35,7 @@ import { chip, ITEM_INFO } from '/shared/ui.js';
 const PIN_KEY = 'nyg_control_pin';
 const view = document.getElementById('view');
 let authed = false, state = null, joinUrl = '', error = '';
+let bustPick = null; // Team, dessen Auftrag gerade als enttarnt markiert wird (wer hat enttarnt?)
 
 const act = (action, args) => net.send({ t: 'action', action, args });
 
@@ -64,6 +65,34 @@ function devCard() {
       .map(([id, l]) => `<button class="btn secondary" style="padding:8px 10px;font-size:13px" data-evid="${id}">${l}</button>`).join('')}</div>
     <div style="margin-top:8px;display:flex;gap:8px"><button class="btn secondary" data-act="back" style="flex:1">Eine Frage zurück</button>
       <button class="btn secondary" data-act="devChips" style="flex:1">+100 Chips für alle</button></div>${rows}</div>`;
+}
+
+// Geheimaufträge: Text erst sichtbar, wenn aufgedeckt (der Moderator spielt mit)
+function missionCard() {
+  const ms = state.missions;
+  if (!ms || state.phase !== 'playing') return '';
+  const name = (id) => esc((state.teams.find((t) => t.id === id) || {}).name || '?');
+  const rows = ms.teams.map((m) => {
+    const t = state.teams.find((x) => x.id === m.team);
+    if (!t) return '';
+    let right = '';
+    if (m.status === 'open' && bustPick === m.team) {
+      right = `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><span class="muted" style="align-self:center">Enttarnt von:</span>
+        ${state.teams.filter((o) => o.id !== m.team).map((o) => `<button class="btn" style="padding:8px 10px" data-mbust="${m.team}" data-mby="${o.id}">${esc(o.name)}</button>`).join('')}
+        <button class="btn secondary" style="padding:8px 10px" data-mcancel>Abbrechen</button></div>`;
+    } else if (m.status === 'open') {
+      right = `<div style="display:flex;gap:6px"><button class="btn" style="padding:8px 12px" data-mdone="${m.team}">Erfüllt</button>
+        <button class="btn secondary" style="padding:8px 12px" data-mpick="${m.team}">Enttarnt</button></div>`;
+    } else {
+      right = `<button class="btn secondary" style="padding:6px 10px;font-size:13px" data-mundo="${m.team}">Zurücknehmen</button>`;
+    }
+    const status = m.status === 'open' ? '<span class="muted">geheim</span>'
+      : m.status === 'done' ? `<b style="color:var(--good)">erfüllt +${ms.reward}</b>` : `<b style="color:var(--bad)">enttarnt von ${name(m.by)} (+${ms.bustReward})</b>`;
+    return `<div style="padding:8px 0;border-top:1px solid var(--gold-dim)"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${chip(t, state.teams, 26)}
+        <b>${esc(t.name)}</b> ${status}<span style="margin-left:auto">${right}</span></div>
+      ${m.text ? `<div class="muted" style="margin-top:4px">${esc(m.text)}</div>` : ''}</div>`;
+  }).join('');
+  return `<h2>Geheimaufträge</h2><div class="card"><div class="muted" style="margin-bottom:6px">Ruft ein Team laut „Mission erfüllt!“, tippe Erfüllt. Hat ein Team einen fremden Auftrag richtig erraten und das andere gibt es zu, tippe Enttarnt.</div>${rows}</div>`;
 }
 
 // Spielsteuerung. Zeigt bewusst KEINE Lösungen vor der Auflösung, der Moderator spielt mit.
@@ -158,6 +187,8 @@ function render() {
         : '<button class="btn secondary" data-act="backToLobby">Zurück zur Lobby</button>'}
     </div>
 
+    ${missionCard()}
+
     <h2>Teams (${state.teams.length}/${state.maxTeams})</h2>
     <div class="card">${teams}</div>
     <div class="row" style="margin-top:10px">
@@ -182,6 +213,11 @@ function render() {
   view.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => { error = ''; act(b.dataset.act); }; });
   view.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => { if (confirm('Team entfernen?')) act('kick', { teamId: Number(b.dataset.kick) }); }; });
   view.querySelectorAll('[data-confirm]').forEach((b) => { b.onclick = () => { if (confirm(b.dataset.msg)) act(b.dataset.confirm); }; });
+  view.querySelectorAll('[data-mdone]').forEach((b) => { b.onclick = () => { error = ''; act('missionDone', { team: Number(b.dataset.mdone) }); }; });
+  view.querySelectorAll('[data-mpick]').forEach((b) => { b.onclick = () => { bustPick = Number(b.dataset.mpick); render(); }; });
+  view.querySelectorAll('[data-mcancel]').forEach((b) => { b.onclick = () => { bustPick = null; render(); }; });
+  view.querySelectorAll('[data-mbust]').forEach((b) => { b.onclick = () => { error = ''; bustPick = null; act('missionBusted', { team: Number(b.dataset.mbust), by: Number(b.dataset.mby) }); }; });
+  view.querySelectorAll('[data-mundo]').forEach((b) => { b.onclick = () => { if (confirm('Aufdecken zurücknehmen? Die Chips werden wieder abgezogen.')) act('missionUndo', { team: Number(b.dataset.mundo) }); }; });
   view.querySelectorAll('[data-winner]').forEach((b) => { b.onclick = () => act('eventWinner', { team: Number(b.dataset.winner) }); });
   view.querySelectorAll('[data-evid]').forEach((b) => { b.onclick = () => { error = ''; act('triggerEvent', { id: b.dataset.evid }); }; });
   view.querySelectorAll('[data-dev]').forEach((b) => { b.onclick = () => act('setDevTools', { value: b.dataset.dev === '1' }); });

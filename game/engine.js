@@ -17,6 +17,7 @@ const { ruleMethods } = require('./rules');
 const { finaleMethods } = require('./finale');
 const { marketMethods } = require('./market');
 const { eventMethods } = require('./events');
+const { missionMethods } = require('./missions');
 
 const MAX_TEAMS = 6;
 const START_CHIPS = 100;
@@ -71,6 +72,7 @@ class Engine {
       })),
       game: this.publicGame(),
       hasFinale: this.hasFinale(),
+      missions: this.missionsPublic(), // Geheimaufträge: Status, Text erst nach dem Aufdecken
       // Entwickler-Werkzeuge: nur Fragetypen pro Slot, keine Inhalte
       dev: s.settings.devTools ? { rounds: this.content.rounds.map((r) => r.slots.map((sl) => TYPES[sl.type].label)), finale: this.hasFinale() } : null,
     };
@@ -145,6 +147,7 @@ class Engine {
     }
     if (g && g.step === 'finale') me.finale = this.finalePrivate(teamId);
     if (g && g.step === 'event') me.event = this.eventPrivate(teamId);
+    if (g) me.mission = this.missionPrivate(teamId);
     if (g) me.market = this.marketPrivate(teamId); // Inventar und Wirkungen, nur für dieses Team
     return me;
   }
@@ -322,6 +325,7 @@ class Engine {
     this.state.phase = 'playing';
     this.state.game = { round: 0, slot: 0, step: 'roundIntro', deadline: null, jackpot: 0, cur: null };
     this.drawRule();
+    this.dealMissions();
   }
 
   advance() {
@@ -741,6 +745,15 @@ class Engine {
         this.resumeTimers();
         break;
       }
+      case 'missionDone':
+        this.missionDone(Number(args.team));
+        break;
+      case 'missionBusted':
+        this.missionBusted(Number(args.team), Number(args.by));
+        break;
+      case 'missionUndo':
+        this.missionUndo(Number(args.team));
+        break;
       case 'eventWinner':
         return this.eventWinner(args.team ?? null);
       case 'rouletteAgain':
@@ -772,6 +785,6 @@ class Engine {
   }
 }
 
-Object.assign(Engine.prototype, chainMethods, fuseMethods, rouletteMethods, ruleMethods, finaleMethods, marketMethods, eventMethods);
+Object.assign(Engine.prototype, chainMethods, fuseMethods, rouletteMethods, ruleMethods, finaleMethods, marketMethods, eventMethods, missionMethods);
 
 module.exports = { Engine, GameError, MAX_TEAMS, START_CHIPS };

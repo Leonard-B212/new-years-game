@@ -781,3 +781,52 @@ test('Ereignisse: höchstens eins pro Runde, nicht nach der letzten Frage', () =
   assert.equal(g().step, 'roundEnd');
   e.clearTimers();
 });
+
+test('Geheimaufträge: geheim bis zum Aufdecken, erfüllt +60, enttarnt +30, zurücknehmen, Siegerehrung', () => {
+  const { e, a, b } = setup();
+  const ma = e.privateState(a.id).mission;
+  const mb = e.privateState(b.id).mission;
+  assert.ok(ma.text && mb.text && ma.text !== mb.text, 'jedes Team hat einen eigenen Auftrag');
+  assert.equal(ma.seen, false);
+  const pub = () => e.publicState().missions;
+  assert.ok(pub().teams.every((m) => m.text === null), 'öffentlich kein Text, solange offen');
+  assert.ok(!JSON.stringify(e.publicState()).includes(ma.text), 'Text nirgends im öffentlichen Zustand');
+  e.missionSeen(a.id);
+  assert.equal(e.privateState(a.id).mission.seen, true);
+
+  const ca = e.team(a.id).chips;
+  e.control('missionDone', { team: a.id });
+  assert.equal(e.team(a.id).chips, ca + 60);
+  assert.equal(pub().teams.find((m) => m.team === a.id).text, ma.text);
+  assert.equal(pub().reveal.team, a.id);
+  assert.throws(() => e.control('missionDone', { team: a.id }), GameError, 'nur einmal');
+  e.control('missionUndo', { team: a.id });
+  assert.equal(e.team(a.id).chips, ca);
+  assert.equal(pub().teams.find((m) => m.team === a.id).text, null);
+  assert.equal(pub().reveal, null);
+
+  // B wird von A enttarnt
+  const ca2 = e.team(a.id).chips;
+  const cb = e.team(b.id).chips;
+  assert.throws(() => e.control('missionBusted', { team: b.id, by: b.id }), GameError, 'nicht sich selbst');
+  e.control('missionBusted', { team: b.id, by: a.id });
+  assert.equal(e.team(a.id).chips, ca2 + 30);
+  assert.equal(e.team(b.id).chips, cb);
+  const pb = pub().teams.find((m) => m.team === b.id);
+  assert.deepEqual([pb.status, pb.by, pb.text], ['busted', a.id, mb.text]);
+  assert.throws(() => e.control('missionDone', { team: b.id }), GameError, 'verbrannt ist verbrannt');
+
+  // Siegerehrung: alle Texte sichtbar
+  e.state.phase = 'end';
+  assert.ok(pub().teams.every((m) => m.text));
+});
+
+test('Geheimaufträge: abschaltbar und eigene Liste', () => {
+  const off = new Engine(store, { ...content, settings: { ...content.settings, missions: false } });
+  off.join('A'); off.join('B'); off.control('start');
+  assert.equal(off.publicState().missions, null);
+  const own = new Engine(store, { ...content, missions: ['Nur dieser eine.'] });
+  const x = own.join('A'); const y = own.join('B'); own.control('start');
+  assert.equal(own.privateState(x.id).mission.text, 'Nur dieser eine.');
+  assert.equal(own.privateState(y.id).mission.text, 'Nur dieser eine.');
+});

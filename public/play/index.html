@@ -84,6 +84,18 @@
     background-image: repeating-linear-gradient(45deg, rgba(212,175,55,.2) 0 2px, transparent 2px 14px), repeating-linear-gradient(-45deg, rgba(212,175,55,.2) 0 2px, transparent 2px 14px); animation: evpulse 1.4s ease-in-out infinite; }
   @keyframes evpulse { 50% { transform: scale(1.05) rotate(-2deg) } }
   .evback-p span { font-family: var(--font-display); font-size: 80px; color: var(--gold); }
+  /* Geheimauftrag */
+  .akte.new { background: var(--burgundy); color: var(--ivory); animation: evpulse 1.2s ease-in-out infinite; }
+  .folder { position: relative; width: 250px; height: 180px; border: none; border-radius: 6px 14px 14px 14px; background: #c9a56b; box-shadow: 0 10px 24px rgba(0,0,0,.5); margin: 14px 0; }
+  .folder::before { content: ''; position: absolute; left: 0; top: -16px; width: 96px; height: 20px; background: #c9a56b; border-radius: 6px 6px 0 0; }
+  .folder .stamp { position: absolute; left: 22px; top: 26px; transform: rotate(-10deg); border: 3px solid var(--burgundy); color: var(--burgundy); padding: 2px 10px; font-family: var(--font-display); font-size: 22px; letter-spacing: .05em; text-transform: uppercase; }
+  .folder .seal { position: absolute; right: 26px; bottom: 22px; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #b3263a, #6e1220); color: #f1c9a0; font-family: var(--font-display); font-size: 34px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,.45); }
+  .dossier { position: relative; background: #e9dcc0; color: #2a1d10; border-radius: 4px; padding: 20px 18px 26px; box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+  .dossier .k { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--burgundy); font-weight: 800; }
+  .dossier .t { font-family: var(--font-display); font-size: 26px; line-height: 1.2; margin-top: 10px; }
+  .mstamp { position: absolute; right: 12px; bottom: 8px; transform: rotate(-12deg); border: 4px solid; padding: 2px 12px; font-family: var(--font-display); font-size: 26px; text-transform: uppercase; background: rgba(233,220,192,.8); }
+  .dossier.stamped { padding-bottom: 72px; }
+  .mstamp.ok { color: #1d6b34; } .mstamp.bad { color: var(--burgundy); }
   /* Raketenstart */
   .reactbtn { flex: 1; width: 100%; border: 4px solid var(--gold); border-radius: 18px; font-family: var(--font-display); font-size: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; touch-action: manipulation; }
   .reactbtn small { font-family: var(--font-body, inherit); font-size: 16px; }
@@ -162,9 +174,11 @@ function top(g) {
   const timer = dl ? `<span class="ring"><span class="timer" data-deadline="${dl}">${secondsLeft(dl)}</span></span>` : '';
   const inv = me.market ? me.market.inv : [];
   const bag = g && (inv.length || g.step === 'market') ? `<button class="bag" id="bagBtn">Taschen ${inv.length}</button>` : '';
+  const mi = me.mission;
+  const akte = g && mi ? `<button class="bag akte ${mi.seen ? '' : 'new'}" id="akteBtn" style="${bag ? 'margin-left:0' : ''}">Akte${mi.status !== 'open' ? ' ✓' : ''}</button>` : '';
   return `<div class="top">${C(t, 46)}<div><div class="name">${esc(t.name)}</div>
     <div class="chip-count">${fmt(me.team.chips)} Chips</div>
-    ${g && g.rule && g.rule.id && g.step !== 'roundIntro' ? `<div class="muted" style="font-size:12px">Regel: ${esc(g.rule.label)}</div>` : ''}</div>${bag}${timer}</div>`;
+    ${g && g.rule && g.rule.id && g.step !== 'roundIntro' ? `<div class="muted" style="font-size:12px">Regel: ${esc(g.rule.label)}</div>` : ''}</div>${bag ? '' : akte}${bag}${bag ? akte : ''}${timer}</div>`;
 }
 
 function draw() {
@@ -235,9 +249,31 @@ function draw() {
     case 'reveal': body = g.type === 'chain' ? chainRevealView(g) : g.type === 'fuse' ? fuseRevealView(g) : revealView(g); break;
   }
   const spy = me.market && me.market.spy ? spyCard(me.market.spy) : '';
-  view.innerHTML = top(g) + err + spy + body + (invOpen ? invPanel(g) : '');
+  // Versiegelte Akte drängt sich nur auf, wenn gerade nichts zu tun ist
+  const calm = ['roundIntro', 'roundEnd', 'announce', 'reveal'].includes(g.step);
+  const showAkte = me.mission && (akteOpen || (!me.mission.seen && calm));
+  view.innerHTML = top(g) + err + spy + body + (invOpen ? invPanel(g) : showAkte ? aktePanel() : '');
   bind(g);
   fxAfterDraw(g);
+}
+
+// ---------- Geheimauftrag ----------
+let akteOpen = false;
+function aktePanel() {
+  const m = me.mission;
+  if (!m.seen) {
+    return `<div class="invpanel" style="justify-content:center;align-items:center;text-align:center">
+      <p class="muted caps" style="margin:0">Nur für eure Augen</p>
+      <button class="folder ${once('akte/in', 'anim-pop')}" id="akteSeal" aria-label="Akte öffnen"><span class="stamp">Streng geheim</span><span class="seal">R</span></button>
+      <p class="big" style="margin:0">Euer Geheimauftrag für heute Abend</p><p class="muted" style="margin:0">Tippt auf das Siegel. Haltet das Handy so, dass niemand mitliest.</p></div>`;
+  }
+  const stamp = m.status === 'done' ? '<div class="mstamp ok">Erfüllt</div>' : m.status === 'busted' ? `<div class="mstamp bad">Enttarnt</div>` : '';
+  const by = m.status === 'busted' ? `<p class="muted" style="margin:0">${esc(teamName(m.by))} hat euch durchschaut.</p>` : '';
+  return `<div class="invpanel"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Geheimauftrag</h2>
+      <button class="btn secondary" id="akteClose" style="padding:8px 14px">Schließen</button></div>
+    <div class="dossier ${stamp ? 'stamped' : ''} ${once('akte/open', 'anim-pop')}"><div class="k">Akte · ${esc(me.team.name)}</div><div class="t">${esc(m.text)}</div>${stamp}</div>${by}
+    ${m.status === 'open' ? `<div class="card" style="margin:0"><p style="margin:0 0 6px"><b>Geschafft?</b> Ruft laut <b>„Mission erfüllt!“</b>. Der Croupier deckt euren Auftrag dann auf: <b class="plus">+${m.reward}</b>.</p>
+      <p style="margin:0" class="muted">Einer von euch reicht. Aber Vorsicht: Errät ein anderes Team euren Auftrag, müsst ihr es zugeben, und es kassiert. Raten kostet nichts, also lieber unauffällig.</p></div>` : ''}</div>`;
 }
 
 // ---------- Zufallsereignisse ----------
@@ -790,6 +826,13 @@ function bind(g) {
   $$('[data-num]', (el) => { evDraft.value = Number(el.dataset.num); render(); });
   const es = document.getElementById('evSend');
   if (es) es.onclick = () => { error = ''; net.send({ t: 'eventInput', value: g.event.id === 'coin' ? { side: evDraft.side, amount: evDraft.amount } : { value: evDraft.value } }); };
+  // Geheimauftrag
+  const ab = document.getElementById('akteBtn');
+  if (ab) ab.onclick = () => { akteOpen = true; invOpen = false; render(); };
+  const ac = document.getElementById('akteClose');
+  if (ac) ac.onclick = () => { akteOpen = false; render(); };
+  const as = document.getElementById('akteSeal');
+  if (as) as.onclick = () => { akteOpen = true; net.send({ t: 'missionSeen' }); };
   // Schwarzmarkt und Taschen
   $$('[data-buy]', (el) => { error = ''; net.send({ t: 'buyItem', offer: el.dataset.buy }); });
   const bb = document.getElementById('bagBtn');
