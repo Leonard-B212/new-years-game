@@ -133,6 +133,15 @@ button { font: inherit; }
 @keyframes smoke { 0% { transform: translateY(0) scale(1); opacity: .7 } 100% { transform: translateY(-50px) scale(2); opacity: 0 } }
 .smoke circle { animation: smoke 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 .smoke circle:nth-child(2) { animation-delay: 1s; }
+/* Nicht-Ronny öffnet den Bauchladen: Flügel und Jackett schwingen von unten hoch */
+@keyframes wingL { from { transform: rotate(-72deg) } to { transform: none } }
+@keyframes wingR { from { transform: rotate(72deg) } to { transform: none } }
+.shopopen .wingL { animation: wingL 1s 1.1s cubic-bezier(.3,1.4,.6,1) both; }
+.shopopen .wingR { animation: wingR 1s 1.1s cubic-bezier(.3,1.4,.6,1) both; }
+@keyframes cardin { from { opacity: 0; transform: translateY(14px) scale(.96) } to { opacity: 1; transform: none } }
+.cardin { animation: cardin .5s ease-out both; }
+@keyframes bubblein { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+.bubblein { animation: bubblein .5s .3s ease-out both; }
 @keyframes fadeup { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .anim-drop { animation: drop .6s ease-out both; }
 .anim-pop { animation: pop .6s ease-out both; }

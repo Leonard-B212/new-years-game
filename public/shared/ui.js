@@ -61,6 +61,9 @@ export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, de
   const id = `ronnybody${++ronnyId}`;
   const body = 'M110 16 C150 50 166 110 162 196 L158 262 L62 262 L58 196 C54 110 70 50 110 16Z';
   const red = boss || morph;
+  const bars = (list) => list.map(([x, y]) => `<g><rect x="${x}" y="${y}" width="60" height="20" rx="3" fill="#f5efe0" stroke="#d4af37" stroke-width="1.5"/>
+    <rect x="${x + 6}" y="${y + 6}" width="8" height="8" rx="2" fill="#7a1f2b"/><rect x="${x + 18}" y="${y + 8}" width="22" height="4" rx="2" fill="#151519" opacity=".7"/>
+    <rect x="${x + 46}" y="${y + 6}" width="9" height="8" rx="2" fill="#7a1f2b" opacity=".8"/></g>`).join('');
   const bigStache = 'M72 156 C84 144 100 150 110 156 C120 150 136 144 148 156 C140 172 122 166 110 162 C98 166 80 172 72 156Z';
   return `<svg class="${extraClass}" width="${w}" height="${height}" viewBox="0 0 220 310" role="img" aria-label="Ronny Rakete" style="overflow:visible;flex:none">
     <defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs>
@@ -77,16 +80,19 @@ export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, de
     <path d="M80 266 L140 266 L134 280 L86 280 Z" fill="#5a5a60" stroke="#d4af37" stroke-width="2"/>
     ${shop ? '' : `<path d="M64 188 L24 258 C24 266 36 268 66 254 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>
     <path d="M156 188 L196 258 C196 266 184 268 154 254 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>`}
-    ${shop ? `<!-- Bauchladen: Flügel ausgebreitet, Jackett hängt offen, innen Miniaturen -->
+    ${shop ? `<!-- Bauchladen: Flügel ausgebreitet, Jackett hängt offen, innen drei Balken pro Seite.
+         Jede Seite ist eine Gruppe, die sich um die Schulter dreht (Animation .shopopen) -->
+      <g class="wingL" style="transform-origin:62px 150px">
       <path d="M62 150 L-46 120 C-54 122 -54 132 -46 136 L60 176 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>
-      <path d="M158 150 L266 120 C274 122 274 132 266 136 L160 176 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>
       <path d="M62 150 L-40 140 L-26 262 L62 262 Z" fill="#23232a" stroke="#d4af37" stroke-width="2"/>
+      <path d="M54 158 L-28 150 L-16 252 L54 252 Z" fill="#6c1b27"/>
+      ${bars([[-20, 166], [-16, 192], [-12, 218]])}</g>
+      <g class="wingR" style="transform-origin:158px 150px">
+      <path d="M158 150 L266 120 C274 122 274 132 266 136 L160 176 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>
       <path d="M158 150 L260 140 L246 262 L158 262 Z" fill="#23232a" stroke="#d4af37" stroke-width="2"/>
-      <path d="M54 158 L-28 150 L-16 252 L54 252 Z" fill="#6c1b27"/><path d="M166 158 L248 150 L236 252 L166 252 Z" fill="#6c1b27"/>
-      ${[[-20, 166], [-16, 192], [-12, 218], [172, 166], [176, 192], [180, 218]].map(([x, y]) => `<g>
-        <rect x="${x}" y="${y}" width="60" height="20" rx="3" fill="#f5efe0" stroke="#d4af37" stroke-width="1.5"/>
-        <rect x="${x + 6}" y="${y + 6}" width="8" height="8" rx="2" fill="#7a1f2b"/><rect x="${x + 18}" y="${y + 8}" width="22" height="4" rx="2" fill="#151519" opacity=".7"/>
-        <rect x="${x + 46}" y="${y + 6}" width="9" height="8" rx="2" fill="#7a1f2b" opacity=".8"/></g>`).join('')}` : ''}
+      <path d="M166 158 L248 150 L236 252 L166 252 Z" fill="#6c1b27"/>
+      ${bars([[172, 166], [176, 192], [180, 218]])}</g>
+` : ''}
     <g clip-path="url(#${id})">
       <rect x="40" y="0" width="140" height="270" fill="#f5efe0"/>
       <rect x="40" y="0" width="140" height="78" fill="#7a1f2b"/>
