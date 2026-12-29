@@ -619,7 +619,9 @@ class Engine {
     const still = () => { const h = this.state.game; return h && keyOf(h) === key; };
     // Bei der Zündschnur ist der Knall-Zeitpunkt geheim und steht nicht in g.deadline
     const extra = g.step === 'question' && g.cur && g.cur.teamDeadline ? Object.values(g.cur.teamDeadline) : [];
-    const until = g.step === 'fuse' && g.cur.fuse ? g.cur.fuse.explodeAt : g.deadline && Math.max(g.deadline, ...extra);
+    const until = g.step === 'fuse' && g.cur.fuse ? g.cur.fuse.explodeAt
+      : g.step === 'finale' && g.finale && g.finale.autoAt ? g.finale.autoAt
+        : g.deadline && Math.max(g.deadline, ...extra);
     if (until) {
       // Zündschnur: Weitergeben ändert den Schlüssel, der Knall darf trotzdem nicht verloren gehen
       const ok = g.step === 'fuse' ? () => { const h = this.state.game; return h && h.step === 'fuse'; } : still;

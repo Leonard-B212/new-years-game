@@ -49,6 +49,10 @@ const finaleMethods = {
     const st = this.content.settings;
     f.phase = phase;
     g.deadline = null;
+    f.autoAt = null;
+    // Nach dem letzten Abschuss geht es von selbst weiter (ohne sichtbaren Timer)
+    if (phase === 'shot' && (f.hp <= 0 || f.q + 1 >= this.content.finale.boss.length)) f.autoAt = Date.now() + (st.finaleAutoShotSeconds ?? 4.5) * 1000;
+    if (phase === 'bossEnd' && this.content.finale.allIn) f.autoAt = Date.now() + (st.finaleAutoEndSeconds ?? 9) * 1000;
     if (phase === 'load' || phase === 'allInBet') { f.stakes = {}; f.drafts = {}; g.deadline = Date.now() + st.betSeconds * 1000; }
     if (phase === 'question' || phase === 'allInQuestion') {
       f.answers = {}; f.selections = {};
