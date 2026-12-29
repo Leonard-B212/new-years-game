@@ -1,0 +1,186 @@
+# Raketen-Roulette – Game Design
+
+Silvester-Partyspiel: Pubquiz mit Glücksspiel- und Secret-Mechaniken. Moderiert von **Ronny Rakete**, einer nervösen Silvesterrakete im Smoking.
+Status: Game Design steht. Details der Secret-Mechaniken sind mit **[TODO]** markiert, das Design wird separat geplant.
+
+---
+
+## 1. Rahmen
+
+| Punkt | Entscheidung |
+|---|---|
+| Spieler | ca. 10 Personen, variabel |
+| Teams | variabel 2–6, Layout optimiert für **4** |
+| Geräte | **1 Handy pro Team** (Kapitän), Beamer + Laptop, Moderator-Steuerung auf eigenem Handy |
+| Moderator | Leo liest vor, **spielt aber mit** → Steuerung zeigt Antworten erst nach der Auflösung |
+| Dauer | 5 Runden + Finale, ca. 2 Stunden inkl. Pausen |
+| Thema | Silvester/Casino, kein echter Countdown |
+| Sprachausgabe | keine |
+
+## 2. Technik (festgelegt)
+
+- **Server:** Node.js, einzige Abhängigkeit `ws`, kein Build-Schritt, ein Docker-Container
+- **Server ist die einzige Wahrheit:** Zustandsmaschine Runde → Slot → Phase
+- **Ansichten:**
+  - `/screen` – Beamer, zeigt nur an
+  - `/play` – Team-Handys (Beitritt per QR-Code)
+  - `/control` – Moderator (Weiter, Auflösen, Ereignis auslösen, Korrekturen)
+- **Sync:** Nach jeder Änderung kompletter öffentlicher Zustand an alle, privater Zustand (Chips, Items, Auftrag, eigene Antwort) nur ans jeweilige Team → Reconnect = neu laden
+- **Persistenz:** `data/state.json` bei jeder Änderung, wird beim Start geladen
+- **Inhalte:** `content/game.json`, festes Schema pro Fragetyp. Neue Fragen = neue JSON, Mechaniken bleiben gleich
+- **Testmodus:** Bot-Teams, die automatisch wetten und antworten (zum Testen ohne Handys, z. B. über Tailscale)
+- **Deployment:** Git-Repo → auf dem Server `git pull && docker compose up -d --build`
+
+## 3. Währung
+
+- Jedes Team startet mit **100 Chips**. Chips = Punkte.
+- Alle verlorenen Einsätze wandern in **Ronnys Jackpot** (sichtbar auf dem Beamer).
+
+## 4. Rundenstruktur
+
+Jede Runde hat dieselben 8 Slots in fester Reihenfolge:
+
+| # | Slot | Wetten? |
+|---|---|---|
+| 0 | **Ronnys Rundenregel** (Modifikator, siehe 7.3) | – |
+| 1 | Speed-Trivia | nein |
+| 2 | Zahlenstrahl | ja |
+| 3 | Speed-Trivia | nein |
+| 4 | Sortieren | ja |
+| 5 | Zeitstrahl 2026 | ja |
+| 6 | Speed-Trivia | nein |
+| 7 | Höher oder tiefer (Kette) | eigene Topf-Logik |
+| 8 | Zündschnur (Rundenfinale) | nein |
+
+Danach **Pause:** Schwarzmarkt (fest, ca. 60 s) → Raketen-Roulette (open end, Moderator startet die nächste Runde).
+
+Rhythmus: Speed-Trivia sind kurz und schnell (ca. 1 min), die Wett-Fragen langsamer (ca. 3 min). Das hält das Tempo hoch.
+
+## 5. Phasen einer Wett-Frage
+
+1. **Ansage** – Beamer zeigt Fragetyp + Kategorie, noch nicht die Frage
+2. **Wetten** (Timer 20 s, verdeckt am Handy)
+   - **Einsatz auf sich selbst:** richtig → Einsatz × 2, falsch → Einsatz in den Jackpot
+   - **Seitenwette auf ein anderes Team:** „Team X liegt richtig/falsch“, Quote nach Spielstand (auf Schwächere zu setzen zahlt mehr)
+3. **Frage** – alle antworten mit Timer
+4. **Nachlegen oder Aussteigen** (Timer 15 s) – Beamer zeigt anonym die Verteilung der Antworten. Jedes Team kann den Einsatz verdoppeln oder aussteigen (Hälfte zurück)
+5. **Auflösung + Auszahlung**, Spruch von Ronny
+
+## 6. Fragetypen (JSON-Schemas)
+
+### 6.1 Speed-Trivia (`trivia`)
+Normale Multiple-Choice-Frage, wer schneller richtig antwortet, bekommt mehr (z. B. 30 → 10 Chips nach Reihenfolge).
+```json
+{ "type": "trivia", "category": "Allgemeinwissen", "text": "…", "options": ["A","B","C","D"], "correct": 2 }
+```
+**Freie Trivia:** Jede Speed-Trivia kann aus jedem Thema kommen. `category` ist reiner Anzeigetext, keine feste Zuordnung zu Slots.
+
+### 6.2 Zahlenstrahl (`estimate`)
+Jedes Team tippt eine Zahl. Alle Tipps fliegen animiert auf einen Strahl. Am nächsten dran gewinnt, gestaffelte Auszahlung.
+```json
+{ "type": "estimate", "category": "Geographie", "text": "Wie lang ist der Rhein?", "answer": 1233, "unit": "km", "min": 0, "max": 3000 }
+```
+
+### 6.3 Sortieren (`sort`)
+4 Elemente am Handy in die richtige Reihenfolge ziehen. Auflösung schiebt sie animiert an ihren Platz. **Prozentuale Wertung:** Auszahlung = Einsatz × 2 × Trefferquote (4/4 = 100 %, 3/4 = 75 % …). Bei 2/4 gibt es den Einsatz genau zurück, darunter geht der Rest in den Jackpot.
+Seitenwetten: „richtig“ gilt **nur bei 4 von 4**. (Muss in die Spielanleitung!)
+```json
+{ "type": "sort", "category": "Geschichte", "text": "Sortiert nach Erscheinungsjahr", "items": ["…","…","…","…"], "labels": ["1994","2001","2008","2016"] }
+```
+(`items` in richtiger Reihenfolge gespeichert, wird für die Handys gemischt.)
+
+### 6.4 Zeitstrahl 2026 (`timeline`)
+Jahresrückblick: Ein Ereignis aus 2026 wird gezeigt, Teams schieben einen Regler auf den Monat (Jan–Dez). Nächstliegender Monat gewinnt.
+```json
+{ "type": "timeline", "category": "Jahresrückblick 2026", "text": "…", "month": 6, "fact": "Kurzer Erklärtext zur Auflösung" }
+```
+
+### 6.5 Höher oder tiefer (`chain`)
+Alle spielen **dieselbe Kette gleichzeitig**. Startwert wird gezeigt, dann je ein neues Glied: höher oder tiefer?
+- Animation: Karte klappt nach oben oder unten auf.
+- Wer richtig liegt, entscheidet: **Kassieren** (raus mit Topf) oder **Weiter** (Topf × 1,5).
+- Wer falsch liegt, verliert den Topf. Wer kassiert hat, schaut zu.
+- Kette hat fest 5 Glieder, Starttopf z. B. 20 Chips.
+```json
+{ "type": "chain", "category": "Einwohner", "text": "Hat die Stadt mehr oder weniger Einwohner?",
+  "start": { "label": "Berlin", "value": 3700000 },
+  "steps": [ { "label": "Hamburg", "value": 1900000 }, … ], "unit": "Einwohner" }
+```
+
+### 6.6 Zündschnur (`fuse`)
+Party-Runde: Kategorie wird gezeigt, die Bombe liegt auf dem Handy eines Teams. Team nennt laut einen Begriff, Moderator bestätigt, Bombe wandert weiter. Lunte brennt zufällig 30–60 s. Wer sie hält, wenn es knallt, zahlt in den Jackpot.
+```json
+{ "type": "fuse", "category": "Automarken", "minSeconds": 30, "maxSeconds": 60 }
+```
+
+## 7. Secret-Mechaniken
+
+### 7.1 Geheimaufträge
+Jedes Team bekommt zu Beginn eine geheime Mission aufs Handy (Partyaufgabe, z. B. „Bring jemanden dazu, ‚Prost Neujahr‘ zu sagen“). Team meldet Erfüllung, Moderator bestätigt → Chips. **[TODO]** Auftragsliste, Belohnung, ggf. neue Aufträge pro Runde.
+
+### 7.2 Schwarzmarkt
+Öffnet fest in jeder Pause (vor dem Roulette), 60 s, zufällige Auswahl aus dem Item-Pool. **[TODO]** Preise, Pool-Größe, ob zusätzlich selten spontan nach einer Frage.
+
+Item-Ideen:
+| Item | Art | Wirkung |
+|---|---|---|
+| Spion | Info | Antwort eines Teams sehen, bevor aufgelöst wird |
+| 50:50 | Hilfe | Zwei falsche Antworten weg |
+| Schutzengel | Abwehr | Nächster verlorener Einsatz kommt zurück |
+| Spiegel | Abwehr | Nächste Sabotage wird zurückgeworfen |
+| Zeitdieb | Sabotage | Ziel hat 10 s weniger |
+| Nebelbombe | Sabotage | Frage auf dem Ziel-Handy 5 s verschwommen |
+| Taschendieb | Sabotage | 10 % der Chips eines Teams klauen |
+
+### 7.3 Ronnys Rundenregel (Rundenstart)
+Ronny zieht eine Regel für die Runde, z. B.: „Doppelte Einsätze“, „Seitenwetten zahlen dreifach“, „Steuerrunde: Führender zahlt 10 % in den Jackpot“, „Kein Aussteigen erlaubt“.
+
+### 7.4 Zufallsereignisse
+Ronny ruft zwischen Fragen zufällig Ereignisse aus (Chance pro Frage, Moderator kann auch manuell auslösen):
+- **Steuerprüfung:** Führender zahlt 20 % in den Jackpot
+- **Glückskeks:** Zufälliges Team +30
+- **Raketenstart:** Reaktionstest auf allen Handys (Messung lokal am Handy, fair trotz WLAN), Schnellster gewinnt, Frühstarter zahlt
+
+### 7.5 Raketen-Roulette (Pause)
+Echtes Roulette mit Raketen-Design: Rot/Schwarz, Gerade/Ungerade, Zahl. Freiwillige Einsätze, Kugel rollt animiert auf dem Beamer. Open end.
+
+## 8. Finale – entschieden: Variante B
+
+~~Variante A – reines All-In~~ (verworfen): Letzte Frage, jedes Team setzt verdeckt einen beliebigen Teil seiner Chips. Richtig = Einsatz × 2. Wer mehr hat, kann mehr setzen, also bleibt Erspieltes wertvoll, aber die Verfolger können überholen.
+
+**Variante B – Endgegner „Ronny hebt ab“ + All-In (gewählt):**
+- Ronny wird zum Boss mit einem Lebensbalken. Sein Schatz ist der **Jackpot** (alle verlorenen Einsätze des Abends).
+- 4 Boss-Fragen: Vor jeder Frage feuert jedes Team Chips als Raketen ab.
+  - Richtig → Raketen treffen (Schaden = eingesetzte Chips), Chips kommen zurück
+  - Falsch → Ronny weicht aus, die Chips landen im Jackpot
+- Fällt Ronny, wird der Jackpot **nach verursachtem Schaden** verteilt.
+- Die 5. und letzte Frage ist das **All-In**.
+
+Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mit 40 % → 160.
+
+## 9. To-do
+
+**Stufe 1 – Kernspiel**
+- [ ] Gerüst: Server, `/screen`, `/play`, `/control`, Docker, Bot-Testmodus
+- [ ] Beitritt per QR-Code, Teams, Reconnect
+- [ ] Phasen-Engine
+- [ ] Fragetypen: Speed-Trivia, Zahlenstrahl, Sortieren, Zeitstrahl 2026
+- [ ] Einsatz, Seitenwetten mit Quoten, Nachlegen/Aussteigen
+- [ ] Jackpot
+
+**Stufe 2 – Specials**
+- [ ] Höher oder tiefer (Kette)
+- [ ] Zündschnur
+- [ ] Raketen-Roulette (Pause) + Ronnys Rundenregel
+- [ ] Finale: Endgegner „Ronny hebt ab“ + All-In
+
+**Stufe 3 – Secret-Mechaniken** (jede einzeln ausarbeiten)
+- [ ] Schwarzmarkt (Items, Preise, Sabotage/Abwehr-Balance)
+- [ ] Zufallsereignisse
+- [ ] Geheimaufträge
+
+**Stufe 4 – Design & Feinschliff**
+- [ ] Design separat planen (Casino-Neon, Ronny Rakete als Figur)
+- [ ] Spielanleitung (Beamer-Kurzfassung + Druckversion), u. a.: Seitenwette beim Sortieren zählt nur bei 4/4 als richtig
+- [ ] Fragenkatalog `content/game.json` inkl. Jahresrückblick-Recherche
+- [ ] Testabend mit echten Handys
