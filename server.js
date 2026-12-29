@@ -111,6 +111,10 @@ wss.on('connection', (ws, req) => {
           broadcast();
         } else if (msg.t === 'bet' && c.teamId) {
           engine.placeBet(c.teamId, msg);
+        } else if (msg.t === 'betDraft' && c.teamId) {
+          engine.draftBet(c.teamId, msg);
+        } else if (msg.t === 'select' && c.teamId) {
+          engine.select(c.teamId, msg.value);
         } else if (msg.t === 'answer' && c.teamId) {
           engine.answer(c.teamId, msg.value);
         } else if (msg.t === 'raise' && c.teamId) {

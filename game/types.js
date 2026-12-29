@@ -53,7 +53,7 @@ const TYPES = {
     score(q, answers, slot, teamIds) {
       const REWARDS = [30, 20, 15, 10, 10, 10];
       const right = teamIds.filter((id) => answers[id] && answers[id].value === q.correct)
-        .sort((a, b) => answers[a].at - answers[b].at);
+        .sort((a, b) => (answers[a].auto ? 1 : 0) - (answers[b].auto ? 1 : 0) || answers[a].at - answers[b].at);
       const out = {};
       for (const id of teamIds) {
         const pos = right.indexOf(id);
