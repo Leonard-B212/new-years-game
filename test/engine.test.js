@@ -7,7 +7,7 @@ const { Engine, GameError } = require('../game/engine');
 const store = { load: () => null, save() {} };
 const content = {
   title: 'Test',
-  settings: { betSeconds: 60, raiseSeconds: 60 },
+  settings: { betSeconds: 60, raiseSeconds: 60, rules: false },
   rounds: [{
     slots: [
       { type: 'trivia', text: 'T?', options: ['a', 'b', 'c', 'd'], correct: 1 },
@@ -310,7 +310,7 @@ test('Zündschnur: Bots geben weiter, der Timer lässt es knallen', async () => 
 });
 
 test('Raketen-Roulette: Pause zwischen den Runden, Auszahlung, Verluste in den Jackpot', () => {
-  const rc = { title: 'Test', settings: {}, rounds: [
+  const rc = { title: 'Test', settings: { rules: false }, rounds: [
     { slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] },
     { slots: [{ type: 'trivia', text: 'U?', options: ['a', 'b'], correct: 0 }] }] };
   const e = new Engine(store, rc);
@@ -388,5 +388,78 @@ test('Entwickler-Werkzeuge: springen und zurück, nur wenn eingeschaltet', () =>
   e.control('back');
   assert.equal(e.slot().type, 'timeline');
   assert.ok(e.publicState().dev.rounds[0].length === 4);
+  e.clearTimers();
+});
+
+test('Rundenregeln: doppelte Gewinne, Pflichteinsatz, Kein Zurück, Steuer, Robin Hood, Quote +1', () => {
+  const T = (rule, slots) => ({ rule, slots });
+  const rc = { title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60, roulette: false }, rounds: [
+    T('double', [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }]),
+    T('minBet', [{ type: 'estimate', text: 'E?', answer: 10 }]),
+    T('noFold', [{ type: 'estimate', text: 'E?', answer: 10 }]),
+    T('tax', [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }]),
+    T('robin', [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }]),
+    T('side3', [{ type: 'estimate', text: 'E?', answer: 10 }]),
+  ] };
+  const e = new Engine(store, rc);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  e.control('start');
+  const g = () => e.state.game;
+  const next = (n = 1) => { for (let i = 0; i < n; i++) e.control('next'); };
+  // Runde 1: doppelte Gewinne → schnellste richtige Antwort 60 statt 30
+  assert.equal(g().rule.id, 'double');
+  next(); e.answer(a.id, 0); e.answer(b.id, 1);
+  assert.equal(e.team(a.id).chips, 160);
+  next(2); // Auflösung → Zwischenstand → Runde 2
+  // Runde 2: Pflichteinsatz 10
+  assert.equal(g().rule.id, 'minBet');
+  next(2); // Intro → Ansage → Wetten
+  assert.throws(() => e.placeBet(b.id, { amount: 5 }), GameError);
+  next(); // niemand bestätigt → beide setzen automatisch 10
+  assert.equal(e.team(b.id).chips, 90);
+  e.answer(a.id, 10); e.answer(b.id, 50);
+  next(); next(2); // Nachlegen → Auflösung → Zwischenstand → Runde 3
+  // Runde 3: Kein Zurück
+  assert.equal(g().rule.id, 'noFold');
+  next(2); e.placeBet(a.id, { amount: 10 }); e.placeBet(b.id, { amount: 10 });
+  e.answer(a.id, 10); e.answer(b.id, 50);
+  assert.equal(g().step, 'raise');
+  assert.throws(() => e.raise(b.id, 'fold'), GameError);
+  next(); next(2);
+  // Runde 4: Steuerrunde
+  assert.equal(g().rule.id, 'tax');
+  const before = e.team(a.id).chips;
+  const jackBefore = g().jackpot;
+  next(); e.answer(a.id, 0); e.answer(b.id, 1); next();
+  assert.equal(g().step, 'roundEnd');
+  const lead = before + 30;
+  assert.equal(e.team(a.id).chips, lead - Math.floor(lead * 0.1));
+  assert.equal(g().jackpot, jackBefore + Math.floor(lead * 0.1));
+  assert.ok(g().rule.effects.text.includes('Alpha'));
+  next();
+  // Runde 5: Robin Hood
+  assert.equal(g().rule.id, 'robin');
+  const la = e.team(a.id).chips + 30; const lb = e.team(b.id).chips;
+  next(); e.answer(a.id, 0); e.answer(b.id, 1); next();
+  const give = Math.floor(la * 0.1);
+  assert.equal(e.team(a.id).chips, la - give);
+  assert.equal(e.team(b.id).chips, lb + give);
+  next();
+  // Runde 6: Seitenwetten eine Quote mehr
+  assert.equal(g().rule.id, 'side3');
+  next(2);
+  assert.ok(Object.values(g().cur.oddsPreview).every((o) => o.right >= 3 && o.wrong >= 3));
+  e.clearTimers();
+});
+
+test('Rundenregeln: zufällig ohne Wiederholung', () => {
+  const rc = { title: 'Test', settings: { roulette: false }, rounds: Array.from({ length: 6 }, () => ({ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] })) };
+  const e = new Engine(store, rc);
+  e.join('Alpha'); e.join('Beta');
+  e.control('start');
+  const seen = [];
+  for (let r = 0; r < 6; r++) { seen.push(e.state.game.rule.id); e.control('next'); e.control('next'); e.control('next'); e.control('next'); }
+  assert.equal(new Set(seen).size, 6);
   e.clearTimers();
 });

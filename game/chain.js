@@ -18,7 +18,7 @@ const chainMethods = {
   chainStart() {
     const g = this.state.game;
     const q = this.slot();
-    const pot = q.pot || START_POT;
+    const pot = (q.pot || START_POT) * (this.hasRule('double') ? 2 : 1); // Rundenregel: doppelte Gewinne
     const c = { link: 0, phase: 'guess', pots: {}, status: {}, locked: {}, drafts: {}, history: [], payouts: {} };
     for (const t of this.state.teams) { c.pots[t.id] = pot; c.status[t.id] = 'in'; }
     g.cur.chain = c;

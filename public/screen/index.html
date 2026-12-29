@@ -109,6 +109,12 @@
   .ronnybox { display: flex; align-items: flex-end; gap: 18px; }
   .ronnybox .bubble { font-size: 22px; max-width: 420px; margin-bottom: 120px; }
 
+  /* Ronnys Rundenregel */
+  .rulebadge { border: 1px solid var(--gold); color: var(--gold); padding: 6px 14px; font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .rulecard { width: 520px; background: var(--ivory); color: var(--bg); border-radius: 14px; padding: 22px 28px; border: 3px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .rulecard .k { font-size: 15px; letter-spacing: .25em; font-weight: 700; color: var(--burgundy); text-transform: uppercase; }
+  .rulecard .t { font-family: var(--font-display); font-size: 46px; line-height: 1.05; margin: 8px 0 10px; color: var(--burgundy); }
+  .rulecard .x { font-size: 22px; line-height: 1.35; }
   .offline { position: absolute; right: 24px; top: 12px; font-size: 18px; color: var(--bad); display: none; }
   .offline.on { display: block; }
 </style>
@@ -153,8 +159,9 @@ function strip(state, g) {
 function head(g) {
   const where = g.slot ? `Runde ${g.round} von ${g.rounds} · Frage ${g.slot} von ${g.slots}` : `Runde ${g.round} von ${g.rounds}`;
   const timer = g.deadline ? `<span class="ring bigtimer"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
+  const rule = g.rule && g.rule.id ? `<span class="rulebadge" title="${esc(g.rule.text)}">Regel: ${esc(g.rule.label)}</span>` : '';
   return `<div class="head"><span class="caps">${where}${g.typeLabel ? ` · ${esc(g.typeLabel)}` : ''}</span>
-    <span style="display:flex;gap:30px;align-items:center"><span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span>${timer}</span></div>
+    <span style="display:flex;gap:30px;align-items:center">${rule}<span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span>${timer}</span></div>
     <div class="rule"></div>`;
 }
 
@@ -424,14 +431,17 @@ function render(state) {
   switch (g.step) {
     case 'roundIntro':
       body = `<div class="center" style="flex-direction:row;align-items:center;justify-content:space-between">
-        <div><h1 class="title ${once(`ri/${g.round}`, 'anim-fadeup')}" style="font-size:150px">Runde ${g.round}</h1>
-          <div class="subtitle">${g.slotsOverview.map(esc).join(' · ')}</div></div>
-        ${ronnyBox(ronnyLine('roundIntro', seed), 300)}</div>`;
+        <div><h1 class="title ${once(`ri/${g.round}`, 'anim-fadeup')}" style="font-size:130px">Runde ${g.round}</h1>
+          <div class="subtitle" style="max-width:640px">${g.slotsOverview.map(esc).join(' · ')}</div></div>
+        ${g.rule && g.rule.id ? `<div style="display:flex;align-items:flex-end;gap:10px">
+            <div class="cardwrap"><div class="rulecard ${once(`rc/${g.round}`, 'anim-pop')}"><div class="k">Ronnys Rundenregel</div>
+              <div class="t">${esc(g.rule.label)}</div><div class="x">${esc(g.rule.text)}</div></div></div>${ronny(230)}</div>`
+          : ronnyBox(ronnyLine('roundIntro', seed), 300)}</div>`;
       break;
     case 'roundEnd':
       body = `<div class="center" style="flex-direction:row;gap:60px;align-items:center">
         <div style="flex:1"><h1 class="title" style="font-size:64px;margin-bottom:20px">Zwischenstand</h1>${ranking(state, 34)}</div>
-        ${ronnyBox(ronnyLine('roundEnd', seed), 260)}</div>`;
+        ${ronnyBox(g.rule && g.rule.effects ? `${g.rule.label}! ${g.rule.effects.text}` : ronnyLine('roundEnd', seed), 260)}</div>`;
       break;
     case 'announce':
       body = `<div class="center" style="flex-direction:row;align-items:center;justify-content:space-between">

@@ -172,6 +172,21 @@ Item-Ideen:
 ### 7.3 Ronnys Rundenregel (Rundenstart)
 Ronny zieht eine Regel für die Runde, z. B.: „Doppelte Einsätze“, „Seitenwetten zahlen dreifach“, „Steuerrunde: Führender zahlt 10 % in den Jackpot“, „Kein Aussteigen erlaubt“.
 
+**Umgesetzt:** Beim Rundenstart zieht Ronny zufällig eine Regel. Jede kommt einmal dran, bevor sich etwas wiederholt.
+
+| Regel | Wirkung |
+|---|---|
+| Doppelte Gewinne | Alle Grundgewinne ×2, auch der Starttopf bei Höher oder tiefer |
+| Seitenwetten-Rausch | Seitenwetten-Quoten +1 (×3 bis ×3,5) |
+| Steuerrunde | Am Rundenende zahlt der Führende 10 % in den Jackpot |
+| Kein Zurück | Aussteigen in der Nachlegen-Phase verboten |
+| Pflichteinsatz | Bei Wettfragen mindestens 10 Chips auf sich selbst |
+| Robin Hood | Am Rundenende gibt der Führende 10 % an den Letzten |
+
+- Feste Regel pro Runde: `"rule": "tax"` in der Runde in `content/game.json` (oder `"none"`).
+- Alle Regeln aus: `"rules": false` in `settings`.
+- Anzeige: Regelkarte beim Rundenstart auf Beamer und Handy, danach als Hinweis oben. Was Steuer bzw. Robin Hood bewirkt haben, sagt Ronny beim Zwischenstand.
+
 ### 7.4 Zufallsereignisse
 Ronny ruft zwischen Fragen zufällig Ereignisse aus (Chance pro Frage, Moderator kann auch manuell auslösen):
 - **Steuerprüfung:** Führender zahlt 20 % in den Jackpot
@@ -222,7 +237,7 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 - [x] Höher oder tiefer (Kette)
 - [x] Zündschnur
 - [x] Raketen-Roulette (Pause)
-- [ ] Ronnys Rundenregel
+- [x] Ronnys Rundenregel
 - [ ] Finale: Endgegner „Ronny hebt ab“ + All-In
 
 **Stufe 3 – Secret-Mechaniken** (jede einzeln ausarbeiten)

@@ -134,7 +134,8 @@ function top(g) {
   const t = state.teams.find((x) => x.id === me.team.id) || me.team;
   const timer = g && g.deadline ? `<span class="ring"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
   return `<div class="top">${C(t, 46)}<div><div class="name">${esc(t.name)}</div>
-    <div class="chip-count">${fmt(me.team.chips)} Chips</div></div>${timer}</div>`;
+    <div class="chip-count">${fmt(me.team.chips)} Chips</div>
+    ${g && g.rule && g.rule.id && g.step !== 'roundIntro' ? `<div class="muted" style="font-size:12px">Regel: ${esc(g.rule.label)}</div>` : ''}</div>${timer}</div>`;
 }
 
 function draw() {
@@ -183,7 +184,9 @@ function draw() {
   switch (g.step) {
     case 'roulette': body = rouletteView(g); break;
     case 'roundIntro':
-      body = `<div class="center">${ronny(160)}<div class="huge" style="color:var(--gold)">Runde ${g.round}</div><p class="muted">Schaut auf den Beamer.</p></div>`; break;
+      body = `<div class="center">${ronny(140)}<div class="huge" style="color:var(--gold)">Runde ${g.round}</div>
+        ${g.rule && g.rule.id ? `<div class="card" style="width:100%;text-align:center"><p class="muted caps" style="margin:0">Ronnys Rundenregel</p>
+          <div class="huge" style="font-size:30px;color:var(--gold);margin:6px 0">${esc(g.rule.label)}</div><p style="margin:0">${esc(g.rule.text)}</p></div>` : '<p class="muted">Schaut auf den Beamer.</p>'}</div>`; break;
     case 'roundEnd': {
       const rank = 1 + state.teams.filter((t) => t.chips > me.team.chips).length;
       body = `<div class="center"><p class="muted caps">Nach Runde ${g.round}</p><div class="huge" style="color:var(--gold)">Platz ${rank}</div><p class="big">${fmt(me.team.chips)} Chips</p></div>`; break;
@@ -206,7 +209,8 @@ function draw() {
 function betView(g) {
   const d = draftFor(g);
   const chips = me.team.chips;
-  d.bet = Math.min(d.bet, chips);
+  const minBet = me.minBet || 0; // Rundenregel Pflichteinsatz
+  d.bet = Math.max(minBet, Math.min(d.bet, chips));
   d.sideAmount = Math.min(d.sideAmount, chips - d.bet);
   const others = state.teams.filter((t) => t.id !== me.team.id);
   const target = d.sideTarget ? state.teams.find((t) => t.id === d.sideTarget) : null;
@@ -225,12 +229,12 @@ function betView(g) {
   return `
     <p class="muted" style="margin:0">${esc(g.category)} · ${esc(g.typeLabel)}</p>
     <div class="card">
-      <h2 style="margin-top:0">Euer Einsatz</h2>
+      <h2 style="margin-top:0">Euer Einsatz</h2>${minBet ? `<p class="muted" style="margin:-4px 0 8px">Pflichteinsatz: mindestens ${fmt(minBet)}</p>` : ''}
       <div class="stepper"><button class="sbtn" data-bet="-10" ${dis}>−10</button><button class="sbtn" data-bet="-1" ${dis}>−1</button>
         <span class="val">${fmt(d.bet)}</span><button class="sbtn" data-bet="1" ${dis}>+1</button><button class="sbtn" data-bet="10" ${dis}>+10</button></div>
       <div class="quick">
-        <button class="pchip" data-betset="0" ${dis} style="background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b">0</button>
-        <button class="pchip" data-betset="10" ${dis} style="background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0">10</button>
+        <button class="pchip" data-betset="${minBet}" ${dis} style="background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b">${minBet}</button>
+        ${minBet === 10 ? '' : `<button class="pchip" data-betset="10" ${dis} style="background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0">10</button>`}
         <button class="pchip" data-betset="25" ${dis} style="background:#0f5132;color:#f5efe0;border:5px dashed #f5efe0">25</button>
         <button class="pchip" data-betset="${chips}" ${dis} style="background:#0b0b0d;color:#d4af37;border:5px dashed #d4af37;font-size:12px">ALLES</button></div>
     </div>
@@ -430,7 +434,8 @@ function raiseView(g) {
     <p class="muted">Auf dem Beamer seht ihr, wie die anderen geantwortet haben.</p></div>
     <button class="choice ${c === 'double' ? 'on' : ''}" data-raise="double" ${can ? '' : 'disabled'}>Verdoppeln (−${fmt(stake)})</button>
     <button class="choice ${c === 'stay' ? 'on' : ''}" data-raise="stay">Bleiben</button>
-    <button class="choice ${c === 'fold' ? 'on' : ''}" data-raise="fold">Aussteigen (+${fmt(Math.floor(stake / 2))} zurück)</button>
+    ${g.rule && g.rule.id === 'noFold' ? '<p class="muted" style="margin:0">Rundenregel „Kein Zurück“: Aussteigen ist verboten.</p>'
+      : `<button class="choice ${c === 'fold' ? 'on' : ''}" data-raise="fold">Aussteigen (+${fmt(Math.floor(stake / 2))} zurück)</button>`}
     ${c ? '<p class="done">✓ Entschieden. Ändern geht bis zum Ablauf.</p>' : ''}`;
 }
 
@@ -460,7 +465,7 @@ function bind(g) {
   const d = g ? draftFor(g) : null;
   const chips = me.team.chips;
   const betChanged = () => { sendDraft({ t: 'betDraft', ...betPayload(d) }); render(); };
-  $$('[data-bet]', (el) => { d.bet = Math.max(0, Math.min(chips, d.bet + Number(el.dataset.bet))); betChanged(); });
+  $$('[data-bet]', (el) => { d.bet = Math.max(me.minBet || 0, Math.min(chips, d.bet + Number(el.dataset.bet))); betChanged(); });
   $$('[data-betset]', (el) => { d.bet = Math.min(chips, Number(el.dataset.betset)); betChanged(); });
   $$('[data-target]', (el) => { const id = Number(el.dataset.target); d.sideTarget = id || null; if (!id) d.sideAmount = 0; betChanged(); });
   $$('[data-pickside]', (el) => { d.sidePick = el.dataset.pickside; betChanged(); });
