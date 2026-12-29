@@ -1,9 +1,5 @@
 {
   "title": "Raketen-Roulette",
-  "settings": {
-    "betSeconds": 20,
-    "raiseSeconds": 15
-  },
   "rounds": [
     {
       "slots": [

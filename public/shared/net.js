@@ -17,6 +17,10 @@ export function connect(role, { onOpen, onMessage, onStatus } = {}) {
     ws.onmessage = (e) => {
       let msg;
       try { msg = JSON.parse(e.data); } catch { return; }
+      if (msg.t === 'state') {
+        pausedAt = (msg.state && msg.state.game && msg.state.game.paused) || null;
+        document.body.classList.toggle('paused', !!pausedAt);
+      }
       onMessage && onMessage(msg);
     };
     ws.onclose = () => {
@@ -49,8 +53,12 @@ export function esc(s) {
 let clockOffset = 0;
 export function syncClock(serverNow) { if (serverNow) clockOffset = serverNow - Date.now(); }
 export const serverNow = () => Date.now() + clockOffset;
+// Pause: alle Countdowns bleiben auf dem Stand des Pausenbeginns stehen
+let pausedAt = null;
+export const isPaused = () => !!pausedAt;
+const clockNow = () => pausedAt || serverNow();
 export function secondsLeft(deadline) {
-  return deadline ? Math.max(0, Math.ceil((deadline - (Date.now() + clockOffset)) / 1000)) : null;
+  return deadline ? Math.max(0, Math.ceil((deadline - clockNow()) / 1000)) : null;
 }
 // Alle Elemente mit data-deadline zeigen die Restsekunden
 setInterval(() => {
@@ -68,7 +76,7 @@ export function updateFuses(root = document) {
   root.querySelectorAll('[data-fuse-start]').forEach((el) => {
     const start = Number(el.dataset.fuseStart);
     const end = Number(el.dataset.fuseEnd);
-    const p = Math.min(1, Math.max(0, (serverNow() - start) / Math.max(1, end - start)));
+    const p = Math.min(1, Math.max(0, (clockNow() - start) / Math.max(1, end - start)));
     const lunte = el.querySelector('.lunte');
     const spark = el.querySelector('.lunte-spark');
     if (lunte && spark) {

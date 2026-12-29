@@ -149,7 +149,9 @@ function gameCard() {
       <button class="btn" data-act="fusePass" style="width:100%;margin-top:6px;padding:18px;font-size:20px">Gültig · weitergeben</button>
       <button class="btn secondary" data-act="fuseBack" style="width:100%;margin-top:8px" ${fz.canBack ? '' : 'disabled'}>Ungültig · Böller zurück</button>
       <button class="btn secondary" data-act="next" style="width:100%;margin-top:8px">${label}</button></div>`
-    : `<button class="btn" data-act="next" style="width:100%;margin-top:12px;padding:18px;font-size:20px">${label}</button></div>`}`;
+    : `<button class="btn" data-act="next" style="width:100%;margin-top:12px;padding:18px;font-size:20px">${label}</button></div>`}
+    ${g.paused ? `<button class="btn" data-act="resume" style="width:100%;margin-top:10px;padding:16px;font-size:20px;background:var(--good)">Pause beenden · Uhr läuft weiter</button>`
+      : `<button class="btn secondary" data-act="pause" style="width:100%;margin-top:10px">Pause (alle Uhren anhalten)</button>`}`;
 }
 
 function render() {

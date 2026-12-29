@@ -123,10 +123,11 @@
   .ware { position: relative; background: var(--ivory); color: var(--bg); border-radius: 8px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; border: 2px solid var(--gold); }
   .ware .ic { font-size: 40px; width: 52px; text-align: center; }
   .ware .lb { font-weight: 800; font-size: 22px; }
-  .ware .kd { font-size: 13px; letter-spacing: .15em; text-transform: uppercase; color: var(--burgundy); font-weight: 700; }
+  .ware .tx { font-size: 16px; line-height: 1.25; color: #3a2a20; }
   .ware .pr { margin-left: auto; font-family: var(--font-display); font-size: 30px; color: var(--burgundy); }
   .ware.sold { opacity: .55; }
   .ware .stamp { position: absolute; right: 70px; top: 50%; transform: translateY(-50%) rotate(-10deg); border: 3px solid #9e1b2a; color: #9e1b2a; font-weight: 900; font-size: 20px; padding: 2px 14px; letter-spacing: .1em; background: rgba(245,239,224,.85); }
+  .pauseveil { position: absolute; inset: 0; z-index: 40; background: rgba(5,5,8,.55); display: flex; align-items: center; justify-content: center; }
   /* Geheimauftrag aufgedeckt */
   .mreveal { position: absolute; inset: 0; z-index: 30; background: rgba(5,5,8,.82); display: flex; align-items: center; justify-content: center; animation: mreveal 9s linear both; }
   @keyframes mreveal { 0% { opacity: 0 } 4% { opacity: 1 } 92% { opacity: 1 } 100% { opacity: 0 } }
@@ -255,16 +256,38 @@
   .rulecard .k { font-size: 15px; letter-spacing: .25em; font-weight: 700; color: var(--burgundy); text-transform: uppercase; }
   .rulecard .t { font-family: var(--font-display); font-size: 46px; line-height: 1.05; margin: 8px 0 10px; color: var(--burgundy); }
   .rulecard .x { font-size: 22px; line-height: 1.35; }
+  /* Vollbild-Knopf: nur sichtbar, wenn die Maus sich bewegt und nicht im Vollbild */
+  .fsbtn { position: fixed; right: 18px; bottom: 18px; z-index: 100; background: var(--bg); color: var(--gold); border: 2px solid var(--gold); border-radius: 22px;
+    padding: 10px 18px; font: 700 18px var(--font-body, sans-serif); cursor: pointer; opacity: 0; transition: opacity .3s; }
+  .fsbtn.show { opacity: 1; }
+  body.fs .fsbtn { display: none; }
+  body.idle { cursor: none; }
   .offline { position: absolute; right: 24px; top: 12px; font-size: 18px; color: var(--bad); display: none; }
   .offline.on { display: block; }
 </style>
 </head>
 <body>
+<button id="fsBtn" class="fsbtn" title="Vollbild (oder Doppelklick)">⛶ Vollbild</button>
 <div id="stage">
   <div id="view"></div>
   <div id="offline" class="offline">Verbindung zum Server verloren …</div>
 </div>
 <script type="module">
+// Vollbild: Knopf unten rechts (erscheint bei Mausbewegung) oder Doppelklick irgendwo
+{
+  const btn = document.getElementById('fsBtn');
+  const toggle = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement);
+  };
+  btn.onclick = toggle;
+  document.addEventListener('dblclick', toggle);
+  document.addEventListener('fullscreenchange', () => document.body.classList.toggle('fs', !!document.fullscreenElement));
+  let t = null;
+  const wake = () => { btn.classList.add('show'); document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => { btn.classList.remove('show'); document.body.classList.add('idle'); }, 2500); };
+  document.addEventListener('mousemove', wake);
+  wake();
+}
 import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
 import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, mortarSvg, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
@@ -435,7 +458,7 @@ function eventView(state, g) {
 function ware(o, k = 0, play = false) {
   const i = ITEM_INFO[o.item] || { icon: '?', label: o.item, kind: '' };
   // Beim Öffnen faden die Angebote nacheinander ein, nachdem Nicht-Ronny das Jackett aufgemacht hat
-  return `<div class="pocket ${play ? 'cardin' : ''}" style="${play ? `animation-delay:${2.1 + k * 0.15}s` : ''}"><div class="ware ${o.sold ? 'sold' : ''}"><span class="ic">${i.icon}</span><div><div class="kd">${esc(i.kind)}</div><div class="lb">${esc(i.label)}</div></div>
+  return `<div class="pocket ${play ? 'cardin' : ''}" style="${play ? `animation-delay:${2.1 + k * 0.15}s` : ''}"><div class="ware ${o.sold ? 'sold' : ''}"><span class="ic">${i.icon}</span><div style="min-width:0"><div class="lb">${esc(i.label)}</div><div class="tx">${esc(i.text)}</div></div>
     <span class="pr">${fmt(o.price)}</span>${o.sold ? `<span class="stamp"><span class="${once(`sold/${o.id}`, 'anim-pop')}" style="display:inline-block">VERKAUFT</span></span>` : ''}</div></div>`;
 }
 function marketView(state, g) {
@@ -464,6 +487,19 @@ function showAnnounce(g) {
   el.innerHTML = `${ronny(70, '', { dealer: true })}<span>${esc(a.text)}</span>`;
   view.parentNode.appendChild(el);
   setTimeout(() => el.remove(), 7000);
+}
+
+// Pause: Schild über allem, solange der Moderator pausiert
+let pauseEl = null;
+function showPause(state) {
+  const on = state.phase === 'playing' && state.game && state.game.paused;
+  if (!on) { if (pauseEl) { pauseEl.remove(); pauseEl = null; } return; }
+  if (pauseEl) return;
+  pauseEl = document.createElement('div');
+  pauseEl.className = 'pauseveil';
+  pauseEl.innerHTML = `<div class="pausebox" style="position:relative;padding:34px 56px;gap:40px"><div><div class="pz" style="font-size:120px;line-height:1">Pause</div>
+    <div style="font-size:30px;color:var(--text-muted);margin-top:10px">Die Uhr steht. Besprecht euch in Ruhe.</div></div>${ronny(200, 'ronny-bob')}</div>`;
+  view.parentNode.appendChild(pauseEl);
 }
 
 // Geheimauftrag aufgedeckt: großes Overlay über allem, ~9 s, unabhängig vom Spielschritt
@@ -1009,6 +1045,7 @@ const net = connect('screen', {
       render(msg.state);
       showAnnounce(msg.state.game);
       showMission(msg.state);
+      showPause(msg.state);
       updateFuses(); // Lunte sofort auf den richtigen Stand, nicht erst beim nächsten Tick
     }
   },
