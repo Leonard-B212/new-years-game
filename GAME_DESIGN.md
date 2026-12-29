@@ -172,11 +172,49 @@ Item-Ideen:
 ### 7.3 Ronnys Rundenregel (Rundenstart)
 Ronny zieht eine Regel für die Runde, z. B.: „Doppelte Einsätze“, „Seitenwetten zahlen dreifach“, „Steuerrunde: Führender zahlt 10 % in den Jackpot“, „Kein Aussteigen erlaubt“.
 
+**Umgesetzt:** Beim Rundenstart zieht Ronny zufällig eine Regel. Jede kommt einmal dran, bevor sich etwas wiederholt.
+
+| Regel | Wirkung |
+|---|---|
+| Doppelte Gewinne | Alle Grundgewinne ×2, auch der Starttopf bei Höher oder tiefer |
+| Seitenwetten-Rausch | Seitenwetten-Quoten +1 (×3 bis ×3,5) |
+| Steuerrunde | Am Rundenende zahlt der Führende 10 % in den Jackpot |
+| Kein Zurück | Aussteigen in der Nachlegen-Phase verboten |
+| Pflichteinsatz | Bei Wettfragen mindestens 10 Chips auf sich selbst |
+| Robin Hood | Am Rundenende gibt der Führende 10 % an den Letzten |
+
+- Feste Regel pro Runde: `"rule": "tax"` in der Runde in `content/game.json` (oder `"none"`).
+- Alle Regeln aus: `"rules": false` in `settings`.
+- Anzeige: Regelkarte beim Rundenstart auf Beamer und Handy, danach als Hinweis oben. Was Steuer bzw. Robin Hood bewirkt haben, sagt Ronny beim Zwischenstand.
+
 ### 7.4 Zufallsereignisse
 Ronny ruft zwischen Fragen zufällig Ereignisse aus (Chance pro Frage, Moderator kann auch manuell auslösen):
 - **Steuerprüfung:** Führender zahlt 20 % in den Jackpot
 - **Glückskeks:** Zufälliges Team +30
 - **Raketenstart:** Reaktionstest auf allen Handys (Messung lokal am Handy, fair trotz WLAN), Schnellster gewinnt, Frühstarter zahlt
+
+### 7.4b Hinterzimmer-Angebote (Idee von Leo, noch nicht ausgearbeitet)
+Derselbe Dealer wie beim Schwarzmarkt („auf-keinen-Fall-Ronny“ mit Scherzbrille und Schnauzer) taucht ab und zu auf und macht **einem einzelnen Team heimlich ein Angebot**. So sieht man den zweiten Ronny auch außerhalb der Pause.
+
+**Ablauf:**
+- Vor einer Frage, mit kleiner Chance, z. B. 5 % in Runde 1, steigend bis 15 % in Runde 5. Höchstens einmal pro Runde.
+- Beamer: „Psst … ein Team hat ein Angebot bekommen.“ Der Dealer öffnet kurz das Jackett. Wer es ist, steht nicht da.
+- Handy des Teams: Das Angebot mit Risiko und Nutzen, annehmen oder ablehnen in ca. 20 s.
+- Was passiert ist, kommt erst später raus, bei der Auflösung oder beim Zwischenstand („Der Dealer hat zugeschlagen …“).
+
+**Ideen für Angebote** (sie dürfen positiv oder negativ sein und andere Teams betreffen):
+- **Heißer Tipp:** 20 Chips zahlen, die nächste Frage hat eine falsche Antwort weniger. Der Tipp ist nur zu 80 % echt.
+- **Gefälschte Chips:** Sofort +50. Mit 40 % Wahrscheinlichkeit fliegt es beim Zwischenstand auf, dann −100.
+- **Tauschgeschäft:** Die Chips mit einem zufälligen Team tauschen. Man weiß vorher nicht, mit welchem.
+- **Schmiergeld:** 30 Chips zahlen, dafür hat ein gewähltes Team bei der nächsten Frage 5 s weniger Zeit.
+- **Doppelagent:** Geheim auf ein anderes Team setzen. Liegt es bei der nächsten Frage falsch, gibt es ×3.
+- **Glücksbringer:** Gratis. Der nächste verlorene Einsatz kommt zurück, aber ein zufälliges anderes Team bekommt dasselbe.
+- **Ronnys Schulden:** Der Dealer leiht 50 Chips. Am Ende der nächsten Runde müssen 75 zurück, oder der Jackpot bekommt alles, was fehlt.
+
+**Abgrenzung:**
+- Schwarzmarkt: fest in der Pause, für alle offen.
+- Zufallsereignisse: offen auf dem Beamer, betreffen alle sichtbar.
+- Hinterzimmer-Angebote: selten, geheim, nur ein Team entscheidet, und andere spüren es oft erst später.
 
 ### 7.5 Raketen-Roulette (Pause)
 Echtes Roulette mit Raketen-Design: Rot/Schwarz, Gerade/Ungerade, Zahl. Freiwillige Einsätze, Kugel rollt animiert auf dem Beamer. Open end.
@@ -222,13 +260,14 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 - [x] Höher oder tiefer (Kette)
 - [x] Zündschnur
 - [x] Raketen-Roulette (Pause)
-- [ ] Ronnys Rundenregel
+- [x] Ronnys Rundenregel
 - [ ] Finale: Endgegner „Ronny hebt ab“ + All-In
 
 **Stufe 3 – Secret-Mechaniken** (jede einzeln ausarbeiten)
 - [ ] Schwarzmarkt (Items, Preise, Sabotage/Abwehr-Balance)
 - [ ] Zufallsereignisse
 - [ ] Geheimaufträge
+- [ ] Hinterzimmer-Angebote vom Dealer (7.4b, optional)
 
 **Stufe 4 – Design & Feinschliff**
 - [x] Design: Glamour-Casino, Team-Pokerchips, Ronny als Croupier, Animationen

@@ -3,6 +3,7 @@
 // damit ein kaputter Fragenkatalog nicht erst mitten im Spiel auffällt.
 const fs = require('fs');
 const { TYPES } = require('./types');
+const { RULES } = require('./rules');
 
 const DEFAULT_SETTINGS = { betSeconds: 20, raiseSeconds: 15, chainGuessSeconds: 15, chainFlipSeconds: 4, chainDecideSeconds: 10 };
 
@@ -45,6 +46,7 @@ function loadContent(file) {
   raw.rounds.forEach((r, ri) => {
     check(Array.isArray(r.slots) && r.slots.length > 0, `Runde ${ri + 1}`, 'slots fehlt');
     r.slots.forEach((s, si) => validateSlot(s, `Runde ${ri + 1}, Slot ${si + 1}`));
+    check(!r.rule || r.rule === 'none' || RULES[r.rule], `Runde ${ri + 1}`, `unbekannte Regel "${r.rule}" (möglich: ${Object.keys(RULES).join(', ')}, none)`);
   });
   return { title: raw.title || 'Raketen-Roulette', settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) }, rounds: raw.rounds };
 }

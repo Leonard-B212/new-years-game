@@ -13,6 +13,7 @@ const { TYPES } = require('./types');
 const { chainMethods } = require('./chain');
 const { fuseMethods } = require('./fuse');
 const { rouletteMethods } = require('./roulette');
+const { ruleMethods } = require('./rules');
 
 const MAX_TEAMS = 6;
 const START_CHIPS = 100;
@@ -78,6 +79,7 @@ class Engine {
     const base = {
       round: g.round + 1, rounds: rounds.length, step: g.step, deadline: g.deadline, jackpot: g.jackpot,
       epoch: g.epoch || 0, // ändert sich beim Springen, damit Animationen wieder abspielen
+      rule: g.rule || null, // Ronnys Rundenregel (öffentlich)
     };
     if (g.step === 'roulette') {
       base.roulette = this.roulettePublic();
@@ -110,7 +112,7 @@ class Engine {
   privateState(teamId) {
     const t = this.team(teamId);
     if (!t) return null;
-    const me = { team: { id: t.id, name: t.name, color: t.color, chips: t.chips } };
+    const me = { team: { id: t.id, name: t.name, color: t.color, chips: t.chips }, minBet: this.state.game ? this.minBet(teamId) : 0 };
     const g = this.state.game;
     if (g && g.cur) {
       const cur = g.cur;
@@ -224,7 +226,8 @@ class Engine {
   validateBet(teamId, { amount = 0, side = null } = {}) {
     const t = this.team(teamId);
     const a = Math.floor(Number(amount) || 0);
-    if (a < 0 || a > t.chips) throw new GameError(`Einsatz muss zwischen 0 und ${t.chips} liegen.`);
+    const min = this.minBet(teamId);
+    if (a < min || a > t.chips) throw new GameError(`Einsatz muss zwischen ${min} und ${t.chips} liegen.`);
     let sb = null;
     if (side && Number(side.amount) > 0) {
       const target = Number(side.target);
@@ -275,6 +278,7 @@ class Engine {
     const stake = g.cur.lockedBets[teamId] || 0;
     if (stake <= 0) throw new GameError('Ihr habt keinen Einsatz gesetzt.');
     if (!['stay', 'double', 'fold'].includes(choice)) throw new GameError('Ungültige Wahl.');
+    if (choice === 'fold' && this.hasRule('noFold')) throw new GameError('Kein Zurück: Aussteigen ist diese Runde verboten.');
     if (choice === 'double' && this.team(teamId).chips < stake) throw new GameError('Nicht genug Chips zum Verdoppeln.');
     g.cur.raises[teamId] = choice;
     this.commit();
@@ -295,6 +299,7 @@ class Engine {
   startGame() {
     this.state.phase = 'playing';
     this.state.game = { round: 0, slot: 0, step: 'roundIntro', deadline: null, jackpot: 0, cur: null };
+    this.drawRule();
   }
 
   advance() {
@@ -339,6 +344,7 @@ class Engine {
           g.step = 'roundEnd';
           g.deadline = null;
           g.cur = null;
+          this.applyRoundEndRule();
         } else {
           g.slot += 1;
           this.enterSlot();
@@ -368,6 +374,7 @@ class Engine {
     g.round = r;
     g.cur = null;
     g.deadline = null;
+    if (!g.rule || g.rule.round !== r || target === 'intro') this.drawRule();
     if (target === 'end') { s.phase = 'end'; g.step = null; }
     else if (target === 'intro') { g.slot = 0; g.step = 'roundIntro'; }
     else if (target === 'roulette') { g.step = 'roulette'; this.rouletteStart(); }
@@ -397,6 +404,7 @@ class Engine {
     g.cur = null;
     g.step = 'roundIntro';
     g.deadline = null;
+    this.drawRule();
   }
 
   enterSlot() {
@@ -450,7 +458,8 @@ class Engine {
     teams.forEach((t) => {
       const rank = 1 + teams.filter((o) => o.chips > t.chips).length;
       const f = n > 1 ? (rank - 1) / (n - 1) : 0;
-      odds[t.id] = { right: Math.round((2 + 0.5 * f) * 10) / 10, wrong: Math.round((2 + 0.5 * (1 - f)) * 10) / 10 };
+      const extra = this.hasRule('side3') ? 1 : 0; // Rundenregel: eine Quote mehr
+      odds[t.id] = { right: Math.round((2 + extra + 0.5 * f) * 10) / 10, wrong: Math.round((2 + extra + 0.5 * (1 - f)) * 10) / 10 };
     });
     return odds;
   }
@@ -469,7 +478,7 @@ class Engine {
     const cur = g.cur;
     for (const t of this.state.teams) {
       const b = cur.bets[t.id] || cur.betDrafts[t.id] || { amount: 0, side: null };
-      const amount = Math.min(b.amount, t.chips);
+      const amount = Math.min(Math.max(b.amount, this.minBet(t.id)), t.chips);
       t.chips -= amount;
       cur.lockedBets[t.id] = amount;
       if (b.side && this.team(b.side.target)) {
@@ -513,7 +522,8 @@ class Engine {
     const scores = type.score(q, cur.answers, cur, ids);
     const teams = {};
     for (const t of this.state.teams) {
-      const sc = scores[t.id];
+      const sc = { ...scores[t.id] };
+      if (this.hasRule('double')) sc.base *= 2; // Rundenregel: doppelte Grundgewinne
       const bet = cur.lockedBets[t.id] || 0;
       const returned = Math.round(bet * sc.multiplier);
       t.chips += sc.base + returned;
@@ -586,7 +596,7 @@ class Engine {
       } else if (g.step === 'chain') {
         this.chainBot(teamId);
       } else if (g.step === 'bet' && !g.cur.bets[teamId]) {
-        const amount = Math.random() < 0.7 ? Math.floor(Math.random() * Math.min(30, t.chips)) : 0;
+        const amount = Math.max(this.minBet(teamId), Math.random() < 0.7 ? Math.floor(Math.random() * Math.min(30, t.chips)) : 0);
         const others = this.state.teams.filter((o) => o.id !== teamId);
         const side = others.length && Math.random() < 0.3 && t.chips - amount > 5
           ? { target: others[Math.floor(Math.random() * others.length)].id, pick: Math.random() < 0.5 ? 'right' : 'wrong', amount: 5 }
@@ -596,7 +606,8 @@ class Engine {
         this.answer(teamId, TYPES[q.type].botAnswer(q, g.cur));
       } else if (g.step === 'raise' && !g.cur.raises[teamId] && (g.cur.lockedBets[teamId] || 0) > 0) {
         const r = Math.random();
-        const choice = r < 0.7 ? 'stay' : r < 0.9 && t.chips >= g.cur.lockedBets[teamId] ? 'double' : 'fold';
+        let choice = r < 0.7 ? 'stay' : r < 0.9 && t.chips >= g.cur.lockedBets[teamId] ? 'double' : 'fold';
+        if (choice === 'fold' && this.hasRule('noFold')) choice = 'stay';
         this.raise(teamId, choice);
       }
     } catch (e) {
@@ -672,6 +683,6 @@ class Engine {
   }
 }
 
-Object.assign(Engine.prototype, chainMethods, fuseMethods, rouletteMethods);
+Object.assign(Engine.prototype, chainMethods, fuseMethods, rouletteMethods, ruleMethods);
 
 module.exports = { Engine, GameError, MAX_TEAMS, START_CHIPS };
