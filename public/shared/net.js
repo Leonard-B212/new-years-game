@@ -43,3 +43,40 @@ export function connect(role, { onOpen, onMessage, onStatus } = {}) {
 export function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+// ---------- Uhr und Countdowns ----------
+// Der Server schickt seine Uhrzeit mit, damit Countdowns auf allen Geräten gleich laufen.
+let clockOffset = 0;
+export function syncClock(serverNow) { if (serverNow) clockOffset = serverNow - Date.now(); }
+export function secondsLeft(deadline) {
+  return deadline ? Math.max(0, Math.ceil((deadline - (Date.now() + clockOffset)) / 1000)) : null;
+}
+// Alle Elemente mit data-deadline zeigen die Restsekunden
+setInterval(() => {
+  document.querySelectorAll('[data-deadline]').forEach((el) => {
+    const s = secondsLeft(Number(el.dataset.deadline));
+    el.textContent = s;
+    el.classList.toggle('hot', s <= 5);
+  });
+}, 250);
+
+// ---------- Formatierung ----------
+export const fmt = (n) => Number(n).toLocaleString('de-DE');
+export const signed = (n) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : '±0');
+export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+// Antwort eines Teams lesbar machen (für Auflösung)
+export function formatAnswer(game, value) {
+  if (value === null || value === undefined) return '–';
+  const q = game.question || {};
+  switch (game.type) {
+    case 'trivia': return `${LETTERS[value]}: ${q.options ? q.options[value] : ''}`;
+    case 'estimate': return `${fmt(value)} ${q.unit || ''}`.trim();
+    case 'timeline': return q.months ? q.months[value - 1] : value;
+    case 'sort': {
+      const sol = game.result && game.result.solution;
+      return sol ? value.map((i) => sol.items[i]).join(' → ') : '';
+    }
+    default: return String(value);
+  }
+}

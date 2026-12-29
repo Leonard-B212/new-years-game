@@ -1,55 +1,137 @@
 'use strict';
 // Spiellogik. Der Server ist die einzige Wahrheit: Alle Änderungen laufen hierüber,
 // danach wird gespeichert und an alle Clients verteilt.
+//
+// Ablauf: lobby → playing (Runde → Slot → Schritt) → end
+// Schritte: roundIntro → [Schritte des Fragetyps] → … → roundEnd
+//   Wett-Fragen: announce → bet → question → raise → reveal
+//   Speed-Trivia: question → reveal
 const crypto = require('crypto');
+const { TYPES } = require('./types');
 
 const MAX_TEAMS = 6;
 const START_CHIPS = 100;
 const TEAM_COLORS = ['#ff4fd8', '#5cc8ff', '#ffd35c', '#b6ff5c', '#ff8a3d', '#a78bfa'];
 const BOT_NAMES = ['Bot Böller', 'Bot Wunderkerze', 'Bot Bleigießer', 'Bot Sektkorken', 'Bot Knallfrosch', 'Bot Tischfeuerwerk'];
+const TIMED_STEPS = ['bet', 'question', 'raise'];
 
 function initialState() {
   return {
-    version: 1,
-    phase: 'lobby', // lobby → playing (Runden folgen in Stufe 1b)
+    version: 2,
+    phase: 'lobby',
     settings: { requireApp: true },
     teams: [],
     nextTeamId: 1,
+    game: null,
   };
 }
 
 class GameError extends Error {}
 
 class Engine {
-  constructor(store, onChange = () => {}) {
+  constructor(store, content, onChange = () => {}, opts = {}) {
     this.store = store;
+    this.content = content;
     this.onChange = onChange;
+    this.botDelay = opts.botDelay || [800, 3000];
     this.state = Object.assign(initialState(), store.load() || {});
-    this.presence = new Map(); // teamId -> Anzahl offener Verbindungen
+    // Alter Spielstand ohne Spieldaten (vor der Phasen-Engine) → zurück in die Lobby
+    if (this.state.phase !== 'lobby' && !this.state.game) this.state.phase = 'lobby';
+    this.presence = new Map();
+    this.deadlineTimer = null;
+    this.botTimers = [];
+    this.resumeTimers();
   }
 
-  // ---------- Sichten ----------
+  // =====================================================================
+  // Sichten
+  // =====================================================================
   publicState() {
     const s = this.state;
     return {
       phase: s.phase,
+      title: this.content.title,
       settings: s.settings,
       maxTeams: MAX_TEAMS,
       teams: s.teams.map((t) => ({
         id: t.id, name: t.name, color: t.color, chips: t.chips, isBot: !!t.isBot, connected: this.isConnected(t),
       })),
+      game: this.publicGame(),
     };
+  }
+
+  publicGame() {
+    const g = this.state.game;
+    if (!g) return null;
+    const rounds = this.content.rounds;
+    const base = {
+      round: g.round + 1, rounds: rounds.length, step: g.step, deadline: g.deadline, jackpot: g.jackpot,
+    };
+    if (g.step === 'roundIntro' || g.step === 'roundEnd') {
+      base.slotsOverview = (rounds[g.round] || { slots: [] }).slots.map((sl) => TYPES[sl.type].label);
+      return base;
+    }
+    if (!g.cur) return base;
+    const q = this.slot();
+    const type = TYPES[q.type];
+    const cur = g.cur;
+    Object.assign(base, {
+      slot: g.slot + 1, slots: rounds[g.round].slots.length,
+      type: q.type, typeLabel: type.label, typeHint: type.hint, category: q.category || '',
+      withBets: type.withBets,
+      submitted: this.submittedIds(),
+    });
+    const stepIdx = type.steps.indexOf(g.step);
+    if (stepIdx >= type.steps.indexOf('question')) base.question = type.publicQuestion(q, cur);
+    if (g.step === 'bet') base.odds = cur.oddsPreview;
+    if (g.step === 'raise') base.raiseInfo = { answers: this.anonymousAnswers(), betting: Object.keys(cur.lockedBets).filter((id) => cur.lockedBets[id] > 0).map(Number) };
+    if (g.step === 'reveal') base.result = cur.result;
+    return base;
   }
 
   privateState(teamId) {
     const t = this.team(teamId);
-    return t ? { team: { id: t.id, name: t.name, color: t.color, chips: t.chips } } : null;
+    if (!t) return null;
+    const me = { team: { id: t.id, name: t.name, color: t.color, chips: t.chips } };
+    const g = this.state.game;
+    if (g && g.cur) {
+      const cur = g.cur;
+      me.bet = cur.bets[teamId] || null;
+      me.lockedBet = cur.lockedBets[teamId] ?? null;
+      me.side = cur.lockedSide[teamId] || null;
+      me.answer = cur.answers[teamId] ? cur.answers[teamId].value : null;
+      me.raise = cur.raises[teamId] || null;
+      if (cur.result) me.result = cur.result.teams[teamId] || null;
+    }
+    return me;
   }
 
-  // ---------- Hilfen ----------
+  submittedIds() {
+    const g = this.state.game;
+    const cur = g.cur;
+    const ids = g.step === 'bet' ? Object.keys(cur.bets)
+      : g.step === 'question' ? Object.keys(cur.answers)
+        : g.step === 'raise' ? Object.keys(cur.raises) : [];
+    return ids.map(Number);
+  }
+
+  // Antworten ohne Teamnamen für die Nachlegen-Phase
+  anonymousAnswers() {
+    const g = this.state.game;
+    const q = this.slot();
+    const vals = Object.values(g.cur.answers).map((a) => a.value);
+    if (q.type === 'sort') return vals.map((order) => order.map((i) => q.items[i]));
+    return vals.slice().sort((a, b) => a - b);
+  }
+
+  // =====================================================================
+  // Hilfen
+  // =====================================================================
   team(id) { return this.state.teams.find((t) => t.id === id) || null; }
   teamByToken(token) { return token ? this.state.teams.find((t) => t.token === token) || null : null; }
   isConnected(t) { return !!t.isBot || (this.presence.get(t.id) || 0) > 0; }
+  slot() { const g = this.state.game; return this.content.rounds[g.round].slots[g.slot]; }
+  teamIds() { return this.state.teams.map((t) => t.id); }
 
   commit() {
     this.store.save(this.state);
@@ -67,43 +149,332 @@ class Engine {
     return n;
   }
 
-  // ---------- Team-Aktionen ----------
+  newTeam(name, isBot) {
+    const s = this.state;
+    const used = new Set(s.teams.map((t) => t.color));
+    return {
+      id: s.nextTeamId++, name, color: TEAM_COLORS.find((c) => !used.has(c)) || TEAM_COLORS[0],
+      chips: START_CHIPS, token: crypto.randomBytes(16).toString('hex'), isBot: !!isBot,
+    };
+  }
+
+  // =====================================================================
+  // Team-Aktionen
+  // =====================================================================
   join(rawName) {
     const s = this.state;
     if (s.phase !== 'lobby') throw new GameError('Das Spiel läuft schon. Frag den Moderator.');
     if (s.teams.length >= MAX_TEAMS) throw new GameError(`Maximal ${MAX_TEAMS} Teams.`);
     const name = this.cleanName(rawName);
     if (s.teams.some((t) => t.name.toLowerCase() === name.toLowerCase())) throw new GameError('Der Name ist schon vergeben.');
-    const used = new Set(s.teams.map((t) => t.color));
-    const team = {
-      id: s.nextTeamId++,
-      name,
-      color: TEAM_COLORS.find((c) => !used.has(c)) || TEAM_COLORS[0],
-      chips: START_CHIPS,
-      token: crypto.randomBytes(16).toString('hex'),
-      isBot: false,
-    };
+    const team = this.newTeam(name, false);
     s.teams.push(team);
     this.commit();
     return team;
   }
 
-  // ---------- Moderator-Aktionen ----------
+  // Einsatz + optionale Seitenwette, änderbar bis die Wettphase endet
+  placeBet(teamId, { amount = 0, side = null } = {}) {
+    const g = this.requireStep('bet');
+    const t = this.team(teamId);
+    const a = Math.floor(Number(amount) || 0);
+    if (a < 0 || a > t.chips) throw new GameError(`Einsatz muss zwischen 0 und ${t.chips} liegen.`);
+    let sb = null;
+    if (side && Number(side.amount) > 0) {
+      const target = Number(side.target);
+      const sa = Math.floor(Number(side.amount));
+      if (target === teamId || !this.team(target)) throw new GameError('Ungültiges Ziel für die Seitenwette.');
+      if (!['right', 'wrong'].includes(side.pick)) throw new GameError('Richtig oder falsch wählen.');
+      if (sa > t.chips - a) throw new GameError('So viele Chips hast du nicht.');
+      sb = { target, pick: side.pick, amount: sa };
+    }
+    g.cur.bets[teamId] = { amount: a, side: sb };
+    this.commit();
+    this.maybeAdvanceEarly();
+  }
+
+  answer(teamId, raw) {
+    const g = this.requireStep('question');
+    const q = this.slot();
+    const type = TYPES[q.type];
+    if (type.lockOnFirstAnswer && g.cur.answers[teamId]) throw new GameError('Antwort ist schon abgegeben.');
+    let value;
+    try { value = type.parseAnswer(q, raw, g.cur); } catch (e) { throw new GameError(e.message); }
+    g.cur.answers[teamId] = { value, at: Date.now() };
+    this.commit();
+    this.maybeAdvanceEarly();
+  }
+
+  raise(teamId, choice) {
+    const g = this.requireStep('raise');
+    const stake = g.cur.lockedBets[teamId] || 0;
+    if (stake <= 0) throw new GameError('Ihr habt keinen Einsatz gesetzt.');
+    if (!['stay', 'double', 'fold'].includes(choice)) throw new GameError('Ungültige Wahl.');
+    if (choice === 'double' && this.team(teamId).chips < stake) throw new GameError('Nicht genug Chips zum Verdoppeln.');
+    g.cur.raises[teamId] = choice;
+    this.commit();
+    this.maybeAdvanceEarly();
+  }
+
+  requireStep(step) {
+    const g = this.state.game;
+    if (this.state.phase !== 'playing' || !g || g.step !== step) throw new GameError('Gerade nicht möglich.');
+    return g;
+  }
+
+  // =====================================================================
+  // Ablauf
+  // =====================================================================
+  startGame() {
+    this.state.phase = 'playing';
+    this.state.game = { round: 0, slot: 0, step: 'roundIntro', deadline: null, jackpot: 0, cur: null };
+  }
+
+  advance() {
+    const g = this.state.game;
+    if (this.state.phase !== 'playing' || !g) throw new GameError('Das Spiel läuft nicht.');
+    this.clearTimers();
+
+    if (g.step === 'roundIntro') {
+      g.slot = 0;
+      this.enterSlot();
+    } else if (g.step === 'roundEnd') {
+      if (g.round + 1 >= this.content.rounds.length) {
+        this.state.phase = 'end';
+        g.step = null;
+        g.deadline = null;
+      } else {
+        g.round += 1;
+        g.slot = 0;
+        g.cur = null;
+        g.step = 'roundIntro';
+        g.deadline = null;
+      }
+    } else {
+      const type = TYPES[this.slot().type];
+      const leaving = g.step;
+      if (leaving === 'bet') this.lockBets();
+      if (leaving === 'raise') this.applyRaises();
+      let next = type.steps[type.steps.indexOf(leaving) + 1];
+      // Nachlegen überspringen, wenn niemand etwas gesetzt hat
+      if (next === 'raise' && !Object.values(g.cur.lockedBets).some((b) => b > 0)) next = 'reveal';
+      if (!next) {
+        if (g.slot + 1 >= this.content.rounds[g.round].slots.length) {
+          g.step = 'roundEnd';
+          g.deadline = null;
+          g.cur = null;
+        } else {
+          g.slot += 1;
+          this.enterSlot();
+        }
+      } else {
+        this.enterStep(next);
+      }
+    }
+    this.commit();
+  }
+
+  enterSlot() {
+    const g = this.state.game;
+    const q = this.slot();
+    const type = TYPES[q.type];
+    g.cur = {
+      prep: type.prepare ? type.prepare(q) : {},
+      bets: {}, lockedBets: {}, lockedSide: {}, oddsPreview: null,
+      answers: {}, raises: {}, result: null,
+    };
+    this.enterStep(type.steps[0]);
+  }
+
+  enterStep(step) {
+    const g = this.state.game;
+    g.step = step;
+    g.deadline = null;
+    const q = this.slot();
+    const type = TYPES[q.type];
+    const st = this.content.settings;
+    if (step === 'bet') { g.cur.oddsPreview = this.computeOdds(); g.deadline = Date.now() + st.betSeconds * 1000; }
+    if (step === 'question') g.deadline = Date.now() + (q.seconds || type.seconds) * 1000;
+    if (step === 'raise') g.deadline = Date.now() + st.raiseSeconds * 1000;
+    if (step === 'reveal') this.resolve();
+    this.resumeTimers();
+  }
+
+  // Alle haben gehandelt → nicht auf den Timer warten
+  maybeAdvanceEarly() {
+    const g = this.state.game;
+    if (!g || !TIMED_STEPS.includes(g.step)) return;
+    const need = g.step === 'raise'
+      ? Object.keys(g.cur.lockedBets).filter((id) => g.cur.lockedBets[id] > 0).length
+      : this.state.teams.length;
+    if (this.submittedIds().length >= need) this.advance();
+  }
+
+  // Quote für Seitenwetten: Auf Schwächere zu setzen zahlt mehr.
+  computeOdds() {
+    const teams = this.state.teams.slice().sort((a, b) => b.chips - a.chips);
+    const n = teams.length;
+    const odds = {};
+    teams.forEach((t) => {
+      const rank = 1 + teams.filter((o) => o.chips > t.chips).length;
+      const f = n > 1 ? (rank - 1) / (n - 1) : 0;
+      odds[t.id] = { right: Math.round((2 + 0.5 * f) * 10) / 10, wrong: Math.round((2 + 0.5 * (1 - f)) * 10) / 10 };
+    });
+    return odds;
+  }
+
+  lockBets() {
+    const g = this.state.game;
+    const cur = g.cur;
+    for (const t of this.state.teams) {
+      const b = cur.bets[t.id] || { amount: 0, side: null };
+      const amount = Math.min(b.amount, t.chips);
+      t.chips -= amount;
+      cur.lockedBets[t.id] = amount;
+      if (b.side && this.team(b.side.target)) {
+        const sa = Math.min(b.side.amount, t.chips);
+        if (sa > 0) {
+          t.chips -= sa;
+          const odds = cur.oddsPreview[b.side.target] ? cur.oddsPreview[b.side.target][b.side.pick] : 2;
+          cur.lockedSide[t.id] = { ...b.side, amount: sa, odds };
+        }
+      }
+    }
+  }
+
+  applyRaises() {
+    const g = this.state.game;
+    const cur = g.cur;
+    for (const [id, choice] of Object.entries(cur.raises)) {
+      const t = this.team(Number(id));
+      const stake = cur.lockedBets[id] || 0;
+      if (!t || stake <= 0) continue;
+      if (choice === 'double' && t.chips >= stake) {
+        t.chips -= stake;
+        cur.lockedBets[id] = stake * 2;
+      } else if (choice === 'fold') {
+        const refund = Math.floor(stake / 2);
+        t.chips += refund;
+        g.jackpot += stake - refund;
+        cur.lockedBets[id] = 0;
+        cur.folded = cur.folded || {};
+        cur.folded[id] = stake;
+      }
+    }
+  }
+
+  resolve() {
+    const g = this.state.game;
+    const cur = g.cur;
+    const q = this.slot();
+    const type = TYPES[q.type];
+    const ids = this.teamIds();
+    const scores = type.score(q, cur.answers, cur, ids);
+    const teams = {};
+    for (const t of this.state.teams) {
+      const sc = scores[t.id];
+      const bet = cur.lockedBets[t.id] || 0;
+      const returned = Math.round(bet * sc.multiplier);
+      t.chips += sc.base + returned;
+      if (returned < bet) g.jackpot += bet - returned;
+      const folded = cur.folded ? cur.folded[t.id] || 0 : 0;
+      teams[t.id] = {
+        answer: cur.answers[t.id] ? cur.answers[t.id].value : null,
+        correct: sc.correct, detail: sc.detail, base: sc.base, bet, returned, folded,
+        delta: sc.base + returned - bet - (folded ? folded - Math.floor(folded / 2) : 0),
+      };
+    }
+    // Seitenwetten
+    for (const [id, sb] of Object.entries(cur.lockedSide)) {
+      const t = this.team(Number(id));
+      const target = scores[sb.target];
+      if (!t || !target) continue;
+      const win = (sb.pick === 'right') === target.correct;
+      const payout = win ? Math.round(sb.amount * sb.odds) : 0;
+      t.chips += payout;
+      if (!win) g.jackpot += sb.amount;
+      teams[id].side = { ...sb, win, payout };
+      teams[id].delta += payout - sb.amount;
+    }
+    cur.result = { solution: type.solution(q, cur), teams };
+  }
+
+  // =====================================================================
+  // Timer und Bots
+  // =====================================================================
+  clearTimers() {
+    clearTimeout(this.deadlineTimer);
+    this.deadlineTimer = null;
+    this.botTimers.forEach(clearTimeout);
+    this.botTimers = [];
+  }
+
+  // Wird nach jedem Schrittwechsel und nach einem Neustart aufgerufen
+  resumeTimers() {
+    this.clearTimers();
+    const g = this.state.game;
+    if (this.state.phase !== 'playing' || !g || !TIMED_STEPS.includes(g.step)) return;
+    const key = `${g.round}/${g.slot}/${g.step}`;
+    const still = () => { const h = this.state.game; return h && `${h.round}/${h.slot}/${h.step}` === key; };
+    if (g.deadline) {
+      this.deadlineTimer = setTimeout(() => { if (still()) this.advance(); }, Math.max(0, g.deadline - Date.now()));
+    }
+    for (const t of this.state.teams.filter((x) => x.isBot)) {
+      const [lo, hi] = this.botDelay;
+      this.botTimers.push(setTimeout(() => { if (still()) this.botAct(t.id); }, lo + Math.random() * (hi - lo)));
+    }
+  }
+
+  botAct(teamId) {
+    const g = this.state.game;
+    const t = this.team(teamId);
+    if (!t) return;
+    const q = this.slot();
+    try {
+      if (g.step === 'bet' && !g.cur.bets[teamId]) {
+        const amount = Math.random() < 0.7 ? Math.floor(Math.random() * Math.min(30, t.chips)) : 0;
+        const others = this.state.teams.filter((o) => o.id !== teamId);
+        const side = others.length && Math.random() < 0.3 && t.chips - amount > 5
+          ? { target: others[Math.floor(Math.random() * others.length)].id, pick: Math.random() < 0.5 ? 'right' : 'wrong', amount: 5 }
+          : null;
+        this.placeBet(teamId, { amount, side });
+      } else if (g.step === 'question' && !g.cur.answers[teamId]) {
+        this.answer(teamId, TYPES[q.type].botAnswer(q, g.cur));
+      } else if (g.step === 'raise' && !g.cur.raises[teamId] && (g.cur.lockedBets[teamId] || 0) > 0) {
+        const r = Math.random();
+        const choice = r < 0.7 ? 'stay' : r < 0.9 && t.chips >= g.cur.lockedBets[teamId] ? 'double' : 'fold';
+        this.raise(teamId, choice);
+      }
+    } catch (e) {
+      if (!(e instanceof GameError)) console.error('[bot]', e);
+    }
+  }
+
+  // =====================================================================
+  // Moderator-Aktionen
+  // =====================================================================
   control(action, args = {}) {
     const s = this.state;
     switch (action) {
       case 'start':
         if (s.teams.length < 2) throw new GameError('Mindestens 2 Teams nötig.');
-        s.phase = 'playing';
+        this.startGame();
         break;
+      case 'next':
+        return this.advance(); // advance() speichert selbst
       case 'backToLobby':
+        this.clearTimers();
         s.phase = 'lobby';
+        s.game = null;
         break;
-      case 'reset': // alles auf Anfang, Teams bleiben
+      case 'reset':
+        this.clearTimers();
         s.phase = 'lobby';
+        s.game = null;
         s.teams.forEach((t) => { t.chips = START_CHIPS; });
         break;
-      case 'resetAll': // komplett leer
+      case 'resetAll':
+        this.clearTimers();
         this.state = initialState();
         this.presence.clear();
         break;
@@ -118,11 +489,7 @@ class Engine {
       case 'addBot': {
         if (s.teams.length >= MAX_TEAMS) throw new GameError(`Maximal ${MAX_TEAMS} Teams.`);
         const name = BOT_NAMES.find((n) => !s.teams.some((t) => t.name === n)) || `Bot ${s.nextTeamId}`;
-        const used = new Set(s.teams.map((t) => t.color));
-        s.teams.push({
-          id: s.nextTeamId++, name, color: TEAM_COLORS.find((c) => !used.has(c)) || TEAM_COLORS[0],
-          chips: START_CHIPS, token: crypto.randomBytes(16).toString('hex'), isBot: true,
-        });
+        s.teams.push(this.newTeam(name, true));
         break;
       }
       case 'removeBots':

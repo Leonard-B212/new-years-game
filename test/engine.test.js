@@ -1,0 +1,120 @@
+'use strict';
+// Unit-Tests der Spiellogik ohne Server: Ablauf, Wetten, Auszahlungen, Jackpot.
+const { test } = require('node:test');
+const assert = require('node:assert');
+const { Engine, GameError } = require('../game/engine');
+
+const store = { load: () => null, save() {} };
+const content = {
+  title: 'Test',
+  settings: { betSeconds: 60, raiseSeconds: 60 },
+  rounds: [{
+    slots: [
+      { type: 'trivia', text: 'T?', options: ['a', 'b', 'c', 'd'], correct: 1 },
+      { type: 'estimate', text: 'E?', answer: 1000, unit: 'km' },
+      { type: 'sort', text: 'S?', items: ['w', 'x', 'y', 'z'] },
+      { type: 'timeline', text: 'Z?', month: 6 },
+    ],
+  }],
+};
+
+function setup() {
+  const e = new Engine(store, content);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  e.control('start');
+  return { e, a, b, g: () => e.state.game };
+}
+
+test('Speed-Trivia: schnellste richtige Antwort bekommt 30', () => {
+  const { e, a, b, g } = setup();
+  e.control('next'); // roundIntro → trivia
+  assert.equal(g().step, 'question');
+  e.answer(a.id, 1);
+  assert.throws(() => e.answer(a.id, 2), GameError); // Speed: nicht änderbar
+  e.answer(b.id, 0); // alle geantwortet → Auflösung
+  assert.equal(g().step, 'reveal');
+  assert.equal(e.team(a.id).chips, 130);
+  assert.equal(e.team(b.id).chips, 100);
+  e.clearTimers();
+});
+
+test('Zahlenstrahl: Einsatz, Seitenwette, Verdoppeln, Auszahlung', () => {
+  const { e, a, b, g } = setup();
+  e.control('next'); e.answer(a.id, 1); e.answer(b.id, 0); // Trivia: Alpha 130
+  e.control('next'); // → estimate announce
+  assert.equal(g().step, 'announce');
+  assert.equal(e.publicState().game.question, undefined); // Frage noch geheim
+  e.control('next'); // → bet
+  e.placeBet(a.id, { amount: 20, side: { target: b.id, pick: 'wrong', amount: 10 } });
+  e.placeBet(b.id, { amount: 0 });
+  assert.equal(g().step, 'question');
+  assert.equal(e.team(a.id).chips, 100); // 130 - 20 - 10
+  assert.equal(e.publicState().game.question.text, 'E?');
+  e.answer(a.id, '1.200'); // Tausenderpunkt wird verstanden
+  e.answer(b.id, 500);
+  assert.equal(g().step, 'raise'); // nur Alpha hat gesetzt
+  assert.deepEqual(e.publicState().game.raiseInfo.answers, [500, 1200]);
+  e.raise(a.id, 'double');
+  assert.equal(g().step, 'reveal');
+  // Alpha: 100 - 20 (Verdoppeln) + 20 Basis + 80 (40 × 2) + 20 (Seitenwette 10 × 2,0) = 200
+  assert.equal(e.team(a.id).chips, 200);
+  assert.equal(e.team(b.id).chips, 110); // Platz 2: +10 Basis
+  assert.equal(g().jackpot, 0);
+  const r = g().cur.result.teams[a.id];
+  assert.equal(r.delta, 70); // 130 → 200
+  assert.equal(r.side.win, true);
+  e.clearTimers();
+});
+
+test('Aussteigen: Hälfte zurück, Rest in den Jackpot', () => {
+  const { e, a, b, g } = setup();
+  e.control('next'); e.answer(a.id, 3); e.answer(b.id, 3); // niemand richtig
+  e.control('next'); e.control('next'); // → bet
+  e.placeBet(a.id, { amount: 30 });
+  e.placeBet(b.id, { amount: 0 });
+  e.answer(a.id, 1000); e.answer(b.id, 900);
+  e.raise(a.id, 'fold');
+  assert.equal(g().step, 'reveal');
+  assert.equal(g().jackpot, 15);
+  assert.equal(e.team(a.id).chips, 100 - 30 + 15 + 20); // Basis für Platz 1 gibt es trotzdem
+  e.clearTimers();
+});
+
+test('Sortieren: prozentuale Auszahlung, Seitenwette nur bei 4/4', () => {
+  const { e, a, b, g } = setup();
+  e.control('next'); e.answer(a.id, 3); e.answer(b.id, 3);
+  e.control('next'); e.control('next'); e.placeBet(a.id, { amount: 0 }); e.placeBet(b.id, { amount: 0 });
+  e.answer(a.id, 1000); e.answer(b.id, 1000); // beide gleich nah
+  e.control('next'); // reveal → sort
+  assert.equal(g().step, 'announce');
+  e.control('next');
+  const before = e.team(a.id).chips;
+  e.placeBet(a.id, { amount: 20, side: { target: b.id, pick: 'right', amount: 10 } });
+  e.placeBet(b.id, { amount: 0 });
+  e.answer(a.id, [0, 1, 3, 2]); // 2 von 4
+  e.answer(b.id, [0, 1, 2, 3]); // 4 von 4
+  e.raise(a.id, 'stay');
+  // Alpha: -20 -10 + 10 Basis + 20 (20 × 2 × 50 %) + Seitenwette gewonnen (Beta 4/4)
+  const odds = g().cur.lockedSide[a.id].odds;
+  assert.equal(e.team(a.id).chips, before - 30 + 10 + 20 + Math.round(10 * odds));
+  assert.equal(g().cur.result.teams[b.id].correct, true);
+  e.clearTimers();
+});
+
+test('Ablauf bis zum Ende', () => {
+  const { e, a, b, g } = setup();
+  let guard = 0;
+  while (e.state.phase === 'playing' && guard++ < 50) {
+    const step = g().step;
+    if (step === 'bet') { e.placeBet(a.id, { amount: 0 }); e.placeBet(b.id, { amount: 0 }); continue; }
+    if (step === 'question') {
+      const q = e.slot();
+      const ans = q.type === 'sort' ? [0, 1, 2, 3] : q.type === 'timeline' ? 6 : q.type === 'trivia' ? 1 : 1000;
+      e.answer(a.id, ans); e.answer(b.id, ans); continue;
+    }
+    e.control('next');
+  }
+  assert.equal(e.state.phase, 'end');
+  e.clearTimers();
+});

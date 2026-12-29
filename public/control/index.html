@@ -29,13 +29,47 @@
 <body>
 <div id="view"><p class="muted">Verbinde …</p></div>
 <script type="module">
-import { connect, esc } from '/shared/net.js';
+import { connect, esc, syncClock } from '/shared/net.js';
 
 const PIN_KEY = 'nyg_control_pin';
 const view = document.getElementById('view');
 let authed = false, state = null, joinUrl = '', error = '';
 
 const act = (action, args) => net.send({ t: 'action', action, args });
+
+// Was der Weiter-Knopf im jeweiligen Schritt tut
+const NEXT_LABEL = {
+  roundIntro: 'Runde starten', announce: 'Wetten öffnen', bet: 'Wetten schließen',
+  question: 'Antworten schließen', raise: 'Auflösen', reveal: 'Weiter', roundEnd: 'Weiter',
+};
+const STEP_NAME = {
+  roundIntro: 'Rundenstart', announce: 'Ansage', bet: 'Wetten', question: 'Frage', raise: 'Nachlegen oder aussteigen',
+  reveal: 'Auflösung', roundEnd: 'Zwischenstand',
+};
+
+// Spielsteuerung. Zeigt bewusst KEINE Lösungen vor der Auflösung, der Moderator spielt mit.
+function gameCard() {
+  const g = state.game;
+  if (state.phase === 'end') return '<div class="card"><b>Spiel beendet.</b></div>';
+  if (!g) return '';
+  const where = g.slot ? `Runde ${g.round}/${g.rounds} · Frage ${g.slot}/${g.slots}` : `Runde ${g.round}/${g.rounds}`;
+  const timed = ['bet', 'question', 'raise'].includes(g.step);
+  const sub = new Set(g.submitted || []);
+  const need = g.step === 'raise' && g.raiseInfo ? g.raiseInfo.betting : state.teams.map((t) => t.id);
+  const waiting = timed ? state.teams.filter((t) => need.includes(t.id) && !sub.has(t.id)).map((t) => esc(t.name)) : [];
+  let label = NEXT_LABEL[g.step] || 'Weiter';
+  if (g.step === 'reveal' && g.slot === g.slots) label = 'Zum Zwischenstand';
+  if (g.step === 'roundEnd') label = g.round === g.rounds ? 'Spiel beenden' : 'Nächste Runde';
+  return `<div class="card">
+    <div class="muted">${where}${g.typeLabel ? ` · ${esc(g.typeLabel)}` : ''}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0">
+      <span style="font-size:22px;font-weight:800">${STEP_NAME[g.step] || g.step}</span>
+      ${g.deadline ? '<span class="timer" style="font-size:28px" data-deadline="' + g.deadline + '"></span>' : ''}</div>
+    ${g.question && g.step !== 'reveal' ? `<div style="margin:6px 0">${esc(g.question.text)}</div>` : ''}
+    ${timed ? `<div class="muted">${waiting.length ? `Warten auf: ${waiting.join(', ')}` : 'Alle fertig'}</div>` : ''}
+    <div class="muted">Jackpot: <span class="chip-count">${g.jackpot}</span></div>
+    <button class="btn" data-act="next" style="width:100%;margin-top:12px;padding:18px;font-size:20px">${label}</button></div>`;
+}
 
 function render() {
   const err = error ? `<div class="error">${esc(error)}</div>` : '';
@@ -61,11 +95,12 @@ function render() {
 
   view.innerHTML = `
     <h1>Moderation</h1>${err}
-    <div class="card"><div class="muted">Phase</div><div style="font-size:20px;font-weight:700">${state.phase === 'lobby' ? 'Lobby (Beitritt offen)' : 'Spiel läuft'}</div>
+    <div class="card"><div class="muted">Phase</div><div style="font-size:20px;font-weight:700">${state.phase === 'lobby' ? 'Lobby (Beitritt offen)' : state.phase === 'end' ? 'Spiel beendet' : 'Spiel läuft'}</div>
       <div class="muted" style="margin-top:8px">Beitritt</div><div class="url">${esc(joinUrl)}</div></div>
 
     <h2>Spiel</h2>
-    <div class="row">
+    ${gameCard()}
+    <div class="row" style="margin-top:10px">
       ${state.phase === 'lobby'
         ? '<button class="btn" data-act="start">Spiel starten</button>'
         : '<button class="btn secondary" data-act="backToLobby">Zurück zur Lobby</button>'}
@@ -98,7 +133,7 @@ const net = connect('control', {
   onOpen: () => { const pin = localStorage.getItem(PIN_KEY); if (pin) net.send({ t: 'auth', pin }); else render(); },
   onMessage: (msg) => {
     if (msg.t === 'auth') { authed = msg.ok; error = msg.ok ? '' : 'Falsche PIN.'; if (!msg.ok) localStorage.removeItem(PIN_KEY); render(); }
-    else if (msg.t === 'state') { state = msg.state; joinUrl = msg.joinUrl || joinUrl; render(); }
+    else if (msg.t === 'state') { syncClock(msg.now); state = msg.state; joinUrl = msg.joinUrl || joinUrl; render(); }
     else if (msg.t === 'error') { error = msg.message; render(); }
   },
 });

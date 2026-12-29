@@ -9,9 +9,18 @@
   html, body { height: 100%; overflow: hidden; background: #000; }
   /* Feste Bühne 1600×900, wird auf jede Beamer-Auflösung skaliert */
   #stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center;
-    background: var(--bg); padding: 60px 80px; display: flex; flex-direction: column; }
-  .title { font-family: var(--font-display); font-size: 84px; font-weight: 800; line-height: 1; margin: 0; color: var(--accent); }
-  .subtitle { font-size: 28px; color: var(--text-muted); margin-top: 12px; }
+    background: var(--bg); padding: 48px 72px 36px; display: flex; flex-direction: column; }
+  #view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .title { font-family: var(--font-display); font-size: 84px; font-weight: 800; line-height: 1.05; margin: 0; color: var(--accent); }
+  .subtitle { font-size: 30px; color: var(--text-muted); margin-top: 14px; }
+  .center { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+  /* Kopfzeile im Spiel */
+  .head { display: flex; justify-content: space-between; align-items: center; font-size: 22px; color: var(--text-muted); }
+  .head .jackpot b { color: var(--accent); }
+  .bigtimer { font-size: 72px; line-height: 1; }
+
+  /* Lobby */
   .lobby { flex: 1; display: grid; grid-template-columns: 460px 1fr; gap: 80px; align-items: center; }
   .qr { background: #fff; border-radius: 16px; padding: 18px; width: 420px; height: 420px; }
   .qr img { width: 100%; height: 100%; display: block; }
@@ -23,9 +32,44 @@
   .team .name { font-size: 40px; font-weight: 800; }
   .team .meta { display: flex; justify-content: space-between; font-size: 22px; color: var(--text-muted); }
   .bar { height: 10px; border-radius: 5px; margin-bottom: 14px; }
-  .footer { display: flex; justify-content: space-between; font-size: 20px; color: var(--text-muted); }
-  .center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-  .offline { position: absolute; right: 24px; top: 20px; font-size: 18px; color: var(--bad); display: none; }
+
+  /* Frage */
+  .question { font-size: 54px; font-weight: 800; line-height: 1.15; margin: 24px 0 28px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .opt { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 22px 26px; font-size: 34px; display: flex; gap: 20px; align-items: center; }
+  .opt .l { font-weight: 800; color: var(--accent); }
+  .opt.right { border-color: var(--good); background: var(--surface-2); }
+  .opt.dim { opacity: .35; }
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  .item { background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 16px 22px; font-size: 32px; display: flex; justify-content: space-between; }
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+  .month { background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 18px 0; text-align: center; font-size: 22px; position: relative; min-height: 120px; }
+  .month.right { border-color: var(--good); }
+  .marks { display: flex; flex-direction: column; gap: 4px; align-items: center; margin-top: 10px; }
+  .mark { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--bg); }
+
+  /* Zahlenstrahl */
+  .line { position: relative; height: 200px; margin: 30px 30px 0; }
+  .line .axis { position: absolute; left: 0; right: 0; top: 100px; height: 6px; background: var(--line); border-radius: 3px; }
+  .line .pin { position: absolute; top: 40px; transform: translateX(-50%); text-align: center; font-size: 20px; white-space: nowrap; }
+  .line .pin .dot2 { width: 30px; height: 30px; border-radius: 50%; margin: 6px auto; border: 3px solid var(--bg); }
+  .line .target { position: absolute; top: 74px; transform: translateX(-50%); text-align: center; }
+  .line .target .stem { width: 6px; height: 60px; background: var(--good); margin: 0 auto; }
+  .line .target .lbl { font-size: 28px; font-weight: 800; color: var(--good); margin-top: 6px; }
+
+  /* Ergebnis-Tabelle */
+  table.res { width: 100%; border-collapse: collapse; font-size: 26px; margin-top: 18px; }
+  table.res td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  table.res td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .swatch { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-right: 10px; vertical-align: middle; }
+  .small { font-size: 20px; color: var(--text-muted); }
+
+  /* Teamleiste unten */
+  .strip { display: flex; gap: 16px; margin-top: auto; padding-top: 18px; }
+  .strip .t { flex: 1; background: var(--surface); border-radius: 12px; padding: 12px 16px; border-top: 6px solid; display: flex; justify-content: space-between; font-size: 22px; }
+  .strip .t .ok { color: var(--good); font-weight: 800; }
+
+  .offline { position: absolute; right: 24px; top: 14px; font-size: 18px; color: var(--bad); display: none; }
   .offline.on { display: block; }
 </style>
 </head>
@@ -35,7 +79,7 @@
   <div id="offline" class="offline">Verbindung zum Server verloren …</div>
 </div>
 <script type="module">
-import { connect, esc } from '/shared/net.js';
+import { connect, esc, syncClock, fmt, signed, LETTERS, formatAnswer } from '/shared/net.js';
 
 const view = document.getElementById('view');
 let joinUrl = '';
@@ -46,15 +90,101 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 
+const teamOf = (state, id) => state.teams.find((t) => t.id === Number(id));
+
 function teamCard(t) {
   return `<div class="team">
     <div><div class="bar" style="background:${t.color}"></div><div class="name">${esc(t.name)}</div></div>
     <div class="meta"><span><span class="dot ${t.connected ? 'on' : ''}"></span> ${t.isBot ? 'Bot' : t.connected ? 'verbunden' : 'getrennt'}</span>
-    <span class="chip-count">${t.chips} Chips</span></div></div>`;
+    <span class="chip-count">${fmt(t.chips)} Chips</span></div></div>`;
 }
 
+function strip(state, g) {
+  const sub = new Set((g && g.submitted) || []);
+  const timed = g && ['bet', 'question', 'raise'].includes(g.step);
+  return `<div class="strip">${state.teams.map((t) => `<div class="t" style="border-color:${t.color}">
+    <span>${esc(t.name)} ${timed && sub.has(t.id) ? '<span class="ok">✓</span>' : ''}</span>
+    <span class="chip-count">${fmt(t.chips)}</span></div>`).join('')}</div>`;
+}
+
+function head(g, extra = '') {
+  const where = g.slot ? `Runde ${g.round}/${g.rounds} · Frage ${g.slot}/${g.slots}` : `Runde ${g.round}/${g.rounds}`;
+  const timer = g.deadline ? `<span class="timer bigtimer" data-deadline="${g.deadline}"></span>` : '';
+  return `<div class="head"><span>${where}${g.typeLabel ? ` · <b style="color:var(--text)">${esc(g.typeLabel)}</b>` : ''}${extra}</span>
+    <span style="display:flex;gap:40px;align-items:center"><span class="jackpot">Jackpot <b>${fmt(g.jackpot)}</b></span>${timer}</span></div>`;
+}
+
+// ---------- Fragen-Ansichten je Typ ----------
+function questionBody(g, reveal) {
+  const q = g.question;
+  const sol = reveal && g.result.solution;
+  if (g.type === 'trivia') {
+    return `<div class="options">${q.options.map((o, i) => `<div class="opt ${sol ? (i === sol.correct ? 'right' : 'dim') : ''}">
+      <span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></div>`).join('')}</div>`;
+  }
+  if (g.type === 'estimate') return `<div class="subtitle">Antwort in <b>${esc(q.unit || 'Zahl')}</b></div>`;
+  if (g.type === 'sort') {
+    if (sol) return `<div class="list">${sol.items.map((it, i) => `<div class="item"><span>${i + 1}. ${esc(it)}</span><span class="muted">${esc(sol.labels[i] || '')}</span></div>`).join('')}</div>`;
+    return `<div class="list">${q.items.map((it) => `<div class="item"><span>${esc(it.label)}</span></div>`).join('')}</div>`;
+  }
+  if (g.type === 'timeline') {
+    return `<div class="months">${q.months.map((m) => `<div class="month">${esc(m.slice(0, 3))}</div>`).join('')}</div>`;
+  }
+  return '';
+}
+
+function estimateLine(state, g) {
+  const sol = g.result.solution;
+  const vals = Object.values(g.result.teams).map((r) => r.answer).filter((v) => v !== null);
+  let lo = Math.min(sol.answer, ...vals), hi = Math.max(sol.answer, ...vals);
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const x = (v) => ((v - lo) / (hi - lo)) * 100;
+  const pins = Object.entries(g.result.teams).filter(([, r]) => r.answer !== null).map(([id, r]) => {
+    const t = teamOf(state, id);
+    return `<div class="pin" style="left:${x(r.answer)}%"><div>${esc(t ? t.name : '')}</div><div class="dot2" style="background:${t ? t.color : '#fff'}"></div><div class="small">${fmt(r.answer)}</div></div>`;
+  }).join('');
+  return `<div class="line"><div class="axis"></div>${pins}
+    <div class="target" style="left:${x(sol.answer)}%"><div class="stem"></div><div class="lbl">${fmt(sol.answer)} ${esc(sol.unit)}</div></div></div>`;
+}
+
+function timelineReveal(state, g) {
+  const sol = g.result.solution;
+  const byMonth = {};
+  Object.entries(g.result.teams).forEach(([id, r]) => { if (r.answer) (byMonth[r.answer] = byMonth[r.answer] || []).push(teamOf(state, id)); });
+  return `<div class="months">${g.question.months.map((m, i) => `<div class="month ${i + 1 === sol.month ? 'right' : ''}">${esc(m.slice(0, 3))}
+    <div class="marks">${(byMonth[i + 1] || []).filter(Boolean).map((t) => `<span class="mark" style="background:${t.color}" title="${esc(t.name)}"></span>`).join('')}</div></div>`).join('')}</div>
+    <div class="subtitle" style="color:var(--good)">${esc(sol.monthName)}${sol.fact ? ` · ${esc(sol.fact)}` : ''}</div>`;
+}
+
+function resultTable(state, g) {
+  const rows = Object.entries(g.result.teams).map(([id, r]) => {
+    const t = teamOf(state, id);
+    if (!t) return '';
+    let info = '';
+    if (g.type === 'sort') info = `${r.detail.hits}/${r.detail.of} richtig`;
+    else if (g.type === 'trivia') info = r.correct ? `Platz ${r.detail.place}` : 'falsch';
+    else info = r.detail.rank ? `Platz ${r.detail.rank}` : 'keine Antwort';
+    const bet = r.folded ? `ausgestiegen (${r.folded})` : r.bet ? `Einsatz ${fmt(r.bet)}` : '';
+    const side = r.side ? `Wette auf ${esc((teamOf(state, r.side.target) || {}).name || '?')} „${r.side.pick === 'right' ? 'richtig' : 'falsch'}“: ${r.side.win ? `gewonnen (+${fmt(r.side.payout)})` : 'verloren'}` : '';
+    return `<tr><td><span class="swatch" style="background:${t.color}"></span><b>${esc(t.name)}</b></td>
+      <td>${g.type === 'sort' ? '' : esc(formatAnswer(g, r.answer))}</td><td>${info}</td>
+      <td class="small">${[bet, side].filter(Boolean).join(' · ')}</td>
+      <td class="num ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''}">${signed(r.delta)}</td></tr>`;
+  }).join('');
+  return `<table class="res">${rows}</table>`;
+}
+
+function ranking(state) {
+  const sorted = state.teams.slice().sort((a, b) => b.chips - a.chips);
+  return `<table class="res" style="font-size:40px">${sorted.map((t, i) => `<tr><td style="width:80px">${i + 1}.</td>
+    <td><span class="swatch" style="background:${t.color};width:24px;height:24px"></span><b>${esc(t.name)}</b></td>
+    <td class="num chip-count">${fmt(t.chips)}</td></tr>`).join('')}</table>`;
+}
+
+// ---------- Hauptansicht ----------
 function render(state) {
-  view.style.cssText = 'display:flex;flex-direction:column;height:100%';
+  const g = state.game;
   if (state.phase === 'lobby') {
     const slots = Math.max(4, state.teams.length);
     const cards = state.teams.map(teamCard).concat(
@@ -62,22 +192,73 @@ function render(state) {
     view.innerHTML = `
       <div><h1 class="title">RAKETEN-ROULETTE</h1><div class="subtitle">Ronny Rakete bittet zu Tisch. Scannt den Code und gründet ein Team.</div></div>
       <div class="lobby">
-        <div><div class="qr"><img src="/qr.svg?${Date.now() >> 16}" alt="QR-Code zum Beitreten"></div><div class="url">${esc(joinUrl)}</div></div>
+        <div><div class="qr"><img src="/qr.svg" alt="QR-Code zum Beitreten"></div><div class="url">${esc(joinUrl)}</div></div>
         <div class="teams">${cards.join('')}</div>
       </div>
-      <div class="footer"><span>${state.teams.length} / ${state.maxTeams} Teams</span><span>Ein Handy pro Team</span></div>`;
-  } else {
-    view.innerHTML = `<div class="center"><h1 class="title">LOS GEHT'S</h1>
-      <div class="subtitle">Die Runden kommen im nächsten Bauschritt.</div>
-      <div class="teams" style="margin-top:60px;width:1100px">${state.teams.map(teamCard).join('')}</div></div>`;
+      <div class="head"><span>${state.teams.length} / ${state.maxTeams} Teams</span><span>Ein Handy pro Team</span></div>`;
+    return;
   }
+  if (state.phase === 'end') {
+    const w = state.teams.slice().sort((a, b) => b.chips - a.chips)[0];
+    view.innerHTML = `<div class="center"><h1 class="title">${w ? esc(w.name) : ''} GEWINNT!</h1>
+      <div class="subtitle">Endstand</div>${ranking(state)}</div>`;
+    return;
+  }
+  if (!g) return;
+
+  let body = '';
+  switch (g.step) {
+    case 'roundIntro':
+      body = `<div class="center"><h1 class="title" style="font-size:140px">RUNDE ${g.round}</h1>
+        <div class="subtitle">${g.slotsOverview.map(esc).join(' · ')}</div></div>`;
+      break;
+    case 'roundEnd':
+      body = `<div class="center"><h1 class="title">Zwischenstand nach Runde ${g.round}</h1>${ranking(state)}</div>`;
+      break;
+    case 'announce':
+      body = `<div class="center"><div class="subtitle">${esc(g.category)}</div><h1 class="title" style="font-size:110px">${esc(g.typeLabel)}</h1>
+        <div class="subtitle">${esc(g.typeHint)}</div><div class="subtitle" style="color:var(--accent-2)">Gleich wird gesetzt …</div></div>`;
+      break;
+    case 'bet': {
+      const odds = Object.entries(g.odds || {}).map(([id, o]) => {
+        const t = teamOf(state, id);
+        return t ? `<tr><td><span class="swatch" style="background:${t.color}"></span>${esc(t.name)}</td><td class="num">richtig ×${String(o.right).replace('.', ',')}</td><td class="num">falsch ×${String(o.wrong).replace('.', ',')}</td></tr>` : '';
+      }).join('');
+      body = `<div class="center"><div class="subtitle">${esc(g.category)} · ${esc(g.typeLabel)}</div><h1 class="title">Macht eure Einsätze!</h1>
+        <div class="subtitle">Setzt auf euch selbst oder wettet auf ein anderes Team.</div>
+        <div class="small" style="margin-top:28px">Quoten für Seitenwetten</div><table class="res">${odds}</table></div>`;
+      break;
+    }
+    case 'question':
+      body = `<div class="small" style="margin-top:12px">${esc(g.category)}</div><div class="question">${esc(g.question.text)}</div>${questionBody(g, false)}`;
+      break;
+    case 'raise': {
+      const ans = g.raiseInfo.answers;
+      const shown = g.type === 'sort'
+        ? `<div class="list">${ans.map((o) => `<div class="item"><span>${o.map(esc).join(' → ')}</span></div>`).join('')}</div>`
+        : `<div class="options" style="grid-template-columns:repeat(${Math.min(ans.length, 6)},1fr)">${ans.map((v) => `<div class="opt" style="justify-content:center">${esc(g.type === 'timeline' ? g.question.months[v - 1] : fmt(v))}</div>`).join('')}</div>`;
+      body = `<div class="question" style="font-size:40px">${esc(g.question.text)}</div>
+        <h1 class="title" style="font-size:60px">Nachlegen oder aussteigen?</h1>
+        <div class="subtitle" style="margin-bottom:20px">So haben die Teams geantwortet (anonym):</div>${shown}`;
+      break;
+    }
+    case 'reveal': {
+      let vis = '';
+      if (g.type === 'estimate') vis = estimateLine(state, g);
+      else if (g.type === 'timeline') vis = timelineReveal(state, g);
+      else vis = questionBody(g, true);
+      body = `<div class="question" style="font-size:40px;margin-bottom:16px">${esc(g.question.text)}</div>${vis}${resultTable(state, g)}`;
+      break;
+    }
+  }
+  view.innerHTML = head(g) + body + strip(state, g);
 }
 
 const net = connect('screen', {
   onOpen: () => net.send({ t: 'hello' }),
   onStatus: (ok) => document.getElementById('offline').classList.toggle('on', !ok),
   onMessage: (msg) => {
-    if (msg.t === 'state') { joinUrl = msg.joinUrl || joinUrl; render(msg.state); }
+    if (msg.t === 'state') { syncClock(msg.now); joinUrl = msg.joinUrl || joinUrl; render(msg.state); }
   },
 });
 </script>

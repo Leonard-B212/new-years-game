@@ -1,0 +1,42 @@
+'use strict';
+// Lädt content/game.json und prüft das Schema. Fehler werden beim Start laut gemeldet,
+// damit ein kaputter Fragenkatalog nicht erst mitten im Spiel auffällt.
+const fs = require('fs');
+const { TYPES } = require('./types');
+
+const DEFAULT_SETTINGS = { betSeconds: 20, raiseSeconds: 15 };
+
+function check(cond, where, msg) { if (!cond) throw new Error(`content: ${where}: ${msg}`); }
+
+function validateSlot(s, where) {
+  check(s && TYPES[s.type], where, `unbekannter Typ "${s && s.type}"`);
+  check(typeof s.text === 'string' || s.type === 'fuse', where, 'text fehlt');
+  switch (s.type) {
+    case 'trivia':
+      check(Array.isArray(s.options) && s.options.length >= 2, where, 'options fehlt');
+      check(Number.isInteger(s.correct) && s.correct >= 0 && s.correct < s.options.length, where, 'correct ungültig');
+      break;
+    case 'estimate':
+      check(Number.isFinite(s.answer), where, 'answer fehlt');
+      break;
+    case 'sort':
+      check(Array.isArray(s.items) && s.items.length >= 3, where, 'items braucht mind. 3 Einträge');
+      check(!s.labels || s.labels.length === s.items.length, where, 'labels muss gleich lang wie items sein');
+      break;
+    case 'timeline':
+      check(Number.isInteger(s.month) && s.month >= 1 && s.month <= 12, where, 'month muss 1–12 sein');
+      break;
+  }
+}
+
+function loadContent(file) {
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  check(Array.isArray(raw.rounds) && raw.rounds.length > 0, 'rounds', 'mindestens eine Runde nötig');
+  raw.rounds.forEach((r, ri) => {
+    check(Array.isArray(r.slots) && r.slots.length > 0, `Runde ${ri + 1}`, 'slots fehlt');
+    r.slots.forEach((s, si) => validateSlot(s, `Runde ${ri + 1}, Slot ${si + 1}`));
+  });
+  return { title: raw.title || 'Raketen-Roulette', settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) }, rounds: raw.rounds };
+}
+
+module.exports = { loadContent };

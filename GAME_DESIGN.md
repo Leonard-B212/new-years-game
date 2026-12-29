@@ -11,7 +11,7 @@ Status: Game Design steht. Details der Secret-Mechaniken sind mit **[TODO]** mar
 |---|---|
 | Spieler | ca. 10 Personen, variabel |
 | Teams | variabel 2–6, Layout optimiert für **4** |
-| Geräte | **1 Handy pro Team** (Kapitän), Beamer + Laptop, Moderator-Steuerung auf eigenem Handy |
+| Geräte | **1 iPhone pro Team** (Kapitän, Web-App im Vollbild, Hochformat), Beamer + Laptop, Moderator-Steuerung auf eigenem Handy |
 | Moderator | Leo liest vor, **spielt aber mit** → Steuerung zeigt Antworten erst nach der Auflösung |
 | Dauer | 5 Runden + Finale, ca. 2 Stunden inkl. Pausen |
 | Thema | Silvester/Casino, kein echter Countdown |
@@ -65,6 +65,21 @@ Rhythmus: Speed-Trivia sind kurz und schnell (ca. 1 min), die Wett-Fragen langsa
 3. **Frage** – alle antworten mit Timer
 4. **Nachlegen oder Aussteigen** (Timer 15 s) – Beamer zeigt anonym die Verteilung der Antworten. Jedes Team kann den Einsatz verdoppeln oder aussteigen (Hälfte zurück)
 5. **Auflösung + Auszahlung**, Spruch von Ronny
+
+### 5.1 Auszahlungsregeln (umgesetzt)
+
+| Typ | Grundgewinn (ohne Einsatz) | Einsatz-Faktor | „richtig“ für Seitenwetten |
+|---|---|---|---|
+| Speed-Trivia | 30 / 20 / 15 / 10 … nach Schnelligkeit der Richtigen | keine Wetten | – |
+| Zahlenstrahl | Platz 1: 20, Platz 2: 10 | Platz 1: ×2, Platz 2: ×1 (zurück), sonst ×0 | Platz 1 (Gleichstand teilt) |
+| Sortieren | 5 pro richtiger Position | ×2 × Trefferquote | nur 4 von 4 |
+| Zeitstrahl 2026 | Platz 1: 20, Platz 2: 10 | wie Zahlenstrahl | Platz 1 |
+
+- Einsätze werden beim Schließen der Wettphase abgezogen. Alles, was nicht zurückkommt, wandert in den Jackpot.
+- Seitenwette: Quote 2,0 bis 2,5 je nach Spielstand des Ziel-Teams (auf den Letzten „richtig“ zu setzen zahlt 2,5).
+- Aussteigen: Hälfte des Einsatzes zurück, der Rest in den Jackpot. Der Grundgewinn bleibt.
+- Verdoppeln kostet den Einsatz noch einmal. Die Nachlegen-Phase entfällt, wenn niemand gesetzt hat.
+- Timer: Wetten 20 s, Nachlegen 15 s, Fragen je Typ (Trivia 20 s, Zahlenstrahl 30 s, Sortieren 40 s, Zeitstrahl 25 s, pro Frage über `seconds` änderbar). Haben alle geantwortet, geht es sofort weiter.
 
 ## 6. Fragetypen (JSON-Schemas)
 
@@ -161,12 +176,12 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 ## 9. To-do
 
 **Stufe 1 – Kernspiel**
-- [ ] Gerüst: Server, `/screen`, `/play`, `/control`, Docker, Bot-Testmodus
-- [ ] Beitritt per QR-Code, Teams, Reconnect
-- [ ] Phasen-Engine
-- [ ] Fragetypen: Speed-Trivia, Zahlenstrahl, Sortieren, Zeitstrahl 2026
-- [ ] Einsatz, Seitenwetten mit Quoten, Nachlegen/Aussteigen
-- [ ] Jackpot
+- [x] Gerüst: Server, `/screen`, `/play`, `/control`, Docker, Bot-Testmodus
+- [x] Beitritt per QR-Code, Teams, Reconnect
+- [x] Phasen-Engine
+- [x] Fragetypen: Speed-Trivia, Zahlenstrahl, Sortieren, Zeitstrahl 2026
+- [x] Einsatz, Seitenwetten mit Quoten, Nachlegen/Aussteigen
+- [x] Jackpot
 
 **Stufe 2 – Specials**
 - [ ] Höher oder tiefer (Kette)
