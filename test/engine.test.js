@@ -369,3 +369,24 @@ test('Raketen-Roulette: Bots setzen, Drehung endet von selbst', async () => {
   assert.ok(after >= before - 0); // nichts geht verloren außer an den Jackpot, Gewinne kommen von der Bank
   e.clearTimers();
 });
+
+test('Entwickler-Werkzeuge: springen und zurück, nur wenn eingeschaltet', () => {
+  const e = new Engine(store, content);
+  e.join('Alpha'); e.join('Beta');
+  assert.throws(() => e.control('jump', { round: 0, slot: 2 }), GameError);
+  e.control('setDevTools', { value: true });
+  e.control('jump', { round: 0, slot: 2 }); // startet das Spiel und springt zu Sortieren
+  assert.equal(e.state.phase, 'playing');
+  assert.equal(e.slot().type, 'sort');
+  assert.equal(e.state.game.step, 'announce');
+  e.control('back');
+  assert.equal(e.slot().type, 'estimate');
+  e.control('back'); e.control('back');
+  assert.equal(e.state.game.step, 'roundIntro');
+  e.control('jump', { round: 0, target: 'end' });
+  assert.equal(e.state.phase, 'end');
+  e.control('back');
+  assert.equal(e.slot().type, 'timeline');
+  assert.ok(e.publicState().dev.rounds[0].length === 4);
+  e.clearTimers();
+});

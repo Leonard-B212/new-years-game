@@ -134,17 +134,18 @@ Alle spielen **dieselbe Kette gleichzeitig**. Startwert wird gezeigt, dann je ei
 ```
 
 ### 6.6 Zündschnur (`fuse`)
-Party-Runde: Kategorie wird gezeigt, die Bombe liegt auf dem Handy eines Teams. Team nennt laut einen Begriff, Moderator bestätigt, Bombe wandert weiter. Lunte brennt zufällig 30–60 s. Wer sie hält, wenn es knallt, zahlt in den Jackpot.
+Party-Runde: Kategorie wird gezeigt, der Böller liegt auf dem Handy eines Teams. Team nennt laut einen Begriff, Moderator bestätigt, Böller wandert weiter. Lunte brennt zufällig 30–60 s. Wer sie hält, wenn es knallt, zahlt in den Jackpot.
 ```json
 { "type": "fuse", "category": "Automarken", "minSeconds": 30, "maxSeconds": 60, "penalty": 30 }
 ```
 **Umgesetzt:**
 - Startteam zufällig, weitergegeben wird in Teamreihenfolge im Kreis.
-- Weitergeben: Das Team mit der Bombe tippt „Gesagt · weiter“ am Handy, oder der Moderator drückt „Gültig · weitergeben“.
-- Ungültiger Begriff: Der Moderator holt die Bombe mit „Ungültig · Bombe zurück“ zum vorigen Team zurück.
+- Weitergeben: Das Team mit dem Böller tippt „Gesagt · weiter“ am Handy, oder der Moderator drückt „Gültig · weitergeben“.
+- Ungültiger Begriff: Der Moderator holt den Böller mit „Ungültig · Böller zurück“ zum vorigen Team zurück.
 - Die Brenndauer kennt nur der Server. Weder Beamer noch Handys noch die Moderation zeigen einen Timer.
-- Knall: Das Team mit der Bombe zahlt `penalty` Chips (Standard 30, höchstens alles, was es hat) in den Jackpot.
-- Notfalls lässt der Moderator die Bombe mit „Sofort knallen lassen“ hochgehen.
+- Die Lunte brennt sichtbar herunter und der Böller pulsiert schneller. Das läuft nur ungefähr mit (gemessen an `maxSeconds`), der genaue Knall bleibt geheim. Beim Knall gibt es Feuerwerk.
+- Knall: Das Team mit dem Böller zahlt `penalty` Chips (Standard 30, höchstens alles, was es hat) in den Jackpot.
+- Notfalls lässt der Moderator den Böller mit „Sofort knallen lassen“ hochgehen.
 - Bots geben nach kurzer Zeit weiter.
 
 ## 7. Secret-Mechaniken
@@ -235,3 +236,4 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 - [ ] Spielanleitung (Beamer-Kurzfassung + Druckversion), u. a.: Seitenwette beim Sortieren zählt nur bei 4/4 als richtig
 - [ ] Fragenkatalog `content/game.json` inkl. Jahresrückblick-Recherche
 - [ ] Testabend mit echten Handys
+- [ ] Vor Silvester: Entwickler-Werkzeuge (Springen) in der Moderation ausschalten

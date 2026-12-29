@@ -1,9 +1,9 @@
 'use strict';
 // Zündschnur (Rundenfinale). Party-Runde ohne Einsätze:
-//   Die Bombe liegt bei einem Team. Es nennt laut einen Begriff zur Kategorie und gibt weiter
-//   (am eigenen Handy oder der Moderator gibt weiter). Ungültig? Moderator holt die Bombe zurück.
+//   Der Böller liegt bei einem Team. Es nennt laut einen Begriff zur Kategorie und gibt weiter
+//   (am eigenen Handy oder der Moderator gibt weiter). Ungültig? Moderator holt den Böller zurück.
 //   Die Lunte brennt zufällig minSeconds–maxSeconds. Die Zeit kennt nur der Server, niemand sonst.
-//   Wer die Bombe hält, wenn es knallt, zahlt die Strafe in den Jackpot.
+//   Wer den Böller hält, wenn es knallt, zahlt die Strafe in den Jackpot.
 //
 // Die Methoden werden in Engine.prototype gemischt (this = Engine).
 
@@ -21,6 +21,8 @@ const fuseMethods = {
       holder: order[Math.floor(Math.random() * order.length)],
       passes: 0,
       log: [], // bisherige Halter, damit „ungültig“ zurückgeben kann
+      startedAt: Date.now(),
+      maxSeconds: hi,
       explodeAt: Date.now() + Math.round((lo + Math.random() * (hi - lo)) * 1000),
       exploded: null,
     };
@@ -35,7 +37,7 @@ const fuseMethods = {
   fusePass(teamId = null) {
     const g = this.requireStep('fuse');
     const f = g.cur.fuse;
-    if (teamId !== null && f.holder !== teamId) throw this.err('Ihr habt die Bombe gerade nicht.');
+    if (teamId !== null && f.holder !== teamId) throw this.err('Ihr habt den Böller gerade nicht.');
     f.log.push(f.holder);
     f.holder = this.fuseNext(f.holder);
     f.passes += 1;
@@ -43,7 +45,7 @@ const fuseMethods = {
     this.commit();
   },
 
-  // Moderator: Begriff war ungültig, Bombe geht zurück
+  // Moderator: Begriff war ungültig, Böller geht zurück
   fuseBack() {
     const g = this.requireStep('fuse');
     const f = g.cur.fuse;
@@ -74,8 +76,8 @@ const fuseMethods = {
   fusePublic() {
     const f = this.state.game.cur.fuse;
     if (!f) return null;
-    // explodeAt bleibt geheim
-    return { holder: f.holder, passes: f.passes, canBack: f.log.length > 0, exploded: f.exploded, next: this.fuseNext(f.holder) };
+    // explodeAt bleibt geheim. Start und Höchstdauer sind öffentlich (Lunte brennt nur ungefähr herunter)
+    return { holder: f.holder, passes: f.passes, startedAt: f.startedAt, maxSeconds: f.maxSeconds, canBack: f.log.length > 0, exploded: f.exploded, next: this.fuseNext(f.holder) };
   },
 
   fuseBot(teamId) {

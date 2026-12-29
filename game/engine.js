@@ -66,6 +66,8 @@ class Engine {
         id: t.id, name: t.name, color: t.color, chips: t.chips, isBot: !!t.isBot, connected: this.isConnected(t),
       })),
       game: this.publicGame(),
+      // Entwickler-Werkzeuge: nur Fragetypen pro Slot, keine Inhalte
+      dev: s.settings.devTools ? { rounds: this.content.rounds.map((r) => r.slots.map((sl) => TYPES[sl.type].label)) } : null,
     };
   }
 
@@ -347,6 +349,45 @@ class Engine {
     this.commit();
   }
 
+  // ---------- Entwickler-Werkzeuge (nur mit settings.devTools) ----------
+  // target: 'intro' | 'slot' | 'roulette' | 'end'. Chips bleiben, wie sie sind.
+  devJump({ round = 0, slot = 0, target = 'slot' } = {}) {
+    const s = this.state;
+    if (!s.settings.devTools) throw new GameError('Entwickler-Werkzeuge sind aus.');
+    const rounds = this.content.rounds;
+    const r = Math.max(0, Math.min(rounds.length - 1, Math.floor(Number(round) || 0)));
+    if (s.phase === 'lobby') {
+      if (s.teams.length < 2) throw new GameError('Mindestens 2 Teams nötig.');
+      this.startGame();
+    }
+    this.clearTimers();
+    s.phase = 'playing';
+    const g = s.game;
+    g.round = r;
+    g.cur = null;
+    g.deadline = null;
+    if (target === 'end') { s.phase = 'end'; g.step = null; }
+    else if (target === 'intro') { g.slot = 0; g.step = 'roundIntro'; }
+    else if (target === 'roulette') { g.step = 'roulette'; this.rouletteStart(); }
+    else {
+      g.slot = Math.max(0, Math.min(rounds[r].slots.length - 1, Math.floor(Number(slot) || 0)));
+      this.enterSlot();
+    }
+    this.resumeTimers();
+    this.commit();
+  }
+
+  // Eine Frage zurück (Rundenstart → letzte Frage der Runde davor)
+  devBack() {
+    const g = this.state.game;
+    if (this.state.phase === 'end') return this.devJump({ round: this.content.rounds.length - 1, slot: 99 });
+    if (!g) throw new GameError('Das Spiel läuft nicht.');
+    if (g.step === 'roulette' || g.step === 'roundEnd') return this.devJump({ round: g.round, slot: 99 });
+    if (g.step === 'roundIntro') return g.round > 0 ? this.devJump({ round: g.round - 1, slot: 99 }) : this.devJump({ round: 0, target: 'intro' });
+    if (g.slot > 0) return this.devJump({ round: g.round, slot: g.slot - 1 });
+    return this.devJump({ round: g.round, target: 'intro' });
+  }
+
   nextRound() {
     const g = this.state.game;
     g.round += 1;
@@ -612,6 +653,13 @@ class Engine {
         return this.fusePass(); // speichert selbst
       case 'fuseBack':
         return this.fuseBack();
+      case 'setDevTools':
+        s.settings.devTools = !!args.value;
+        break;
+      case 'jump':
+        return this.devJump(args);
+      case 'back':
+        return this.devBack();
       case 'setRequireApp':
         s.settings.requireApp = !!args.value;
         break;

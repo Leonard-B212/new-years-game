@@ -135,7 +135,7 @@ const TYPES = {
   // Ablauf steht in game/fuse.js
   fuse: {
     label: 'Zündschnur',
-    hint: 'Wer die Bombe hat, nennt laut einen Begriff zur Kategorie und gibt weiter. Wer sie hält, wenn es knallt, zahlt.',
+    hint: 'Wer den Böller hat, nennt laut einen Begriff zur Kategorie und gibt weiter. Wer ihn hält, wenn es knallt, zahlt.',
     steps: ['announce', 'fuse', 'reveal'],
     withBets: false,
     publicQuestion: () => ({}),

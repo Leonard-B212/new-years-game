@@ -48,6 +48,19 @@ const STEP_NAME = {
   reveal: 'Auflösung', roundEnd: 'Zwischenstand', fuse: 'Zündschnur brennt', roulette: 'Pause · Raketen-Roulette',
 };
 
+// Springen zu jeder Frage (nur zum Entwickeln). Zeigt nur die Fragetypen, keine Inhalte.
+function devCard() {
+  const g = state.game;
+  const here = (r, s, step) => g && state.phase === 'playing' && g.round === r + 1 && (step ? g.step === step : g.slot === s + 1 && !['roundIntro', 'roundEnd', 'roulette'].includes(g.step));
+  const btn = (label, args, on) => `<button class="btn ${on ? '' : 'secondary'}" style="padding:8px 10px;font-size:13px" data-jump='${JSON.stringify(args)}'>${esc(label)}</button>`;
+  const rows = state.dev.rounds.map((slots, r) => `<div style="margin:8px 0"><div class="muted">Runde ${r + 1}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${btn('Start', { round: r, target: 'intro' }, here(r, 0, 'roundIntro'))}
+      ${slots.map((label, s) => btn(`${s + 1} ${label}`, { round: r, slot: s }, here(r, s))).join('')}
+      ${r < state.dev.rounds.length - 1 ? btn('Pause', { round: r, target: 'roulette' }, here(r, 0, 'roulette')) : btn('Ende', { round: r, target: 'end' }, state.phase === 'end')}</div></div>`).join('');
+  return `<div class="card" style="margin-top:10px;border-color:var(--bad)"><b>Springen</b> <span class="muted">(Chips bleiben, nur zum Testen)</span>
+    <div style="margin-top:8px"><button class="btn secondary" data-act="back" style="width:100%">Eine Frage zurück</button></div>${rows}</div>`;
+}
+
 // Spielsteuerung. Zeigt bewusst KEINE Lösungen vor der Auflösung, der Moderator spielt mit.
 function gameCard() {
   const g = state.game;
@@ -81,9 +94,9 @@ function gameCard() {
     <div class="muted">Jackpot: <span class="chip-count">${g.jackpot}</span></div>
     ${rl ? `<div class="muted" style="margin:6px 0">${rl.phase === 'bet' ? `${Object.keys(rl.bets).length} von ${state.teams.length} Teams haben gesetzt` : rl.phase === 'result' ? `Ergebnis: ${rl.result.number}` : 'Rad dreht …'}</div>` : ''}
     ${rl && rl.phase === 'result' ? `<button class="btn" data-act="rouletteAgain" style="width:100%;margin-top:6px;padding:18px;font-size:20px">Nochmal drehen</button>
-      <button class="btn secondary" data-act="next" style="width:100%;margin-top:8px">${label}</button></div>` : fz ? `<div style="margin:8px 0">Kategorie: <b>${esc(g.category)}</b> · Bombe bei <b>${esc((state.teams.find((t) => t.id === fz.holder) || {}).name || '?')}</b></div>
+      <button class="btn secondary" data-act="next" style="width:100%;margin-top:8px">${label}</button></div>` : fz ? `<div style="margin:8px 0">Kategorie: <b>${esc(g.category)}</b> · Böller bei <b>${esc((state.teams.find((t) => t.id === fz.holder) || {}).name || '?')}</b></div>
       <button class="btn" data-act="fusePass" style="width:100%;margin-top:6px;padding:18px;font-size:20px">Gültig · weitergeben</button>
-      <button class="btn secondary" data-act="fuseBack" style="width:100%;margin-top:8px" ${fz.canBack ? '' : 'disabled'}>Ungültig · Bombe zurück</button>
+      <button class="btn secondary" data-act="fuseBack" style="width:100%;margin-top:8px" ${fz.canBack ? '' : 'disabled'}>Ungültig · Böller zurück</button>
       <button class="btn secondary" data-act="next" style="width:100%;margin-top:8px">${label}</button></div>`
     : `<button class="btn" data-act="next" style="width:100%;margin-top:12px;padding:18px;font-size:20px">${label}</button></div>`}`;
 }
@@ -134,6 +147,10 @@ function render() {
     <div class="card toggle"><span>iPhones müssen die App installieren</span>
       <button class="btn ${state.settings.requireApp ? '' : 'secondary'}" data-req="${state.settings.requireApp ? 0 : 1}">${state.settings.requireApp ? 'An' : 'Aus'}</button></div>
 
+    <div class="card toggle" style="margin-top:10px"><span>Entwickler-Werkzeuge (Springen)</span>
+      <button class="btn ${state.settings.devTools ? '' : 'secondary'}" data-dev="${state.settings.devTools ? 0 : 1}">${state.settings.devTools ? 'An' : 'Aus'}</button></div>
+    ${state.dev ? devCard() : ''}
+
     <h2>Zurücksetzen</h2>
     <div class="row">
       <button class="btn secondary" data-confirm="reset" data-msg="Chips und Phase zurücksetzen? Teams bleiben.">Spiel zurücksetzen</button>
@@ -143,6 +160,8 @@ function render() {
   view.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => { error = ''; act(b.dataset.act); }; });
   view.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => { if (confirm('Team entfernen?')) act('kick', { teamId: Number(b.dataset.kick) }); }; });
   view.querySelectorAll('[data-confirm]').forEach((b) => { b.onclick = () => { if (confirm(b.dataset.msg)) act(b.dataset.confirm); }; });
+  view.querySelectorAll('[data-dev]').forEach((b) => { b.onclick = () => act('setDevTools', { value: b.dataset.dev === '1' }); });
+  view.querySelectorAll('[data-jump]').forEach((b) => { b.onclick = () => { error = ''; act('jump', JSON.parse(b.dataset.jump)); }; });
   view.querySelectorAll('[data-req]').forEach((b) => { b.onclick = () => act('setRequireApp', { value: b.dataset.req === '1' }); });
 }
 
