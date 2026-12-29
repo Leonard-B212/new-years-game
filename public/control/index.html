@@ -11,11 +11,11 @@
 <link rel="stylesheet" href="/shared/theme.css">
 <style>
   body { padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px); max-width: 640px; margin: 0 auto; }
-  h1 { font-size: 22px; margin: 0 0 12px; color: var(--accent); }
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin: 22px 0 8px; }
+  h1 { font-family: var(--font-display); font-weight: 400; font-size: 28px; margin: 0 0 12px; color: var(--gold); }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .22em; color: var(--gold-soft); margin: 22px 0 8px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
   .row .btn { flex: 1; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--gold-dim); padding: 14px; }
   .team { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .team:last-child { border-bottom: 0; }
   .swatch { width: 14px; height: 14px; border-radius: 4px; flex: none; }
@@ -29,7 +29,8 @@
 <body>
 <div id="view"><p class="muted">Verbinde …</p></div>
 <script type="module">
-import { connect, esc, syncClock } from '/shared/net.js';
+import { connect, esc, syncClock, secondsLeft } from '/shared/net.js';
+import { chip } from '/shared/ui.js';
 
 const PIN_KEY = 'nyg_control_pin';
 const view = document.getElementById('view');
@@ -64,7 +65,7 @@ function gameCard() {
     <div class="muted">${where}${g.typeLabel ? ` · ${esc(g.typeLabel)}` : ''}</div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0">
       <span style="font-size:22px;font-weight:800">${STEP_NAME[g.step] || g.step}</span>
-      ${g.deadline ? '<span class="timer" style="font-size:28px" data-deadline="' + g.deadline + '"></span>' : ''}</div>
+      ${g.deadline ? '<span class="timer" style="font-size:28px" data-deadline="' + g.deadline + '">' + secondsLeft(g.deadline) + '</span>' : ''}</div>
     ${g.question && g.step !== 'reveal' ? `<div style="margin:6px 0">${esc(g.question.text)}</div>` : ''}
     ${timed ? `<div class="muted">${waiting.length ? `Warten auf: ${waiting.join(', ')}` : 'Alle fertig'}</div>` : ''}
     <div class="muted">Jackpot: <span class="chip-count">${g.jackpot}</span></div>
@@ -87,7 +88,7 @@ function render() {
   if (!state) { view.innerHTML = '<p class="muted">Lade …</p>'; return; }
 
   const teams = state.teams.map((t) => `
-    <div class="team"><span class="swatch" style="background:${t.color}"></span>
+    <div class="team">${chip(t, state.teams, 30)}
       <span class="name">${esc(t.name)}${t.isBot ? ' <span class="muted">(Bot)</span>' : ''}</span>
       <span class="chip-count">${t.chips}</span><span class="dot ${t.connected ? 'on' : ''}"></span>
       <button class="x" data-kick="${t.id}" aria-label="${esc(t.name)} entfernen">✕</button></div>`).join('')

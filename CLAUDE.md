@@ -17,7 +17,11 @@ Das vollständige Game Design steht in `GAME_DESIGN.md`. Vor größeren Änderun
 - **Inhalte** (Fragen) kommen später aus `content/game.json` mit festem Schema pro Fragetyp (siehe `GAME_DESIGN.md`, Abschnitt 6). Mechaniken nie an konkrete Fragen koppeln.
 
 ## Design
-- Der Look wird separat geplant. Bis dahin funktional und schlicht bauen, aber **nur über die Variablen in `theme.css`** stylen, damit der spätere Look ein Austausch ist und kein Umbau.
+- Look: **Glamour-Casino** (Schwarz, Gold, Elfenbein, grüner Filz, Bordeaux, Art-Déco). Entwürfe: Designboards auf claude.ai.
+- Alle Farben, Schriften und wiederkehrenden Bauteile (Doppelrahmen `.frame`/`.frame-in`, Knöpfe, Chips, Animationen) in `public/shared/theme.css`. Schriften liegen lokal in `public/fonts` (Limelight, Josefin Sans, OFL).
+- `public/shared/ui.js`: Team-Pokerchips (`chip()`, Buchstaben aus dem Teamnamen), Ronny Rakete als SVG (`ronny()`), Ronnys Sprüche (`ronnyLine()`), Funken (`sparks()`), `once()` für Animationen, die beim Neuzeichnen nicht neu starten sollen.
+- Teamfarben im Server (`TEAM_COLORS`) sind die Schlüssel der Chip-Designs.
+- Animationen respektieren `prefers-reduced-motion`.
 
 ## Arbeitsweise
 - **Feature-Branches + Pull Request**, nie direkt auf `main`. Branch-Namen: `feature/…`, `fix/…`, `docs/…`.
