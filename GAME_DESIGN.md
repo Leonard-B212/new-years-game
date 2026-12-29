@@ -193,6 +193,29 @@ Ronny ruft zwischen Fragen zufällig Ereignisse aus (Chance pro Frage, Moderator
 - **Glückskeks:** Zufälliges Team +30
 - **Raketenstart:** Reaktionstest auf allen Handys (Messung lokal am Handy, fair trotz WLAN), Schnellster gewinnt, Frühstarter zahlt
 
+### 7.4b Hinterzimmer-Angebote (Idee von Leo, noch nicht ausgearbeitet)
+Derselbe Dealer wie beim Schwarzmarkt („auf-keinen-Fall-Ronny“ mit Scherzbrille und Schnauzer) taucht ab und zu auf und macht **einem einzelnen Team heimlich ein Angebot**. So sieht man den zweiten Ronny auch außerhalb der Pause.
+
+**Ablauf:**
+- Vor einer Frage, mit kleiner Chance, z. B. 5 % in Runde 1, steigend bis 15 % in Runde 5. Höchstens einmal pro Runde.
+- Beamer: „Psst … ein Team hat ein Angebot bekommen.“ Der Dealer öffnet kurz das Jackett. Wer es ist, steht nicht da.
+- Handy des Teams: Das Angebot mit Risiko und Nutzen, annehmen oder ablehnen in ca. 20 s.
+- Was passiert ist, kommt erst später raus, bei der Auflösung oder beim Zwischenstand („Der Dealer hat zugeschlagen …“).
+
+**Ideen für Angebote** (sie dürfen positiv oder negativ sein und andere Teams betreffen):
+- **Heißer Tipp:** 20 Chips zahlen, die nächste Frage hat eine falsche Antwort weniger. Der Tipp ist nur zu 80 % echt.
+- **Gefälschte Chips:** Sofort +50. Mit 40 % Wahrscheinlichkeit fliegt es beim Zwischenstand auf, dann −100.
+- **Tauschgeschäft:** Die Chips mit einem zufälligen Team tauschen. Man weiß vorher nicht, mit welchem.
+- **Schmiergeld:** 30 Chips zahlen, dafür hat ein gewähltes Team bei der nächsten Frage 5 s weniger Zeit.
+- **Doppelagent:** Geheim auf ein anderes Team setzen. Liegt es bei der nächsten Frage falsch, gibt es ×3.
+- **Glücksbringer:** Gratis. Der nächste verlorene Einsatz kommt zurück, aber ein zufälliges anderes Team bekommt dasselbe.
+- **Ronnys Schulden:** Der Dealer leiht 50 Chips. Am Ende der nächsten Runde müssen 75 zurück, oder der Jackpot bekommt alles, was fehlt.
+
+**Abgrenzung:**
+- Schwarzmarkt: fest in der Pause, für alle offen.
+- Zufallsereignisse: offen auf dem Beamer, betreffen alle sichtbar.
+- Hinterzimmer-Angebote: selten, geheim, nur ein Team entscheidet, und andere spüren es oft erst später.
+
 ### 7.5 Raketen-Roulette (Pause)
 Echtes Roulette mit Raketen-Design: Rot/Schwarz, Gerade/Ungerade, Zahl. Freiwillige Einsätze, Kugel rollt animiert auf dem Beamer. Open end.
 
@@ -244,6 +267,7 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 - [ ] Schwarzmarkt (Items, Preise, Sabotage/Abwehr-Balance)
 - [ ] Zufallsereignisse
 - [ ] Geheimaufträge
+- [ ] Hinterzimmer-Angebote vom Dealer (7.4b, optional)
 
 **Stufe 4 – Design & Feinschliff**
 - [x] Design: Glamour-Casino, Team-Pokerchips, Ronny als Croupier, Animationen
