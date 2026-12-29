@@ -54,17 +54,22 @@ function gameCard() {
   if (state.phase === 'end') return '<div class="card"><b>Spiel beendet.</b></div>';
   if (!g) return '';
   const where = g.slot ? `Runde ${g.round}/${g.rounds} · Frage ${g.slot}/${g.slots}` : `Runde ${g.round}/${g.rounds}`;
-  const timed = ['bet', 'question', 'raise'].includes(g.step);
+  const ch = g.step === 'chain' ? g.chain : null;
+  const timed = ['bet', 'question', 'raise'].includes(g.step) || (ch && ch.phase !== 'flip');
   const sub = new Set(g.submitted || []);
-  const need = g.step === 'raise' && g.raiseInfo ? g.raiseInfo.betting : state.teams.map((t) => t.id);
+  const need = ch ? state.teams.filter((t) => ch.status[t.id] === 'in').map((t) => t.id)
+    : g.step === 'raise' && g.raiseInfo ? g.raiseInfo.betting : state.teams.map((t) => t.id);
   const waiting = timed ? state.teams.filter((t) => need.includes(t.id) && !sub.has(t.id)).map((t) => esc(t.name)) : [];
   let label = NEXT_LABEL[g.step] || 'Weiter';
   if (g.step === 'reveal' && g.slot === g.slots) label = 'Zum Zwischenstand';
   if (g.step === 'roundEnd') label = g.round === g.rounds ? 'Spiel beenden' : 'Nächste Runde';
+  if (g.step === 'announce' && g.type === 'chain') label = 'Kette starten';
+  if (ch) label = ch.phase === 'guess' ? 'Aufdecken' : ch.phase === 'flip' ? (ch.final ? 'Zur Auflösung' : 'Kassieren oder weiter') : 'Nächste Karte';
+  const stepName = ch ? `Höher oder tiefer · Glied ${ch.link}/${ch.links} · ${ch.phase === 'guess' ? 'Tippen' : ch.phase === 'flip' ? 'Aufgedeckt' : 'Kassieren oder weiter'}` : STEP_NAME[g.step] || g.step;
   return `<div class="card">
     <div class="muted">${where}${g.typeLabel ? ` · ${esc(g.typeLabel)}` : ''}</div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0">
-      <span style="font-size:22px;font-weight:800">${STEP_NAME[g.step] || g.step}</span>
+      <span style="font-size:22px;font-weight:800">${stepName}</span>
       ${g.deadline ? '<span class="timer" style="font-size:28px" data-deadline="' + g.deadline + '">' + secondsLeft(g.deadline) + '</span>' : ''}</div>
     ${g.question && g.step !== 'reveal' ? `<div style="margin:6px 0">${esc(g.question.text)}</div>` : ''}
     ${timed ? `<div class="muted">${waiting.length ? `Warten auf: ${waiting.join(', ')}` : 'Alle fertig'}</div>` : ''}

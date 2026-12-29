@@ -58,6 +58,30 @@
   .card .front .s { font-family: var(--font-display); color: #9e1b2a; font-size: 22px; }
   .card .back { transform: rotateY(180deg); background: repeating-linear-gradient(45deg, #7a1f2b 0 10px, #5e1721 10px 20px); border: 6px solid var(--ivory); }
 
+  /* Höher oder tiefer */
+  .chain { display: flex; gap: 14px; align-items: center; justify-content: center; }
+  .chain .ar { font-size: 26px; color: var(--gold); width: 26px; text-align: center; }
+  .pc { width: 190px; height: 250px; border-radius: 12px; background: var(--ivory); color: var(--bg); padding: 12px 12px;
+    display: flex; flex-direction: column; justify-content: space-between; text-align: center; flex-shrink: 0; }
+  .pc .lb { font-size: 20px; font-weight: 700; line-height: 1.15; }
+  .pc .vl { font-family: var(--font-display); font-size: 30px; line-height: 1.1; color: var(--bg); }
+  .pc .un { font-size: 14px; color: #555; }
+  .pc.fin { width: 165px; height: 220px; }
+  .pc.old { width: 150px; height: 200px; background: #d9d1bd; }
+  .pc.old .vl { font-size: 24px; } .pc.old .lb { font-size: 17px; }
+  .pc.back { background: repeating-linear-gradient(45deg, #7a1f2b 0 10px, #5e1721 10px 20px); border: 6px solid var(--ivory); color: var(--ivory); }
+  .pc.back .lb { background: var(--ivory); color: var(--bg); padding: 6px 4px; border-radius: 6px; }
+  .pc.back .q { font-family: var(--font-display); font-size: 64px; color: var(--gold); }
+  .ctable { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  .crow { background: var(--bg); border: 1px solid var(--gold-dim); padding: 10px 16px; display: flex; align-items: flex-end; gap: 14px; font-size: 22px; }
+  .crow .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-bottom: 4px; }
+  .crow .line1 { display: flex; align-items: center; gap: 10px; }
+  .crow .line2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .crow .n { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crow .pot { font-family: var(--font-display); color: var(--gold); font-size: 30px; }
+  .crow.out .info { opacity: .5; }
+  .crow .st { font-size: 17px; color: var(--text-muted); text-align: right; white-space: nowrap; }
+
   /* Ergebnis- und Ranglisten */
   table.res { width: 100%; border-collapse: collapse; font-size: 24px; }
   table.res td { padding: 9px 12px; border-bottom: 1px solid rgba(212,175,55,.35); vertical-align: middle; }
@@ -96,7 +120,7 @@
 </div>
 <script type="module">
 import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown } from '/shared/net.js';
-import { chip, ronny, ronnyLine, sparks, once } from '/shared/ui.js';
+import { chip, ronny, ronnyLine, sparks, once, towerFor } from '/shared/ui.js';
 
 const view = document.getElementById('view');
 let joinUrl = '';
@@ -114,7 +138,7 @@ const C = (state, t, size, cls) => chip(t, state.teams, size, cls);
 // ---------- Bausteine ----------
 function strip(state, g) {
   const sub = new Set((g && g.submitted) || []);
-  const timed = g && ['bet', 'question', 'raise'].includes(g.step);
+  const timed = g && ['bet', 'question', 'raise', 'chain'].includes(g.step);
   const lead = Math.max(...state.teams.map((t) => t.chips));
   const html = `<div class="strip">${state.teams.map((t) => {
     const fresh = timed && sub.has(t.id) && !lastSubmitted.has(t.id);
@@ -204,6 +228,73 @@ function resultTable(state, g) {
   return `<table class="res">${rows}</table>`;
 }
 
+// ---------- Höher oder tiefer ----------
+function playingCard(c, unit, cls = '') {
+  return `<div class="pc ${cls}"><span class="lb">${esc(c.label)}</span><span class="vl">${fmt(c.value)}</span><span class="un">${esc(unit)}</span></div>`;
+}
+
+function chainCards(g, final) {
+  const ch = g.chain;
+  const cards = ch.cards;
+  const last = ch.last;
+  // Letzte aufgedeckte Karte klappt in Richtung höher/tiefer auf
+  const dir = (i) => (i > 0 && cards[i].value < cards[i - 1].value ? 'anim-flipdown' : 'anim-flipup');
+  const arrow = (i) => `<span class="ar">${cards[i].value > cards[i - 1].value ? '▲' : cards[i].value < cards[i - 1].value ? '▼' : '='}</span>`;
+  const html = cards.map((c, i) => {
+    const isNew = i === cards.length - 1 && i > 0 && (last || final);
+    const old = !final && i < cards.length - 1;
+    return (i > 0 ? arrow(i) : '') + playingCard(c, ch.unit, `${old ? 'old' : ''} ${final ? 'fin' : ''} ${isNew && !final ? once(`chain/${g.round}/${g.slot}/${i}`, dir(i)) : ''}`);
+  });
+  if (ch.next) html.push(`<span class="ar">?</span><div class="pc back"><span class="lb">${esc(ch.next.label)}</span><span class="q">?</span><span></span></div>`);
+  return `<div class="chain">${html.join('')}</div>`;
+}
+
+function chainTeams(state, g) {
+  const ch = g.chain;
+  const sub = new Set(g.submitted || []);
+  const arrow = (p) => (p === 'higher' ? '▲ höher' : p === 'lower' ? '▼ tiefer' : 'kein Tipp');
+  return `<div class="ctable">${state.teams.map((t) => {
+    const s = ch.status[t.id];
+    let st = '';
+    if (s === 'cashed') st = `<span class="plus">kassiert</span>`;
+    else if (s === 'lost') st = `<span class="minus">raus</span>`;
+    else if (ch.phase !== 'guess' && ch.last && ch.last.picks[t.id] !== undefined) st = `${arrow(ch.last.picks[t.id])} <span class="plus">✓</span>`;
+    else st = sub.has(t.id) ? 'eingeloggt' : ch.phase === 'decide' ? 'überlegt …' : 'tippt …';
+    if (ch.phase !== 'guess' && ch.last && ch.last.correct[t.id] === false) st = `${arrow(ch.last.picks[t.id])} <span class="minus">✗ raus</span>`;
+    const pot = s === 'lost' ? `<s>${fmt(ch.pots[t.id])}</s>` : fmt(ch.pots[t.id]);
+    return `<div class="crow ${s === 'in' ? '' : 'out'}">${towerFor(t, ch, `${g.round}/${g.slot}`, { width: 54, disc: 7 })}
+      <div class="info"><div class="line1">${C(state, t, 32, sub.has(t.id) ? once(`cl/${g.slot}/${ch.link}/${ch.phase}/${t.id}`, 'anim-drop') : '')}<span class="n">${esc(t.name)}</span></div>
+        <div class="line2"><span class="pot">${pot}</span><span class="st">${st}</span></div></div></div>`;
+  }).join('')}</div>`;
+}
+
+function chainView(state, g) {
+  const ch = g.chain;
+  const prev = ch.cards[ch.cards.length - 1];
+  const title = ch.phase === 'guess' ? `${esc(ch.next.label)}: höher oder tiefer?`
+    : ch.phase === 'flip' ? 'Aufgedeckt!'
+      : 'Kassieren oder weiter?';
+  const sub = ch.phase === 'guess' ? `Glied ${ch.link} von ${ch.links} · im Vergleich zu ${esc(ch.cards[ch.cards.length - 1].label)}`
+    : ch.phase === 'decide' ? 'Wer richtig lag: Topf aufs Konto oder weiter mit × 1,5'
+      : `${esc(prev.label)}: ${fmt(prev.value)} ${esc(ch.unit)}`;
+  return `<div class="caps small">${esc(g.category)} · ${esc(ch.text)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:30px">
+      <h1 class="title" style="font-size:56px">${title}</h1><div class="subtitle" style="font-size:22px">${sub}</div></div>
+    <div class="center" style="flex:1">${chainCards(g, false)}</div>${chainTeams(state, g)}`;
+}
+
+function chainResult(state, g) {
+  const rows = Object.entries(g.result.teams).map(([id, r]) => {
+    const t = teamOf(state, id);
+    if (!t) return '';
+    const d = r.detail;
+    const info = d.status === 'cashed' ? (d.link ? `kassiert nach Glied ${d.link}` : 'kassiert') : `raus, Topf ${fmt(d.pot)} im Jackpot`;
+    return `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td><td>${info}</td>
+      <td class="num deco ${r.delta > 0 ? 'plus' : ''}" style="font-size:28px">${signed(r.delta)}</td></tr>`;
+  }).join('');
+  return `<table class="res">${rows}</table>`;
+}
+
 function ranking(state, size = 36) {
   const sorted = state.teams.slice().sort((a, b) => b.chips - a.chips);
   return `<table class="res" style="font-size:${size}px">${sorted.map((t, i) => `<tr><td class="deco" style="width:80px;color:var(--gold)">${i + 1}.</td>
@@ -281,6 +372,9 @@ function render(state) {
         ${ronnyBox(ronnyLine('bet', seed), 240)}</div>`;
       break;
     }
+    case 'chain':
+      body = chainView(state, g);
+      break;
     case 'question':
       body = `<div class="caps small">${esc(g.category)}</div><div class="question">${esc(g.question.text)}</div>${questionBody(state, g, false)}`;
       break;
@@ -296,6 +390,11 @@ function render(state) {
       break;
     }
     case 'reveal': {
+      if (g.type === 'chain') {
+        body = `<div class="caps small">${esc(g.category)}</div><div class="question" style="font-size:36px">${esc(g.chain.text)}</div>
+          ${chainCards({ ...g, chain: { ...g.chain, cards: [g.result.solution.start, ...g.result.solution.steps], next: null } }, true)}${chainResult(state, g)}`;
+        break;
+      }
       const sol = g.result.solution;
       let vis = '', cardText = '', cardSub = '';
       if (g.type === 'estimate') { vis = estimateLine(state, g); cardText = `${fmt(sol.answer)} ${sol.unit}`.trim(); }

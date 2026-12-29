@@ -115,6 +115,12 @@ wss.on('connection', (ws, req) => {
           engine.unbet(c.teamId);
         } else if (msg.t === 'unanswer' && c.teamId) {
           engine.unanswer(c.teamId);
+        } else if (msg.t === 'chainSelect' && c.teamId) {
+          engine.chainSelect(c.teamId, msg.value);
+        } else if (msg.t === 'chainLock' && c.teamId) {
+          engine.chainLock(c.teamId, msg.value);
+        } else if (msg.t === 'chainUnlock' && c.teamId) {
+          engine.chainUnlock(c.teamId);
         } else if (msg.t === 'betDraft' && c.teamId) {
           engine.draftBet(c.teamId, msg);
         } else if (msg.t === 'select' && c.teamId) {
