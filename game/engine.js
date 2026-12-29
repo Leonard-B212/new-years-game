@@ -148,7 +148,7 @@ class Engine {
     }
     if (g && g.step === 'finale') me.finale = this.finalePrivate(teamId);
     if (g && g.step === 'event') me.event = this.eventPrivate(teamId);
-    if (g) me.mission = this.missionPrivate(teamId);
+    me.mission = this.missionPrivate(teamId); // auch schon in der Lobby
     if (g) me.market = this.marketPrivate(teamId); // Inventar und Wirkungen, nur für dieses Team
     return me;
   }
@@ -217,6 +217,7 @@ class Engine {
     if (s.teams.some((t) => t.name.toLowerCase() === name.toLowerCase())) throw new GameError('Der Name ist schon vergeben.');
     const team = this.newTeam(name, false);
     s.teams.push(team);
+    this.dealMission(team.id);
     this.commit();
     return team;
   }
@@ -749,6 +750,7 @@ class Engine {
         s.phase = 'lobby';
         s.game = null;
         s.teams.forEach((t) => { t.chips = START_CHIPS; });
+        this.redealMissions();
         break;
       case 'resetAll':
         this.clearTimers();
@@ -766,7 +768,9 @@ class Engine {
       case 'addBot': {
         if (s.teams.length >= MAX_TEAMS) throw new GameError(`Maximal ${MAX_TEAMS} Teams.`);
         const name = BOT_NAMES.find((n) => !s.teams.some((t) => t.name === n)) || `Bot ${s.nextTeamId}`;
-        s.teams.push(this.newTeam(name, true));
+        const bot = this.newTeam(name, true);
+        s.teams.push(bot);
+        this.dealMission(bot.id);
         break;
       }
       case 'removeBots':

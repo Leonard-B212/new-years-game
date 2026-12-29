@@ -127,6 +127,9 @@
   .ware .pr { margin-left: auto; font-family: var(--font-display); font-size: 30px; color: var(--burgundy); }
   .ware.sold { opacity: .55; }
   .ware .stamp { position: absolute; right: 70px; top: 50%; transform: translateY(-50%) rotate(-10deg); border: 3px solid #9e1b2a; color: #9e1b2a; font-weight: 900; font-size: 20px; padding: 2px 14px; letter-spacing: .1em; background: rgba(245,239,224,.85); }
+  table.odds { width: auto; min-width: 820px; }
+  table.odds th { font-weight: 700; color: var(--gold-soft); padding-bottom: 6px; letter-spacing: .15em; }
+  table.odds .oc { text-align: center; width: 200px; }
   .pauseveil { position: absolute; inset: 0; z-index: 40; background: rgba(5,5,8,.55); display: flex; align-items: center; justify-content: center; }
   /* Geheimauftrag aufgedeckt */
   .mreveal { position: absolute; inset: 0; z-index: 30; background: rgba(5,5,8,.82); display: flex; align-items: center; justify-content: center; animation: mreveal 9s linear both; }
@@ -964,16 +967,17 @@ function render(state) {
         ${ronnyBox(ronnyLine('announce', seed), 260)}</div>`;
       break;
     case 'bet': {
+      // Quoten als saubere Tabelle: eigene Spalten für „richtig“ und „falsch“, Zahlen zentriert
+      const q = (v) => `<b class="deco" style="color:var(--gold);font-size:30px">×${String(v).replace('.', ',')}</b>`;
       const odds = Object.entries(g.odds || {}).map(([id, o]) => {
         const t = teamOf(state, id);
-        return t ? `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td><td class="num">liegt richtig <b class="deco" style="color:var(--gold)">×${String(o.right).replace('.', ',')}</b></td>
-          <td class="num">liegt falsch <b class="deco" style="color:var(--gold)">×${String(o.wrong).replace('.', ',')}</b></td></tr>` : '';
+        return t ? `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td><td class="oc">${q(o.right)}</td><td class="oc">${q(o.wrong)}</td></tr>` : '';
       }).join('');
       body = `<div class="center" style="flex-direction:row;gap:50px;align-items:center">
         <div style="flex:1"><div class="caps" style="color:var(--gold-soft)">${esc(g.category)} · ${esc(g.typeLabel)}</div>
           <h1 class="title" style="font-size:76px">Machen Sie Ihre Einsätze!</h1>
-          <div class="subtitle" style="margin:8px 0 18px">Auf sich selbst setzen oder auf ein anderes Team wetten.</div>
-          <div class="caps small" style="margin-bottom:6px">Quoten für Seitenwetten</div><table class="res">${odds}</table></div>
+          <div class="subtitle" style="margin:8px 0 18px">Auf sich selbst setzen und optional auf ein anderes Team wetten.</div>
+          <table class="res odds"><tr><th class="caps small" style="text-align:left">Seitenwette auf …</th><th class="caps small oc">liegt richtig</th><th class="caps small oc">liegt falsch</th></tr>${odds}</table></div>
         ${ronnyBox(ronnyLine('bet', seed), 240)}</div>`;
       break;
     }

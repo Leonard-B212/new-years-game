@@ -152,7 +152,7 @@ Party-Runde: Kategorie wird gezeigt, der Böller liegt auf dem Handy eines Teams
 ## 7. Secret-Mechaniken
 
 ### 7.1 Geheimaufträge (umgesetzt)
-Jedes Team bekommt zu Spielbeginn **einen Partyauftrag für den ganzen Abend** als versiegelte Akte aufs Handy (Siegel antippen zum Öffnen, danach jederzeit über „Akte“ oben). Erledigt wird in echt, es reicht, wenn einer aus dem Team es schafft. Aufträge sind in Ihr-Form formuliert („Bringt jemanden aus einem anderen Team dazu, …“).
+Jedes Team bekommt schon beim Beitritt in der Lobby (Bots beim Hinzufügen, spätestens zum Spielstart) **einen Partyauftrag für den ganzen Abend** als versiegelte Akte aufs Handy. So lässt sich der Auftrag in Ruhe lesen, bevor es losgeht. „Spiel zurücksetzen“ lost neu aus (Siegel antippen zum Öffnen, danach jederzeit über „Akte“ oben). Erledigt wird in echt, es reicht, wenn einer aus dem Team es schafft. Aufträge sind in Ihr-Form formuliert („Bringt jemanden aus einem anderen Team dazu, …“).
 
 - **Erfüllt:** Das Team ruft laut „Mission erfüllt!“, der Moderator tippt „Erfüllt“ → Beamer zeigt die Akte mit Stempel „Mission erfüllt“, +60.
 - **Enttarnt:** Ein Team sagt laut, was es für den Auftrag eines anderen Teams hält. Stimmt es und gibt das Team es zu, tippt der Moderator „Enttarnt“ und wählt die Enttarner → Stempel „Enttarnt“, +30 für sie, der Auftrag ist verbrannt. Falsch raten kostet nichts. Kein Ersatzauftrag.
