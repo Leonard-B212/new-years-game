@@ -53,6 +53,10 @@
   .sortrow .sbtn { min-width: 46px; padding: 8px 0; }
   .done { color: var(--good); font-weight: 700; }
   .btn.full { width: 100%; padding: 17px; font-size: 16px; }
+  /* Eingeloggt: Knopf und Eingaben grau, ein Tipp auf den Knopf löst wieder */
+  .btn.locked { background: transparent; color: var(--good); border: 1px solid var(--good); }
+  .sbtn:disabled, .pchip:disabled, .choice:disabled, .input:disabled { opacity: .4; }
+  .choice.on:disabled { opacity: 1; }
 </style>
 </head>
 <body>
@@ -193,34 +197,41 @@ function betView(g) {
   const oddsTxt = (v) => `×${String(v).replace('.', ',')}`;
   const sideOn = target && d.sideAmount > 0;
   const summary = `Ihr setzt <b>${fmt(d.bet)}</b> auf euch${sideOn ? ` + <b>${fmt(d.sideAmount)}</b> auf „${esc(target.name)} liegt ${d.sidePick === 'right' ? 'richtig' : 'falsch'}“ (${oddsTxt(odds[d.sidePick])})` : ''} = <b>${fmt(d.bet + (sideOn ? d.sideAmount : 0))} Chips</b>`;
-  const confirmed = me.bet && me.bet.amount === d.bet && JSON.stringify(me.bet.side) === JSON.stringify(betPayload(d).side);
+  const locked = !!me.bet;
+  if (locked) { // Anzeige folgt dem eingeloggten Einsatz
+    d.bet = me.bet.amount;
+    d.sideTarget = me.bet.side ? me.bet.side.target : null;
+    d.sidePick = me.bet.side ? me.bet.side.pick : d.sidePick;
+    d.sideAmount = me.bet.side ? me.bet.side.amount : 0;
+  }
+  const dis = locked ? 'disabled' : '';
   return `
     <p class="muted" style="margin:0">${esc(g.category)} · ${esc(g.typeLabel)}</p>
     <div class="card">
       <h2 style="margin-top:0">Euer Einsatz</h2>
-      <div class="stepper"><button class="sbtn" data-bet="-10">−10</button><button class="sbtn" data-bet="-1">−1</button>
-        <span class="val">${fmt(d.bet)}</span><button class="sbtn" data-bet="1">+1</button><button class="sbtn" data-bet="10">+10</button></div>
+      <div class="stepper"><button class="sbtn" data-bet="-10" ${dis}>−10</button><button class="sbtn" data-bet="-1" ${dis}>−1</button>
+        <span class="val">${fmt(d.bet)}</span><button class="sbtn" data-bet="1" ${dis}>+1</button><button class="sbtn" data-bet="10" ${dis}>+10</button></div>
       <div class="quick">
-        <button class="pchip" data-betset="0" style="background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b">0</button>
-        <button class="pchip" data-betset="10" style="background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0">10</button>
-        <button class="pchip" data-betset="25" style="background:#0f5132;color:#f5efe0;border:5px dashed #f5efe0">25</button>
-        <button class="pchip" data-betset="${chips}" style="background:#0b0b0d;color:#d4af37;border:5px dashed #d4af37;font-size:12px">ALLES</button></div>
+        <button class="pchip" data-betset="0" ${dis} style="background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b">0</button>
+        <button class="pchip" data-betset="10" ${dis} style="background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0">10</button>
+        <button class="pchip" data-betset="25" ${dis} style="background:#0f5132;color:#f5efe0;border:5px dashed #f5efe0">25</button>
+        <button class="pchip" data-betset="${chips}" ${dis} style="background:#0b0b0d;color:#d4af37;border:5px dashed #d4af37;font-size:12px">ALLES</button></div>
     </div>
     <div class="card">
       <h2 style="margin-top:0">Seitenwette (optional)</h2>
-      <div class="pick"><button class="choice ${!d.sideTarget ? 'on' : ''}" data-target="0">Keine</button>
-        ${others.map((t) => `<button class="choice ${d.sideTarget === t.id ? 'on' : ''}" data-target="${t.id}">${C(t, 26)}${esc(t.name)}</button>`).join('')}</div>
+      <div class="pick"><button class="choice ${!d.sideTarget ? 'on' : ''}" data-target="0" ${dis}>Keine</button>
+        ${others.map((t) => `<button class="choice ${d.sideTarget === t.id ? 'on' : ''}" data-target="${t.id}" ${dis}>${C(t, 26)}${esc(t.name)}</button>`).join('')}</div>
       ${target ? `
-        <div class="pick" style="margin-top:8px"><button class="choice ${d.sidePick === 'right' ? 'on' : ''}" data-pickside="right">liegt richtig ${odds ? oddsTxt(odds.right) : ''}</button>
-          <button class="choice ${d.sidePick === 'wrong' ? 'on' : ''}" data-pickside="wrong">liegt falsch ${odds ? oddsTxt(odds.wrong) : ''}</button></div>
+        <div class="pick" style="margin-top:8px"><button class="choice ${d.sidePick === 'right' ? 'on' : ''}" data-pickside="right" ${dis}>liegt richtig ${odds ? oddsTxt(odds.right) : ''}</button>
+          <button class="choice ${d.sidePick === 'wrong' ? 'on' : ''}" data-pickside="wrong" ${dis}>liegt falsch ${odds ? oddsTxt(odds.wrong) : ''}</button></div>
         <p class="muted" style="margin:10px 0 6px">Einsatz Seitenwette</p>
-        <div class="stepper"><button class="sbtn" data-side="-10">−10</button><button class="sbtn" data-side="-1">−1</button>
-          <span class="val">${fmt(d.sideAmount)}</span><button class="sbtn" data-side="1">+1</button><button class="sbtn" data-side="10">+10</button></div>` : ''}
+        <div class="stepper"><button class="sbtn" data-side="-10" ${dis}>−10</button><button class="sbtn" data-side="-1" ${dis}>−1</button>
+          <span class="val">${fmt(d.sideAmount)}</span><button class="sbtn" data-side="1" ${dis}>+1</button><button class="sbtn" data-side="10" ${dis}>+10</button></div>` : ''}
     </div>
     <div class="grow"></div>
     <p style="margin:0">${summary}</p>
-    ${confirmed ? '<p class="done" style="margin:0">✓ Bestätigt. Ändern geht bis zum Ablauf.</p>' : '<p class="muted" style="margin:0">Nicht bestätigt? Bei Zeitablauf gilt, was hier eingestellt ist.</p>'}
-    <button class="btn full" id="sendBet">${confirmed ? 'Bestätigt' : 'Einsatz bestätigen'}</button>`;
+    ${locked ? '' : '<p class="muted" style="margin:0">Nicht eingeloggt? Bei Zeitablauf gilt, was hier eingestellt ist.</p>'}
+    <button class="btn full ${locked ? 'locked' : ''}" id="sendBet">${locked ? '✓ Eingeloggt · zum Ändern tippen' : 'Einsatz einloggen'}</button>`;
 }
 
 // ---------- Fragen ----------
@@ -234,25 +245,29 @@ function questionView(g) {
     return head + q.options.map((o, i) => `<button class="choice ans ${sel === i ? 'on' : ''}" data-opt="${i}" ${answered ? 'disabled' : ''}>
       <span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')
       + '<div class="grow"></div>'
-      + (answered ? '<p class="done">✓ Abgegeben, zählt nach Schnelligkeit.</p>'
+      + (answered ? '<p class="muted" style="margin:0">Bei Speed-Trivia ist die Abgabe endgültig.</p><button class="btn full locked" disabled>✓ Abgegeben</button>'
         : `<p class="muted" style="margin:0">Schnell abgeben bringt mehr Chips. Ausgewählt, aber nicht abgegeben, zählt bei Zeitablauf als langsamste Antwort.</p>
            <button class="btn full" id="sendAns" ${sel === null || sel === undefined ? 'disabled' : ''}>Abgeben</button>`);
   }
-  const sent = answered ? `<p class="done">✓ Abgegeben: ${esc(formatAnswer(g, me.answer))}. Ändern geht bis zum Ablauf.</p>` : '';
+  const dis = answered ? 'disabled' : '';
+  const btn = `<button class="btn full ${answered ? 'locked' : ''}" id="sendAns">${answered ? '✓ Abgegeben · zum Ändern tippen' : 'Abgeben'}</button>`;
+  const hint = answered ? '' : '<p class="muted" style="margin:0">Nicht abgegeben? Bei Zeitablauf zählt, was hier ausgewählt ist.</p>';
   if (g.type === 'estimate') {
-    return `${head}<input id="est" class="input" inputmode="decimal" placeholder="Zahl${q.unit ? ` in ${esc(q.unit)}` : ''}" style="font-size:28px;text-align:center">
-      <div class="grow"></div>${sent}<button class="btn full" id="sendAns">Abgeben</button>`;
+    return `${head}<input id="est" class="input" inputmode="decimal" ${dis} ${answered ? `value="${esc(me.answer)}"` : ''} placeholder="Zahl${q.unit ? ` in ${esc(q.unit)}` : ''}" style="font-size:28px;text-align:center">
+      <div class="grow"></div>${hint}${btn}`;
   }
   if (g.type === 'timeline') {
-    return `${head}<div class="months">${q.months.map((m, i) => `<button class="choice ${(d.month ?? me.answer) === i + 1 ? 'on' : ''}" data-month="${i + 1}">${esc(m.slice(0, 3))}</button>`).join('')}</div>
-      <div class="grow"></div>${sent}<button class="btn full" id="sendAns">Abgeben</button>`;
+    const m = answered ? me.answer : d.month;
+    return `${head}<div class="months">${q.months.map((mm, i) => `<button class="choice ${m === i + 1 ? 'on' : ''}" data-month="${i + 1}" ${dis}>${esc(mm.slice(0, 3))}</button>`).join('')}</div>
+      <div class="grow"></div>${hint}${btn}`;
   }
   if (g.type === 'sort') {
-    if (!d.sort) d.sort = Array.isArray(me.answer) ? me.answer.slice() : q.items.map((it) => it.id);
+    if (answered) d.sort = me.answer.slice();
+    if (!d.sort) d.sort = Array.isArray(me.selection) ? me.selection.slice() : q.items.map((it) => it.id);
     const label = (id) => q.items.find((it) => it.id === id).label;
     return `${head}<p class="muted" style="margin:0">Oben = zuerst</p>${d.sort.map((id, i) => `<div class="sortrow"><span class="lbl">${i + 1}. ${esc(label(id))}</span>
-      <button class="sbtn" data-up="${i}" ${i === 0 ? 'disabled' : ''}>▲</button><button class="sbtn" data-down="${i}" ${i === d.sort.length - 1 ? 'disabled' : ''}>▼</button></div>`).join('')}
-      <div class="grow"></div>${answered ? '<p class="done">✓ Abgegeben. Ändern geht bis zum Ablauf.</p>' : '<p class="muted" style="margin:0">Bei Zeitablauf zählt die angezeigte Reihenfolge.</p>'}<button class="btn full" id="sendAns">Abgeben</button>`;
+      <button class="sbtn" data-up="${i}" ${i === 0 || answered ? 'disabled' : ''}>▲</button><button class="sbtn" data-down="${i}" ${i === d.sort.length - 1 || answered ? 'disabled' : ''}>▼</button></div>`).join('')}
+      <div class="grow"></div>${hint}${btn}`;
   }
   return head;
 }
@@ -301,7 +316,10 @@ function bind(g) {
   $$('[data-pickside]', (el) => { d.sidePick = el.dataset.pickside; betChanged(); });
   $$('[data-side]', (el) => { d.sideAmount = Math.max(0, Math.min(chips - d.bet, d.sideAmount + Number(el.dataset.side))); betChanged(); });
   const sb = document.getElementById('sendBet');
-  if (sb) sb.onclick = () => { error = ''; clearTimeout(draftTimer); net.send({ t: 'bet', ...betPayload(d) }); };
+  if (sb) sb.onclick = () => {
+    error = ''; clearTimeout(draftTimer);
+    net.send(me.bet ? { t: 'unbet' } : { t: 'bet', ...betPayload(d) }); // eingeloggt → lösen
+  };
   // Auswahl sofort still melden, abgegeben wird erst mit dem Knopf
   $$('[data-opt]', (el) => { d.opt = Number(el.dataset.opt); net.send({ t: 'select', value: d.opt }); render(); });
   $$('[data-month]', (el) => { d.month = Number(el.dataset.month); net.send({ t: 'select', value: d.month }); render(); });
@@ -313,6 +331,8 @@ function bind(g) {
   const sa = document.getElementById('sendAns');
   if (sa) sa.onclick = () => {
     error = '';
+    const answered = me.answer !== null && me.answer !== undefined;
+    if (answered && g.type !== 'trivia') { if (g.type === 'timeline') d.month = me.answer; net.send({ t: 'unanswer' }); return; } // lösen
     if (g.type === 'trivia') { if (d.opt === null || d.opt === undefined) return; net.send({ t: 'answer', value: d.opt }); }
     if (g.type === 'estimate') { clearTimeout(draftTimer); net.send({ t: 'answer', value: document.getElementById('est').value }); }
     if (g.type === 'timeline') { if (!d.month) { error = 'Bitte einen Monat wählen.'; return render(); } net.send({ t: 'answer', value: d.month }); }

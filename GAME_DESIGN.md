@@ -196,6 +196,9 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 
 **Stufe 4 – Design & Feinschliff**
 - [x] Design: Glamour-Casino, Team-Pokerchips, Ronny als Croupier, Animationen
+- [x] Einloggen per Knopf: Einsatz und Antworten (außer Speed-Trivia) lassen sich bis Ablauf wieder lösen und neu einloggen
+- [ ] Siegerehrung aufwerten (aktuell zu schlicht: Podest, Zählanimation, mehr Show)
+- [ ] Kleine Sounds (Chip-Einwurf, Auflösung, Gewinn), keine Musik
 - [ ] Spielanleitung (Beamer-Kurzfassung + Druckversion), u. a.: Seitenwette beim Sortieren zählt nur bei 4/4 als richtig
 - [ ] Fragenkatalog `content/game.json` inkl. Jahresrückblick-Recherche
 - [ ] Testabend mit echten Handys
