@@ -143,7 +143,7 @@ Party-Runde: Kategorie wird gezeigt, der Böller liegt auf dem Handy eines Teams
 - Weitergeben: Das Team mit dem Böller tippt „Gesagt · weiter“ am Handy, oder der Moderator drückt „Gültig · weitergeben“.
 - Ungültiger Begriff: Der Moderator holt den Böller mit „Ungültig · Böller zurück“ zum vorigen Team zurück.
 - Die Brenndauer kennt nur der Server. Weder Beamer noch Handys noch die Moderation zeigen einen Timer.
-- Die Lunte brennt sichtbar herunter und der Böller pulsiert schneller. Das läuft nur ungefähr mit (gemessen an `maxSeconds`), der genaue Knall bleibt geheim. Beim Knall gibt es Feuerwerk.
+- Die Lunte brennt sichtbar herunter, und der Böller pulsiert in vier Stufen schneller. Sie brennt bis zu einem Zeitpunkt, der zufällig 4–12 % der Brenndauer nach dem Knall liegt. Kurz vor dem Knall ist sie also fast am Böller, der genaue Zeitpunkt lässt sich aber nicht ablesen. Beim Knall gibt es Feuerwerk.
 - Knall: Das Team mit dem Böller zahlt `penalty` Chips (Standard 30, höchstens alles, was es hat) in den Jackpot.
 - Notfalls lässt der Moderator den Böller mit „Sofort knallen lassen“ hochgehen.
 - Bots geben nach kurzer Zeit weiter.
@@ -154,7 +154,9 @@ Party-Runde: Kategorie wird gezeigt, der Böller liegt auf dem Handy eines Teams
 Jedes Team bekommt zu Beginn eine geheime Mission aufs Handy (Partyaufgabe, z. B. „Bring jemanden dazu, ‚Prost Neujahr‘ zu sagen“). Team meldet Erfüllung, Moderator bestätigt → Chips. **[TODO]** Auftragsliste, Belohnung, ggf. neue Aufträge pro Runde.
 
 ### 7.2 Schwarzmarkt
-Öffnet fest in jeder Pause (vor dem Roulette), 60 s, zufällige Auswahl aus dem Item-Pool. **[TODO]** Preise, Pool-Größe, ob zusätzlich selten spontan nach einer Frage.
+Öffnet fest in jeder Pause (vor dem Roulette), 60 s, zufällige Auswahl aus dem Item-Pool.
+
+**Idee Dealer (von Leo):** Der Dealer ist Ronny mit Scherzbrille und großem Schnauzer. Er hält sein Jackett auf und gibt sich als jemand ganz anderes aus („Ich bin auf-keinen-Fall-Ronny“). Der Shop ist das offene Jackett, die Items hängen innen drin. **[TODO]** Preise, Pool-Größe, ob zusätzlich selten spontan nach einer Frage.
 
 Item-Ideen:
 | Item | Art | Wirkung |

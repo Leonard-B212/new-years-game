@@ -59,22 +59,35 @@ setInterval(() => {
     el.textContent = s;
     el.classList.toggle('hot', s <= 5);
   });
-  // Zündschnur: Lunte brennt herunter, Böller pulsiert schneller (nur ungefähr, der Knall bleibt geheim)
-  document.querySelectorAll('[data-fuse-start]').forEach((el) => {
-    const p = Math.min(1, Math.max(0, (serverNow() - Number(el.dataset.fuseStart)) / (Number(el.dataset.fuseMax) * 1000)));
+  updateFuses();
+}, 250);
+
+// Zündschnur: Lunte brennt herunter, Böller pulsiert in Stufen schneller (nur ungefähr, der Knall bleibt geheim).
+// Wird auch direkt nach jedem Neuzeichnen aufgerufen, damit die Lunte nie kurz in voller Länge auftaucht.
+export function updateFuses(root = document) {
+  root.querySelectorAll('[data-fuse-start]').forEach((el) => {
+    const start = Number(el.dataset.fuseStart);
+    const end = Number(el.dataset.fuseEnd);
+    const p = Math.min(1, Math.max(0, (serverNow() - start) / Math.max(1, end - start)));
     const lunte = el.querySelector('.lunte');
     const spark = el.querySelector('.lunte-spark');
     if (lunte && spark) {
       const len = lunte.getTotalLength();
-      const left = len * (1 - 0.85 * p);
+      const left = Math.max(2, len * (1 - p));
       lunte.style.strokeDasharray = `${left} ${len}`;
       const pt = lunte.getPointAtLength(left);
-      spark.setAttribute('transform', `translate(${pt.x} ${pt.y})`);
+      spark.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+      lunte.style.visibility = spark.style.visibility = 'visible';
     }
+    // Stufen statt fließend: eine laufende Animation wird so nur selten umgestellt
+    const stage = p < 0.5 ? 0 : p < 0.72 ? 1 : p < 0.86 ? 2 : 3;
     const pulse = el.querySelector('.boeller-pulse');
-    if (pulse) pulse.style.animationDuration = `${(0.9 - 0.7 * p).toFixed(2)}s`;
+    if (pulse && pulse.dataset.stage !== String(stage)) {
+      pulse.dataset.stage = String(stage);
+      pulse.style.animationDuration = ['0.9s', '0.6s', '0.4s', '0.22s'][stage];
+    }
   });
-}, 250);
+}
 
 // ---------- Formatierung ----------
 export const fmt = (n) => Number(n).toLocaleString('de-DE');

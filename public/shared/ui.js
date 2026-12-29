@@ -167,6 +167,8 @@ export function sparks(n = 14, radius = 120) {
 
 // Animation nur beim ersten Zeichnen eines Moments abspielen (die Ansichten zeichnen bei jedem Update neu)
 const played = new Set();
+// Nach einem Sprung (Entwickler-Werkzeuge) sollen alle Animationen wieder abspielen
+export function resetOnce() { played.clear(); }
 export function once(key, cls) {
   if (played.has(key)) return '';
   played.add(key);
@@ -220,11 +222,11 @@ export function chipTower(team, pot, { width = 48, disc = 7, grown = 0, cls = ''
 
 // Böller für die Zündschnur. Die Lunte wird über data-fuse-start/-max in net.js heruntergebrannt.
 export function boeller(size = 220, f = null) {
-  const data = f ? `data-fuse-start="${f.startedAt}" data-fuse-max="${f.maxSeconds}"` : '';
+  const data = f ? `data-fuse-start="${f.startedAt}" data-fuse-end="${f.burnUntil}"` : '';
   return `<div ${data} style="width:${size}px;height:${size}px;flex:none;position:relative">
     <svg class="boeller-pulse" width="${size}" height="${size}" viewBox="0 0 200 200" role="img" aria-label="Böller" style="overflow:visible;transform-origin:50% 70%">
-      <path class="lunte" d="M100 62 C100 40 116 30 132 30 C150 30 160 18 158 4" fill="none" stroke="#c9b48a" stroke-width="5" stroke-linecap="round"/>
-      <g class="lunte-spark" transform="translate(158 4)"><g class="fuse-spark"><circle r="9" fill="#f5c542"/><circle r="4" fill="#fff"/>
+      <path class="lunte" style="visibility:hidden" d="M100 62 C100 40 116 30 132 30 C150 30 160 18 158 4" fill="none" stroke="#c9b48a" stroke-width="5" stroke-linecap="round"/>
+      <g class="lunte-spark" style="visibility:hidden" transform="translate(158 4)"><g class="fuse-spark"><circle r="9" fill="#f5c542"/><circle r="4" fill="#fff"/>
         <path d="M0 -18 L1 -8 M17 -2 L8 -1 M12 13 L5 6 M-14 -12 L-6 -5 M-14 9 L-6 4" stroke="#f5c542" stroke-width="3" stroke-linecap="round"/></g></g>
       <rect x="62" y="60" width="76" height="132" rx="8" fill="#9e1b2a" stroke="#d4af37" stroke-width="3"/>
       <rect x="62" y="60" width="76" height="14" rx="6" fill="#d4af37"/>

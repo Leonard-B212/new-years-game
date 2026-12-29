@@ -119,12 +119,13 @@
   <div id="offline" class="offline">Verbindung zum Server verloren …</div>
 </div>
 <script type="module">
-import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown } from '/shared/net.js';
-import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
+import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses } from '/shared/net.js';
+import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, resetOnce, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
 const view = document.getElementById('view');
 let joinUrl = '';
 let lastSubmitted = new Set();
+let epoch = 0;
 
 function fit() {
   const s = Math.min(innerWidth / 1600, innerHeight / 900);
@@ -502,7 +503,14 @@ const net = connect('screen', {
   onOpen: () => net.send({ t: 'hello' }),
   onStatus: (ok) => document.getElementById('offline').classList.toggle('on', !ok),
   onMessage: (msg) => {
-    if (msg.t === 'state') { syncClock(msg.now); joinUrl = msg.joinUrl || joinUrl; render(msg.state); }
+    if (msg.t === 'state') {
+      syncClock(msg.now);
+      joinUrl = msg.joinUrl || joinUrl;
+      const ep = msg.state.game ? msg.state.game.epoch : 0;
+      if (ep !== epoch) { epoch = ep; resetOnce(); }
+      render(msg.state);
+      updateFuses(); // Lunte sofort auf den richtigen Stand, nicht erst beim nächsten Tick
+    }
   },
 });
 </script>
