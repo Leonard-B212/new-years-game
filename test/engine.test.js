@@ -850,20 +850,21 @@ test('Pause: Uhren stehen, kein vorzeitiges Weiter, Fortsetzen verschiebt die Fr
   assert.equal(g().step, 'reveal');
 });
 
-test('Geheimaufträge: schon in der Lobby, Bots bekommen beim Hinzufügen einen, Zurücksetzen lost neu', () => {
+test('Geheimaufträge: erst zum Spielstart, Zurücksetzen lost neu', () => {
   const e = new Engine(store, content);
   const a = e.join('Alpha');
-  const m = e.privateState(a.id).mission;
-  assert.ok(m && m.text, 'Auftrag direkt nach dem Beitritt');
-  e.missionSeen(a.id);
   e.control('addBot');
-  const bot = e.state.teams.find((t) => t.isBot);
-  assert.ok(e.privateState(bot.id).mission.text);
-  assert.notEqual(e.privateState(bot.id).mission.text, m.text, 'verschiedene Aufträge');
-  assert.equal(e.publicState().missions, null, 'in der Lobby nichts öffentlich');
+  assert.equal(e.privateState(a.id).mission, undefined, 'in der Lobby noch kein Auftrag');
   e.control('start');
-  assert.equal(e.privateState(a.id).mission.text, m.text, 'Start behält den Auftrag');
-  assert.equal(e.privateState(a.id).mission.seen, true);
+  const m = e.privateState(a.id).mission;
+  const bot = e.state.teams.find((t) => t.isBot);
+  assert.ok(m.text && e.privateState(bot.id).mission.text);
+  assert.notEqual(e.privateState(bot.id).mission.text, m.text, 'verschiedene Aufträge');
+  e.missionSeen(a.id);
+  e.control('backToLobby');
+  e.control('start');
+  assert.equal(e.privateState(a.id).mission.text, m.text, 'zurück zur Lobby behält den Auftrag');
   e.control('reset');
+  e.control('start');
   assert.equal(e.privateState(a.id).mission.seen, false, 'neues Spiel, neue Akte');
 });
