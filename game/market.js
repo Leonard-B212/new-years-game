@@ -42,7 +42,7 @@ const marketMethods = {
     g.step = 'market';
     g.cur = null;
     g.market = { offer: pool.map((item) => ({ id: uid(), item, price: Math.round(ITEMS[item].price * factor), sold: false })), buys: {} };
-    g.deadline = Date.now() + (this.content.settings.marketSeconds || 60) * 1000;
+    g.deadline = Date.now() + (this.content.settings.marketSeconds || 90) * 1000;
   },
 
   inv(teamId) {
@@ -191,7 +191,7 @@ const marketMethods = {
   },
   checkTeamTime(teamId) {
     const dl = this.teamDeadline(teamId);
-    if (dl && Date.now() > dl + 300) throw this.err('Eure Zeit ist abgelaufen.');
+    if (dl && (this.state.game.paused || Date.now()) > dl + 300) throw this.err('Eure Zeit ist abgelaufen.');
   },
 
   // Schutzengel: verlorenen Einsatz zurückgeben (wird in resolve aufgerufen)

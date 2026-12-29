@@ -71,7 +71,7 @@ const TYPES = {
     hint: 'Tippt eine Zahl. Wer am nächsten dran ist, gewinnt.',
     steps: BET_STEPS,
     withBets: true,
-    seconds: 30,
+    seconds: 45,
     publicQuestion: (q) => ({ text: q.text, unit: q.unit || '', min: q.min, max: q.max }),
     parseAnswer(q, raw) {
       const v = Number(String(raw).replace(/\./g, '').replace(',', '.'));
@@ -88,7 +88,7 @@ const TYPES = {
     hint: 'Bringt alles in die richtige Reihenfolge. Jede richtige Position zählt.',
     steps: BET_STEPS,
     withBets: true,
-    seconds: 40,
+    seconds: 45,
     // Reihenfolge, in der die Elemente angezeigt werden (gemischt, nie die Lösung)
     prepare(q) {
       const ids = q.items.map((_, i) => i);
@@ -146,7 +146,7 @@ const TYPES = {
     hint: 'In welchem Monat ist das passiert? Wer am nächsten dran ist, gewinnt.',
     steps: BET_STEPS,
     withBets: true,
-    seconds: 25,
+    seconds: 40,
     publicQuestion: (q) => ({ text: q.text, months: MONTHS }),
     parseAnswer(q, raw) {
       const v = Number(raw);

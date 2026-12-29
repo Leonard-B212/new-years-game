@@ -830,3 +830,22 @@ test('Geheimaufträge: abschaltbar und eigene Liste', () => {
   assert.equal(own.privateState(x.id).mission.text, 'Nur dieser eine.');
   assert.equal(own.privateState(y.id).mission.text, 'Nur dieser eine.');
 });
+
+test('Pause: Uhren stehen, kein vorzeitiges Weiter, Fortsetzen verschiebt die Fristen', async () => {
+  const { e, a, b, g } = setup();
+  e.control('next'); // Speed-Trivia
+  assert.equal(g().step, 'question');
+  const dl = g().deadline;
+  e.control('pause');
+  assert.ok(e.publicState().game.paused);
+  e.answer(a.id, 1); e.answer(b.id, 0);
+  assert.equal(g().step, 'question', 'in der Pause geht es nicht von selbst weiter');
+  await new Promise((r) => setTimeout(r, 120));
+  e.control('resume');
+  assert.equal(e.publicState().game.paused, null);
+  assert.ok(g().deadline >= dl + 100, 'Frist um die Pausendauer verschoben');
+  e.control('pause');
+  e.control('next'); // Weiter beendet die Pause
+  assert.equal(g().paused, null);
+  assert.equal(g().step, 'reveal');
+});

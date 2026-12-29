@@ -52,18 +52,18 @@ Jede Runde hat dieselben 8 Slots in fester Reihenfolge:
 | 7 | Höher oder tiefer (Kette) | eigene Topf-Logik |
 | 8 | Zündschnur (Rundenfinale) | nein |
 
-Danach **Pause:** Schwarzmarkt (fest, ca. 60 s) → Raketen-Roulette (open end, Moderator startet die nächste Runde).
+Danach **Pause:** Schwarzmarkt (fest, ca. 90 s) → Raketen-Roulette (open end, Moderator startet die nächste Runde).
 
 Rhythmus: Speed-Trivia sind kurz und schnell (ca. 1 min), die Wett-Fragen langsamer (ca. 3 min). Das hält das Tempo hoch.
 
 ## 5. Phasen einer Wett-Frage
 
 1. **Ansage** – Beamer zeigt Fragetyp + Kategorie, noch nicht die Frage
-2. **Wetten** (Timer 20 s, verdeckt am Handy)
+2. **Wetten** (Timer 45 s, verdeckt am Handy; Einsatz nur über Chips antippen, Seitenwette aufklappbar)
    - **Einsatz auf sich selbst:** richtig → Einsatz × 2, falsch → Einsatz in den Jackpot
    - **Seitenwette auf ein anderes Team:** „Team X liegt richtig/falsch“, Quote nach Spielstand (auf Schwächere zu setzen zahlt mehr)
 3. **Frage** – alle antworten mit Timer
-4. **Nachlegen oder Aussteigen** (Timer 15 s) – Beamer zeigt anonym die Verteilung der Antworten. Jedes Team kann den Einsatz verdoppeln oder aussteigen (Hälfte zurück)
+4. **Nachlegen oder Aussteigen** (Timer 25 s) – Beamer zeigt anonym die Verteilung der Antworten. Jedes Team kann den Einsatz verdoppeln oder aussteigen (Hälfte zurück)
 5. **Auflösung + Auszahlung**, Spruch von Ronny
 
 ### 5.1 Auszahlungsregeln (umgesetzt)
@@ -79,7 +79,8 @@ Rhythmus: Speed-Trivia sind kurz und schnell (ca. 1 min), die Wett-Fragen langsa
 - Seitenwette: Quote 2,0 bis 2,5 je nach Spielstand des Ziel-Teams (auf den Letzten „richtig“ zu setzen zahlt 2,5).
 - Aussteigen: Hälfte des Einsatzes zurück, der Rest in den Jackpot. Der Grundgewinn bleibt.
 - Verdoppeln kostet den Einsatz noch einmal. Die Nachlegen-Phase entfällt, wenn niemand gesetzt hat.
-- Timer: Wetten 20 s, Nachlegen 15 s, Fragen je Typ (Trivia 20 s, Zahlenstrahl 30 s, Sortieren 40 s, Zeitstrahl 25 s, pro Frage über `seconds` änderbar). Haben alle geantwortet, geht es sofort weiter.
+- Timer (großzügig, Teams müssen sich absprechen): Wetten 45 s, Nachlegen 25 s, Fragen je Typ (Speed-Trivia 20 s, Zahlenstrahl 45 s, Sortieren 45 s, Zeitstrahl 40 s, pro Frage über `seconds` änderbar), Kette 25/4/20 s, Münzwurf und Ronnys Zahl 25 s. Haben alle eingeloggt, geht es sofort weiter.
+- **Pause-Knopf** in der Moderation: alle Uhren stehen (Beamer zeigt ein Pausenschild, Handys einen Hinweis), Eingaben bleiben möglich, nichts geht von selbst weiter. „Pause beenden“ verschiebt alle Fristen um die Pausendauer, „Weiter“ beendet die Pause ebenfalls.
 
 ## 6. Fragetypen (JSON-Schemas)
 
@@ -162,7 +163,7 @@ Jedes Team bekommt zu Spielbeginn **einen Partyauftrag für den ganzen Abend** a
 ### 7.2 Schwarzmarkt (umgesetzt)
 Name des Dealers überall: **Nicht-Ronny**.
 
-Der Dealer **Nicht-Ronny** (Ronny mit Hut, Scherzbrille, Nase und Riesenschnauzer) öffnet in jeder Pause **vor dem Roulette** sein Jackett. Abschaltbar mit `"market": false` in `settings`, Dauer `marketSeconds` (Standard 60 s).
+Der Dealer **Nicht-Ronny** (Ronny mit Hut, Scherzbrille, Nase und Riesenschnauzer) öffnet in jeder Pause **vor dem Roulette** sein Jackett. Abschaltbar mit `"market": false` in `settings`, Dauer `marketSeconds` (Standard 90 s). Handy: nur Symbol, Name und Preis als Kacheln (antippen, dann kaufen), die Erklärungen stehen auf dem Beamer.
 
 - 6 Items aus dem Pool, jedes nur **einmal** (wer zuerst kauft). Käufe sind **geheim**: Beamer und Moderation zeigen nur „verkauft“, nicht an wen. Im Markt sind die Kontostände auf dem Beamer verdeckt.
 - Höchstens **2 Käufe pro Team und Pause**, höchstens **3 Items** in den Taschen.

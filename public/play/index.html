@@ -29,7 +29,11 @@
   .center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; flex: 1; gap: 8px; position: relative; }
 
   /* Kopf mit Team-Chip, Chips, Timer */
-  .top { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--gold); padding-bottom: 12px; }
+  .top { border-bottom: 1px solid var(--gold); padding-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .toprow { display: flex; align-items: center; gap: 12px; }
+  .tools { display: flex; align-items: center; gap: 8px; }
+  .tools .bag { margin: 0; padding: 5px 12px; font-size: 14px; white-space: nowrap; }
+  .rulechip { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .top .name { font-size: 19px; font-weight: 700; }
   .top .ring { margin-left: auto; width: 54px; height: 54px; font-size: 24px; }
 
@@ -40,6 +44,18 @@
   .quick { display: flex; justify-content: space-between; gap: 6px; margin-top: 10px; }
   .pchip { width: 60px; height: 60px; border-radius: 50%; font-weight: 700; font-size: 14px; box-shadow: 0 3px 0 #000; }
   .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* Wetten: nur Chips */
+  .betrow { display: flex; align-items: center; gap: 10px; }
+  .betrow .val { flex: 1; text-align: center; font-family: var(--font-display); font-size: 56px; color: var(--gold); line-height: 1; }
+  .betrow .caps { width: 70px; font-size: 12px; }
+  .reset { width: 54px; height: 44px; border: 1px solid var(--gold-dim); background: transparent; color: var(--ivory); font-size: 22px; border-radius: 8px; }
+  .betcard .quick, .sidecard .quick { margin-top: 14px; }
+  .betcard .pchip, .sidecard .pchip { width: 66px; height: 66px; font-size: 16px; }
+  .sideopen { width: 100%; padding: 14px; border: 2px dashed var(--gold-dim); background: transparent; color: var(--gold-soft); font-weight: 700; font-size: 16px; border-radius: 10px; }
+  .sidecard { background: #2a0f15; border-color: var(--burgundy); }
+  .sideteams { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .steam { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border: 2px solid transparent; background: transparent; color: var(--ivory); border-radius: 10px; font-weight: 700; font-size: 14px; min-width: 74px; }
+  .steam.on { border-color: var(--gold); background: rgba(212,175,55,.12); }
   .choice { padding: 14px 10px; border: 1px solid var(--gold-dim); background: var(--bg); color: var(--text); font-size: 16px; font-weight: 700; text-align: center; border-radius: var(--radius);
     display: flex; align-items: center; justify-content: center; gap: 8px; }
   .choice.on { border: 2px solid var(--gold); background: var(--surface-2); }
@@ -68,13 +84,22 @@
   .rf .amt { position: absolute; right: -4px; top: -7px; background: var(--gold); color: var(--bg); border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 800; }
   /* Schwarzmarkt und Taschen */
   .bag { margin-left: auto; margin-right: 8px; background: var(--surface); border: 1px solid var(--gold); color: var(--gold); border-radius: 18px; padding: 6px 12px; font-weight: 800; font-size: 15px; }
+  .shophead { display: flex; align-items: baseline; justify-content: space-between; }
+  .shophead .pz { font-family: var(--font-display); color: var(--gold); font-size: 30px; }
+  .shopgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px 10px; background: var(--surface); border: 2px solid var(--gold-dim); border-radius: 12px; color: var(--ivory); }
+  .tile .ic { font-size: 40px; line-height: 1.1; }
+  .tile .lb { font-weight: 700; font-size: 15px; }
+  .tile .pr { font-family: var(--font-display); color: var(--gold); font-size: 22px; }
+  .tile.on { border-color: var(--gold); background: rgba(212,175,55,.15); box-shadow: 0 0 0 2px var(--gold) inset; }
+  .tile.sold { opacity: .3; }
   .ware { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--gold-dim); padding: 10px 12px; }
   .ware .ic { font-size: 30px; width: 40px; text-align: center; }
   .ware .lb { font-weight: 800; }
   .ware .tx { font-size: 13px; color: var(--text-muted); }
   .ware .buy { margin-left: auto; white-space: nowrap; padding: 10px 12px; }
   .ware.sold { opacity: .45; }
-  .invpanel { position: fixed; inset: 0; background: rgba(11,11,13,.96); z-index: 50; padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+  .invpanel { position: fixed; inset: 0; background: rgba(11,11,13,.96); z-index: 50; padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; overflow: auto; }
   .gone { opacity: .18; text-decoration: line-through; }
   .qwrap { position: relative; display: flex; flex-direction: column; gap: 12px; flex: 1; }
   .qwrap.fog > * { filter: blur(9px); }
@@ -175,10 +200,12 @@ function top(g) {
   const inv = me.market ? me.market.inv : [];
   const bag = g && (inv.length || g.step === 'market') ? `<button class="bag" id="bagBtn">Taschen ${inv.length}</button>` : '';
   const mi = me.mission;
-  const akte = g && mi ? `<button class="bag akte ${mi.seen ? '' : 'new'}" id="akteBtn" style="${bag ? 'margin-left:0' : ''}">Akte${mi.status !== 'open' ? ' ✓' : ''}</button>` : '';
-  return `<div class="top">${C(t, 46)}<div><div class="name">${esc(t.name)}</div>
-    <div class="chip-count">${fmt(me.team.chips)} Chips</div>
-    ${g && g.rule && g.rule.id && g.step !== 'roundIntro' ? `<div class="muted" style="font-size:12px">Regel: ${esc(g.rule.label)}</div>` : ''}</div>${bag ? '' : akte}${bag}${bag ? akte : ''}${timer}</div>`;
+  const akte = g && mi ? `<button class="bag akte ${mi.seen ? '' : 'new'}" id="akteBtn">Akte${mi.status !== 'open' ? ' ✓' : ''}</button>` : '';
+  const rule = g && g.rule && g.rule.id && g.step !== 'roundIntro' ? `<span class="rulechip">Regel: ${esc(g.rule.label)}</span>` : '';
+  // Zeile 1: Team, Chips, Uhr. Zeile 2 (nur wenn nötig): Regel, Akte, Taschen
+  const tools = rule || akte || bag ? `<div class="tools">${rule}<span style="flex:1"></span>${akte}${bag}</div>` : '';
+  return `<div class="top"><div class="toprow">${C(t, 42)}<div style="min-width:0"><div class="name">${esc(t.name)}</div>
+    <div class="chip-count">${fmt(me.team.chips)} Chips</div></div>${timer}</div>${tools}</div>`;
 }
 
 function draw() {
@@ -252,7 +279,8 @@ function draw() {
   // Versiegelte Akte drängt sich nur auf, wenn gerade nichts zu tun ist
   const calm = ['roundIntro', 'roundEnd', 'announce', 'reveal'].includes(g.step);
   const showAkte = me.mission && (akteOpen || (!me.mission.seen && calm));
-  view.innerHTML = top(g) + err + spy + body + (invOpen ? invPanel(g) : showAkte ? aktePanel() : '');
+  const pauseBar = g.paused ? `<div class="pausebox" style="position:static;padding:10px 14px"><span class="pz" style="font-size:28px">Pause</span><span>Die Uhr steht. Ihr könnt weiter überlegen und einstellen.</span></div>` : '';
+  view.innerHTML = top(g) + pauseBar + err + spy + body + (invOpen ? invPanel(g) : showAkte ? aktePanel() : '');
   bind(g);
   fxAfterDraw(g);
 }
@@ -304,8 +332,7 @@ function eventView(g) {
     evDraft.amount = Math.min(evDraft.amount, max);
     return `${cardHtml}<div style="display:flex;gap:10px"><button class="choice ${evDraft.side === 'heads' ? 'on' : ''}" data-coin="heads" style="flex:1;justify-content:center;font-size:22px">Kopf</button>
         <button class="choice ${evDraft.side === 'tails' ? 'on' : ''}" data-coin="tails" style="flex:1;justify-content:center;font-size:22px">Zahl</button></div>
-      <div class="stepper"><button class="sbtn" data-camt="-5">−5</button><button class="sbtn" data-camt="-1">−1</button><span class="val">${fmt(evDraft.amount)}</span>
-        <button class="sbtn" data-camt="1">+1</button><button class="sbtn" data-camt="5">+5</button></div><p class="muted" style="margin:0;text-align:center">höchstens ${fmt(max)}</p>
+      <div class="card betcard" style="margin:0">${amountPicker({ value: evDraft.amount, add: 'camt', reset: 'creset', max, steps: [1, 5, 10] })}</div><p class="muted" style="margin:0;text-align:center">höchstens ${fmt(max)}</p>
       <div class="grow"></div><button class="btn full" id="evSend" ${evDraft.side ? '' : 'disabled'}>Setzen</button>`;
   }
   if (e.id === 'number') {
@@ -343,18 +370,25 @@ let invOpen = false;
 let invPick = null; // Item, für das gerade ein Ziel gewählt wird
 function teamName(id) { const t = state.teams.find((x) => x.id === id); return t ? t.name : '?'; }
 
+let shopPick = null; // ausgewähltes Angebot (nur Anzeige)
 function shopView(g) {
   const m = me.market;
   const offer = g.market.offer;
-  return `<div style="display:flex;align-items:center;gap:12px">${ronny(90, 'ronny-bob', { dealer: true })}
-      <div><p class="big" style="margin:0"><b>Psst …</b> Ich bin Nicht-Ronny.</p><p class="muted" style="margin:4px 0 0">Noch ${m.buysLeft} ${m.buysLeft === 1 ? 'Kauf' : 'Käufe'} · Taschen ${m.inv.length}/${m.maxInv}</p></div></div>
-    ${offer.map((o) => {
+  if (shopPick && !offer.some((o) => o.id === shopPick && !o.sold)) shopPick = null;
+  const full = m.buysLeft <= 0 || m.inv.length >= m.maxInv;
+  const pick = offer.find((o) => o.id === shopPick);
+  const can = pick && !full && me.team.chips >= pick.price;
+  return `<div class="shophead"><span class="pz">Schwarzmarkt</span><span class="muted">noch ${m.buysLeft} ${m.buysLeft === 1 ? 'Kauf' : 'Käufe'}</span></div>
+    <div class="shopgrid">${offer.map((o) => {
       const i = ITEM_INFO[o.item];
-      const can = !o.sold && m.buysLeft > 0 && m.inv.length < m.maxInv && me.team.chips >= o.price;
-      return `<div class="ware ${o.sold ? 'sold' : ''}"><span class="ic">${i.icon}</span><div><div class="lb">${esc(i.label)} <span class="muted" style="font-weight:400;font-size:12px">${esc(i.kind)}</span></div>
-        <div class="tx">${esc(i.text)}</div></div><button class="btn buy" data-buy="${o.id}" ${can ? '' : 'disabled'}>${o.sold ? 'weg' : `${fmt(o.price)}`}</button></div>`;
-    }).join('')}
-    <p class="muted" style="margin:0">Jedes Teil gibt es nur einmal. Niemand sieht, was ihr kauft.</p>`;
+      const off = o.sold || full || me.team.chips < o.price;
+      return `<button class="tile ${o.sold ? 'sold' : ''} ${shopPick === o.id ? 'on' : ''}" data-shoppick="${o.id}" ${o.sold ? 'disabled' : ''} style="${off && !o.sold ? 'opacity:.5' : ''}">
+        <span class="ic">${i.icon}</span><span class="lb">${esc(i.label)}</span><span class="pr">${o.sold ? 'weg' : fmt(o.price)}</span></button>`;
+    }).join('')}</div>
+    <p class="muted" style="margin:0;text-align:center">Was die Teile können, steht auf dem Beamer.</p>
+    <div class="grow"></div>
+    ${full ? `<button class="btn full" disabled>${m.buysLeft <= 0 ? 'Keine Käufe mehr' : 'Taschen voll'}</button>`
+      : `<button class="btn full" id="shopBuy" ${can ? '' : 'disabled'}>${pick ? `${esc(ITEM_INFO[pick.item].label)} für ${fmt(pick.price)} kaufen` : 'Teil antippen'}</button>`}`;
 }
 
 function invPanel(g) {
@@ -446,6 +480,15 @@ function addScratch(qw) {
 }
 
 // ---------- Wetten ----------
+let sideOpen = false; // Seitenwette aufgeklappt (nur Anzeige)
+// Einsätze überall gleich: Betrag groß, ↺ zum Zurücksetzen, Chips zum Drauflegen
+const CHIP_STYLES = ['background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b', 'background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0', 'background:#0f5132;color:#f5efe0;border:5px dashed #f5efe0'];
+function amountPicker({ value, add, reset, max, steps = [5, 10, 25], dis = '', label = 'Einsatz', size = 56 }) {
+  return `<div class="betrow"><span class="caps muted">${label}</span><span class="val" style="font-size:${size}px">${fmt(value)}</span>
+      <button class="reset" data-${reset} ${dis} aria-label="Zurücksetzen">↺</button></div>
+    <div class="quick">${steps.map((s, i) => `<button class="pchip" data-${add}="${s}" ${dis} style="${CHIP_STYLES[i]}">+${s}</button>`).join('')}
+      <button class="pchip" data-${add}="${max}" ${dis} style="background:#0b0b0d;color:#d4af37;border:5px dashed #d4af37;font-size:12px">ALLES</button></div>`;
+}
 function betView(g) {
   const d = draftFor(g);
   const chips = me.team.chips;
@@ -457,7 +500,6 @@ function betView(g) {
   const odds = target && g.odds ? g.odds[d.sideTarget] : null;
   const oddsTxt = (v) => `×${String(v).replace('.', ',')}`;
   const sideOn = target && d.sideAmount > 0;
-  const summary = `Ihr setzt <b>${fmt(d.bet)}</b> auf euch${sideOn ? ` + <b>${fmt(d.sideAmount)}</b> auf „${esc(target.name)} liegt ${d.sidePick === 'right' ? 'richtig' : 'falsch'}“ (${oddsTxt(odds[d.sidePick])})` : ''} = <b>${fmt(d.bet + (sideOn ? d.sideAmount : 0))} Chips</b>`;
   const locked = !!me.bet;
   if (locked) { // Anzeige folgt dem eingeloggten Einsatz
     d.bet = me.bet.amount;
@@ -466,32 +508,35 @@ function betView(g) {
     d.sideAmount = me.bet.side ? me.bet.side.amount : 0;
   }
   const dis = locked ? 'disabled' : '';
+  const showSide = sideOpen || !!d.sideTarget;
+  // Einsatz nur über Chips: antippen legt drauf, ↺ setzt zurück
+  const chipRow = (attr, max) => `<div class="quick">
+      <button class="pchip" data-${attr}="5" ${dis} style="background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b">+5</button>
+      <button class="pchip" data-${attr}="10" ${dis} style="background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0">+10</button>
+      <button class="pchip" data-${attr}="25" ${dis} style="background:#0f5132;color:#f5efe0;border:5px dashed #f5efe0">+25</button>
+      <button class="pchip" data-${attr}="${max}" ${dis} style="background:#0b0b0d;color:#d4af37;border:5px dashed #d4af37;font-size:12px">ALLES</button></div>`;
   return `
     <p class="muted" style="margin:0">${esc(g.category)} · ${esc(g.typeLabel)}</p>
-    <div class="card">
-      <h2 style="margin-top:0">Euer Einsatz</h2>${minBet ? `<p class="muted" style="margin:-4px 0 8px">Pflichteinsatz: mindestens ${fmt(minBet)}</p>` : ''}
-      <div class="stepper"><button class="sbtn" data-bet="-10" ${dis}>−10</button><button class="sbtn" data-bet="-1" ${dis}>−1</button>
-        <span class="val">${fmt(d.bet)}</span><button class="sbtn" data-bet="1" ${dis}>+1</button><button class="sbtn" data-bet="10" ${dis}>+10</button></div>
-      <div class="quick">
-        <button class="pchip" data-betset="${minBet}" ${dis} style="background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b">${minBet}</button>
-        ${minBet === 10 ? '' : `<button class="pchip" data-betset="10" ${dis} style="background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0">10</button>`}
-        <button class="pchip" data-betset="25" ${dis} style="background:#0f5132;color:#f5efe0;border:5px dashed #f5efe0">25</button>
-        <button class="pchip" data-betset="${chips}" ${dis} style="background:#0b0b0d;color:#d4af37;border:5px dashed #d4af37;font-size:12px">ALLES</button></div>
+    <div class="card betcard">
+      <div class="betrow"><span class="caps muted">Einsatz</span><span class="val">${fmt(d.bet)}</span>
+        <button class="reset" data-breset ${dis} aria-label="Einsatz zurücksetzen">↺</button></div>
+      ${chipRow('badd', chips)}
+      ${minBet ? `<p class="muted" style="margin:8px 0 0;text-align:center">Pflichteinsatz: mindestens ${fmt(minBet)}</p>` : ''}
     </div>
-    <div class="card">
-      <h2 style="margin-top:0">Seitenwette (optional)</h2>
-      <div class="pick"><button class="choice ${!d.sideTarget ? 'on' : ''}" data-target="0" ${dis}>Keine</button>
-        ${others.map((t) => `<button class="choice ${d.sideTarget === t.id ? 'on' : ''}" data-target="${t.id}" ${dis}>${C(t, 26)}${esc(t.name)}</button>`).join('')}</div>
+    ${!showSide ? `<button class="sideopen" id="sideOpen" ${dis}>+ Seitenwette auf ein anderes Team</button>` : `
+    <div class="card sidecard">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="caps">Seitenwette</span>
+        <button class="reset" data-sideoff ${dis} aria-label="Seitenwette entfernen">✕</button></div>
+      <div class="sideteams">${others.map((t) => `<button class="steam ${d.sideTarget === t.id ? 'on' : ''}" data-target="${t.id}" ${dis}>${C(t, 40)}<span>${esc(t.name)}</span></button>`).join('')}</div>
       ${target ? `
-        <div class="pick" style="margin-top:8px"><button class="choice ${d.sidePick === 'right' ? 'on' : ''}" data-pickside="right" ${dis}>liegt richtig ${odds ? oddsTxt(odds.right) : ''}</button>
-          <button class="choice ${d.sidePick === 'wrong' ? 'on' : ''}" data-pickside="wrong" ${dis}>liegt falsch ${odds ? oddsTxt(odds.wrong) : ''}</button></div>
-        <p class="muted" style="margin:10px 0 6px">Einsatz Seitenwette</p>
-        <div class="stepper"><button class="sbtn" data-side="-10" ${dis}>−10</button><button class="sbtn" data-side="-1" ${dis}>−1</button>
-          <span class="val">${fmt(d.sideAmount)}</span><button class="sbtn" data-side="1" ${dis}>+1</button><button class="sbtn" data-side="10" ${dis}>+10</button></div>` : ''}
-    </div>
+        <div class="pick" style="margin-top:10px"><button class="choice ${d.sidePick === 'right' ? 'on' : ''}" data-pickside="right" ${dis}>richtig ${odds ? oddsTxt(odds.right) : ''}</button>
+          <button class="choice ${d.sidePick === 'wrong' ? 'on' : ''}" data-pickside="wrong" ${dis}>falsch ${odds ? oddsTxt(odds.wrong) : ''}</button></div>
+        <div class="betrow" style="margin-top:10px"><span class="caps">Einsatz</span><span class="val" style="font-size:38px">${fmt(d.sideAmount)}</span>
+          <button class="reset" data-sreset ${dis} aria-label="Seitenwette zurücksetzen">↺</button></div>
+        ${chipRow('sadd', chips - d.bet)}` : '<p class="muted" style="margin:10px 0 0">Auf welches Team wettet ihr?</p>'}
+    </div>`}
     <div class="grow"></div>
-    <p style="margin:0">${summary}</p>
-    ${locked ? '' : '<p class="muted" style="margin:0">Nicht eingeloggt? Bei Zeitablauf gilt, was hier eingestellt ist.</p>'}
+    <p style="margin:0;text-align:center">Gesamt: <b class="chip-count">${fmt(d.bet + (sideOn ? d.sideAmount : 0))}</b> von ${fmt(chips)} Chips</p>
     <button class="btn full ${locked ? 'locked' : ''}" id="sendBet">${locked ? '✓ Eingeloggt · zum Ändern tippen' : 'Einsatz einloggen'}</button>`;
 }
 
@@ -571,7 +616,6 @@ function finaleView(g) {
     d.amount = Math.min(d.amount, chips);
     const locked = !!mine.locked;
     const dis = locked ? 'disabled' : '';
-    const quick = [0, Math.floor(chips / 4), Math.floor(chips / 2), chips];
     // Mörser in Teamfarbe, füllt sich mit Raketen
     const rockets = Math.min(8, Math.ceil(d.amount / Math.max(1, chips) * 8));
     const mortar = allIn ? '' : `<div style="display:flex;justify-content:center;align-items:flex-end;gap:2px;height:96px">
@@ -580,10 +624,8 @@ function finaleView(g) {
     return `${info(allIn ? 'All-In · Letzte Runde vor Mitternacht' : `Boss-Frage ${f.q} von ${f.qs}`)}${mortar}
       <div class="card"><h2 style="margin-top:0">${allIn ? 'Euer All-In-Einsatz' : 'Mörser laden'}</h2>
         <p class="muted" style="margin:-4px 0 8px">${allIn ? 'Richtig: Einsatz × 2. Falsch: weg.' : 'Richtig: Schaden in Höhe der Chips, Chips zurück. Falsch: weg.'}</p>
-        <div class="stepper"><button class="sbtn" data-fin="-10" ${dis}>−10</button><button class="sbtn" data-fin="-1" ${dis}>−1</button>
-          <span class="val">${fmt(d.amount)}</span><button class="sbtn" data-fin="1" ${dis}>+1</button><button class="sbtn" data-fin="10" ${dis}>+10</button></div>
-        <div class="quick">${quick.map((v, i) => `<button class="pchip" data-finset="${v}" ${dis} style="background:${['#f5efe0', '#7a1f2b', '#0f5132', '#0b0b0d'][i]};color:${i ? '#f5efe0' : '#0b0b0d'};border:5px dashed ${i ? '#f5efe0' : '#7a1f2b'};font-size:${i === 3 ? 12 : 14}px">${i === 3 ? 'ALLES' : fmt(v)}</button>`).join('')}</div></div>
-      <div class="grow"></div>${locked ? '' : '<p class="muted" style="margin:0">Nicht eingeloggt? Bei Zeitablauf gilt, was hier eingestellt ist.</p>'}
+        <div class="betcard">${amountPicker({ value: d.amount, add: 'fin', reset: 'finreset', max: chips, steps: [10, 25, 50], dis, label: allIn ? 'All-In' : 'Raketen' })}</div></div>
+      <div class="grow"></div>
       <button class="btn full ${locked ? 'locked' : ''}" id="finLock">${locked ? '✓ Eingeloggt · zum Ändern tippen' : allIn ? 'All-In einloggen' : 'Raketen einloggen'}</button>`;
   }
   if (f.phase === 'question' || f.phase === 'allInQuestion') {
@@ -792,11 +834,15 @@ function bind(g) {
   const d = g ? draftFor(g) : null;
   const chips = me.team.chips;
   const betChanged = () => { sendDraft({ t: 'betDraft', ...betPayload(d) }); render(); };
-  $$('[data-bet]', (el) => { d.bet = Math.max(me.minBet || 0, Math.min(chips, d.bet + Number(el.dataset.bet))); betChanged(); });
-  $$('[data-betset]', (el) => { d.bet = Math.min(chips, Number(el.dataset.betset)); betChanged(); });
-  $$('[data-target]', (el) => { const id = Number(el.dataset.target); d.sideTarget = id || null; if (!id) d.sideAmount = 0; betChanged(); });
+  $$('[data-badd]', (el) => { d.bet = Math.max(me.minBet || 0, Math.min(chips, d.bet + Number(el.dataset.badd))); d.sideAmount = Math.min(d.sideAmount, chips - d.bet); betChanged(); });
+  $$('[data-breset]', () => { d.bet = Math.min(chips, me.minBet || 0); betChanged(); });
+  $$('[data-target]', (el) => { d.sideTarget = Number(el.dataset.target); betChanged(); });
   $$('[data-pickside]', (el) => { d.sidePick = el.dataset.pickside; betChanged(); });
-  $$('[data-side]', (el) => { d.sideAmount = Math.max(0, Math.min(chips - d.bet, d.sideAmount + Number(el.dataset.side))); betChanged(); });
+  $$('[data-sadd]', (el) => { d.sideAmount = Math.max(0, Math.min(chips - d.bet, d.sideAmount + Number(el.dataset.sadd))); betChanged(); });
+  $$('[data-sreset]', () => { d.sideAmount = 0; betChanged(); });
+  $$('[data-sideoff]', () => { sideOpen = false; d.sideTarget = null; d.sideAmount = 0; betChanged(); });
+  const so = document.getElementById('sideOpen');
+  if (so) so.onclick = () => { sideOpen = true; render(); };
   const sb = document.getElementById('sendBet');
   if (sb) sb.onclick = () => {
     error = ''; clearTimeout(draftTimer);
@@ -812,6 +858,7 @@ function bind(g) {
   $$('[data-raise]', (el) => net.send({ t: 'raise', choice: el.dataset.raise }));
   // Finale: Einsatz (Raketen/All-In) und Antwort
   const finChanged = (fd) => { sendDraft({ t: 'finaleDraft', amount: fd.amount }); render(); };
+  $$('[data-finreset]', () => { const fd = finSel(g); fd.amount = 0; finChanged(fd); });
   $$('[data-fin]', (el) => { const fd = finSel(g); fd.amount = Math.max(0, Math.min(me.team.chips, fd.amount + Number(el.dataset.fin))); finChanged(fd); });
   $$('[data-finset]', (el) => { const fd = finSel(g); fd.amount = Number(el.dataset.finset); finChanged(fd); });
   const fl = document.getElementById('finLock');
@@ -822,6 +869,7 @@ function bind(g) {
   // Zufallsereignisse
   bindReaction(g);
   $$('[data-coin]', (el) => { evDraft.side = el.dataset.coin; render(); });
+  $$('[data-creset]', () => { evDraft.amount = 0; render(); });
   $$('[data-camt]', (el) => { evDraft.amount = Math.max(0, Math.min(Math.min(me.team.chips, g.event.maxCoin), evDraft.amount + Number(el.dataset.camt))); render(); });
   $$('[data-num]', (el) => { evDraft.value = Number(el.dataset.num); render(); });
   const es = document.getElementById('evSend');
@@ -834,7 +882,9 @@ function bind(g) {
   const as = document.getElementById('akteSeal');
   if (as) as.onclick = () => { akteOpen = true; net.send({ t: 'missionSeen' }); };
   // Schwarzmarkt und Taschen
-  $$('[data-buy]', (el) => { error = ''; net.send({ t: 'buyItem', offer: el.dataset.buy }); });
+  $$('[data-shoppick]', (el) => { shopPick = el.dataset.shoppick; render(); });
+  const sbuy = document.getElementById('shopBuy');
+  if (sbuy) sbuy.onclick = () => { if (!shopPick) return; error = ''; net.send({ t: 'buyItem', offer: shopPick }); shopPick = null; };
   const bb = document.getElementById('bagBtn');
   if (bb) bb.onclick = () => { invOpen = true; invPick = null; error = ''; render(); };
   const bc = document.getElementById('bagClose');

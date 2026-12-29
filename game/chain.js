@@ -32,7 +32,7 @@ const chainMethods = {
     c.phase = phase;
     c.locked = {};
     c.drafts = {};
-    const secs = phase === 'guess' ? st.chainGuessSeconds || 15 : phase === 'flip' ? st.chainFlipSeconds || 4 : st.chainDecideSeconds || 10;
+    const secs = phase === 'guess' ? st.chainGuessSeconds || 25 : phase === 'flip' ? st.chainFlipSeconds || 4 : st.chainDecideSeconds || 20;
     g.deadline = Date.now() + secs * 1000;
   },
 

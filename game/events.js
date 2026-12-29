@@ -30,7 +30,7 @@ const DEFAULT_CHALLENGES = [
   { text: 'Alle auf einem Bein! Das Team, das am längsten komplett auf einem Bein steht, gewinnt.' },
   { text: 'Alle müssen mit beiden Händen den Boden berühren! Das erste komplette Team gewinnt.' },
 ];
-const PLAY_SECONDS = { coin: 15, number: 15, challenge: 30 };
+const PLAY_SECONDS = { coin: 25, number: 25, challenge: 30 };
 
 const eventMethods = {
   eventFactor() { return 1 + 0.2 * this.state.game.round; },

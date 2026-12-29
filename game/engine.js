@@ -84,6 +84,7 @@ class Engine {
     const rounds = this.content.rounds;
     const base = {
       round: g.round + 1, rounds: rounds.length, step: g.step, deadline: g.deadline, jackpot: g.jackpot,
+      paused: g.paused || null, // Pause: Zeitpunkt, ab dem alle Uhren stehen
       epoch: g.epoch || 0, // ändert sich beim Springen, damit Animationen wieder abspielen
       rule: g.rule || null, // Ronnys Rundenregel (öffentlich)
       announce: g.announce || null, // Ansage des Dealers (Sabotage), ohne Absender
@@ -331,6 +332,7 @@ class Engine {
   advance() {
     const g = this.state.game;
     if (this.state.phase !== 'playing' || !g) throw new GameError('Das Spiel läuft nicht.');
+    if (g.paused) this.unpause(); // Weiter beendet auch die Pause
     this.clearTimers();
 
     if (g.step === 'roundIntro') {
@@ -404,6 +406,7 @@ class Engine {
     s.phase = 'playing';
     const g = s.game;
     g.epoch = (g.epoch || 0) + 1;
+    g.paused = null;
     g.round = r;
     g.cur = null;
     g.deadline = null;
@@ -500,7 +503,7 @@ class Engine {
   // Alle haben gehandelt → nicht auf den Timer warten
   maybeAdvanceEarly() {
     const g = this.state.game;
-    if (!g || !TIMED_STEPS.includes(g.step) || g.step === 'roulette' || g.step === 'market' || g.step === 'event') return;
+    if (!g || g.paused || !TIMED_STEPS.includes(g.step) || g.step === 'roulette' || g.step === 'market' || g.step === 'event') return;
     if (g.step === 'finale') { if (this.finaleAllDone()) this.advance(); return; }
     if (g.step === 'chain') {
       const active = this.chainActive();
@@ -618,6 +621,32 @@ class Engine {
   // =====================================================================
   // Timer und Bots
   // =====================================================================
+  // Pause: alle Uhren anhalten. Beim Fortsetzen rücken alle Zeitpunkte um die Pausendauer nach hinten.
+  pause() {
+    const g = this.state.game;
+    if (this.state.phase !== 'playing' || !g) throw new GameError('Das Spiel läuft nicht.');
+    if (g.paused) return;
+    g.paused = Date.now();
+    this.clearTimers();
+  }
+
+  unpause() {
+    const g = this.state.game;
+    if (!g || !g.paused) return;
+    const shift = Date.now() - g.paused;
+    g.paused = null;
+    const KEYS = new Set(['deadline', 'autoAt', 'goAt', 'startedAt', 'explodeAt', 'burnUntil', 'fogUntil']);
+    const walk = (o) => {
+      if (!o || typeof o !== 'object') return;
+      for (const [k, v] of Object.entries(o)) {
+        if (typeof v === 'number' && v > 1e12 && KEYS.has(k)) o[k] = v + shift;
+        else if (k === 'teamDeadline' && v && typeof v === 'object') for (const id of Object.keys(v)) v[id] += shift;
+        else if (v && typeof v === 'object') walk(v);
+      }
+    };
+    walk(g);
+  }
+
   clearTimers() {
     clearTimeout(this.deadlineTimer);
     this.deadlineTimer = null;
@@ -629,7 +658,7 @@ class Engine {
   resumeTimers() {
     this.clearTimers();
     const g = this.state.game;
-    if (this.state.phase !== 'playing' || !g || !TIMED_STEPS.includes(g.step)) return;
+    if (this.state.phase !== 'playing' || !g || g.paused || !TIMED_STEPS.includes(g.step)) return;
     const keyOf = (h) => `${h.round}/${h.slot}/${h.step}`
       + (h.step === 'chain' && h.cur.chain ? `/${h.cur.chain.link}/${h.cur.chain.phase}` : '')
       + (h.step === 'fuse' && h.cur.fuse ? `/${h.cur.fuse.passes}` : '')
@@ -703,6 +732,13 @@ class Engine {
         break;
       case 'next':
         return this.advance(); // advance() speichert selbst
+      case 'pause':
+        this.pause();
+        break;
+      case 'resume':
+        this.unpause();
+        this.resumeTimers();
+        break;
       case 'backToLobby':
         this.clearTimers();
         s.phase = 'lobby';
