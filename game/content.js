@@ -48,6 +48,9 @@ function loadContent(file) {
     r.slots.forEach((s, si) => validateSlot(s, `Runde ${ri + 1}, Slot ${si + 1}`));
     check(!r.rule || r.rule === 'none' || RULES[r.rule], `Runde ${ri + 1}`, `unbekannte Regel "${r.rule}" (möglich: ${Object.keys(RULES).join(', ')}, none)`);
   });
+  if (raw.missions) {
+    check(Array.isArray(raw.missions) && raw.missions.length > 0 && raw.missions.every((m) => typeof m === 'string' && m.trim()), 'missions', 'Liste von Auftragstexten');
+  }
   if (raw.challenges) {
     check(Array.isArray(raw.challenges) && raw.challenges.every((c) => typeof c.text === 'string'), 'challenges', 'jede Challenge braucht text (optional variants)');
   }
@@ -57,7 +60,7 @@ function loadContent(file) {
     fin.boss.forEach((q, i) => { check(q.type === 'trivia', `finale.boss ${i + 1}`, 'nur trivia erlaubt'); validateSlot(q, `finale.boss ${i + 1}`); });
     if (fin.allIn) { check(fin.allIn.type === 'trivia', 'finale.allIn', 'nur trivia erlaubt'); validateSlot(fin.allIn, 'finale.allIn'); }
   }
-  return { title: raw.title || 'Raketen-Roulette', settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) }, rounds: raw.rounds, finale: raw.finale || null, challenges: raw.challenges || null };
+  return { title: raw.title || 'Raketen-Roulette', settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) }, rounds: raw.rounds, finale: raw.finale || null, challenges: raw.challenges || null, missions: raw.missions || null };
 }
 
 module.exports = { loadContent };

@@ -150,8 +150,14 @@ Party-Runde: Kategorie wird gezeigt, der Böller liegt auf dem Handy eines Teams
 
 ## 7. Secret-Mechaniken
 
-### 7.1 Geheimaufträge
-Jedes Team bekommt zu Beginn eine geheime Mission aufs Handy (Partyaufgabe, z. B. „Bring jemanden dazu, ‚Prost Neujahr‘ zu sagen“). Team meldet Erfüllung, Moderator bestätigt → Chips. **[TODO]** Auftragsliste, Belohnung, ggf. neue Aufträge pro Runde.
+### 7.1 Geheimaufträge (umgesetzt)
+Jedes Team bekommt zu Spielbeginn **einen Partyauftrag für den ganzen Abend** als versiegelte Akte aufs Handy (Siegel antippen zum Öffnen, danach jederzeit über „Akte“ oben). Erledigt wird in echt, es reicht, wenn einer aus dem Team es schafft. Aufträge sind in Ihr-Form formuliert („Bringt jemanden aus einem anderen Team dazu, …“).
+
+- **Erfüllt:** Das Team ruft laut „Mission erfüllt!“, der Moderator tippt „Erfüllt“ → Beamer zeigt die Akte mit Stempel „Mission erfüllt“, +60.
+- **Enttarnt:** Ein Team sagt laut, was es für den Auftrag eines anderen Teams hält. Stimmt es und gibt das Team es zu, tippt der Moderator „Enttarnt“ und wählt die Enttarner → Stempel „Enttarnt“, +30 für sie, der Auftrag ist verbrannt. Falsch raten kostet nichts. Kein Ersatzauftrag.
+- Der Moderator sieht den Text erst nach dem Aufdecken (er spielt mit). Vertippt: „Zurücknehmen“ macht Chips und Status rückgängig.
+- Bei der Siegerehrung werden alle Aufträge aufgedeckt, auch die nicht geschafften.
+- Liste in `game/missions.js`, eigene über `missions` (Liste von Texten) in `content/game.json`, abschaltbar mit `settings.missions: false`.
 
 ### 7.2 Schwarzmarkt (umgesetzt)
 Name des Dealers überall: **Nicht-Ronny**.
@@ -326,7 +332,7 @@ Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 - [x] Schwarzmarkt (Items, Preise, Sabotage/Abwehr-Balance)
 - [x] Finale-Inszenierung: Zwischensequenz mit Dealer-Twist und eigene Bühne (8b)
 - [x] Zufallsereignisse
-- [ ] Geheimaufträge
+- [x] Geheimaufträge (Partyauftrag pro Team)
 - [ ] Hinterzimmer-Angebote vom Dealer (7.4b, optional)
 
 **Stufe 4 – Design & Feinschliff**

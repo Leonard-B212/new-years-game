@@ -119,6 +119,8 @@ wss.on('connection', (ws, req) => {
           engine.unanswer(c.teamId);
         } else if (msg.t === 'eventInput' && c.teamId) {
           engine.eventInput(c.teamId, msg.value || {});
+        } else if (msg.t === 'missionSeen' && c.teamId) {
+          engine.missionSeen(c.teamId);
         } else if (msg.t === 'buyItem' && c.teamId) {
           engine.buyItem(c.teamId, msg.offer);
         } else if (msg.t === 'useItem' && c.teamId) {
