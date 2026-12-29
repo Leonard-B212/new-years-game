@@ -42,7 +42,7 @@ export function chip(team, teams, size = 48, extraClass = '') {
 // Ronny Rakete als Croupier. Spitze, Kragen und Smoking sind auf die Rumpfform zugeschnitten,
 // die goldene Kontur hält ihn auf dem grünen Filz sichtbar.
 let ronnyId = 0;
-export function ronny(height = 240, extraClass = 'ronny-bob') {
+export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false } = {}) {
   const w = Math.round(height * 220 / 310);
   const id = `ronnybody${++ronnyId}`;
   const body = 'M110 16 C150 50 166 110 162 196 L158 262 L62 262 L58 196 C54 110 70 50 110 16Z';
@@ -63,7 +63,9 @@ export function ronny(height = 240, extraClass = 'ronny-bob') {
     </g>
     <path d="${body}" fill="none" stroke="#d4af37" stroke-width="3"/>
     <ellipse cx="92" cy="124" rx="9" ry="11" fill="#0b0b0d"/><ellipse cx="128" cy="124" rx="9" ry="11" fill="#0b0b0d"/>
-    <circle cx="95" cy="120" r="3" fill="#fff"/><circle cx="131" cy="120" r="3" fill="#fff"/>
+    ${boss ? `<circle cx="93" cy="126" r="4" fill="#e8402a"/><circle cx="127" cy="126" r="4" fill="#e8402a"/>
+      <path d="M78 104 L104 114" stroke="#0b0b0d" stroke-width="6" stroke-linecap="round"/><path d="M142 104 L116 114" stroke="#0b0b0d" stroke-width="6" stroke-linecap="round"/>`
+      : '<circle cx="95" cy="120" r="3" fill="#fff"/><circle cx="131" cy="120" r="3" fill="#fff"/>'}
     <path d="M90 148 Q110 136 130 148 Q118 156 110 148 Q102 156 90 148Z" fill="#4a2c17"/>
     <path d="M94 172 L110 182 L126 172 L126 192 L110 182 L94 192Z" fill="#7a1f2b"/>
     <circle cx="110" cy="206" r="3" fill="#d4af37"/><circle cx="110" cy="219" r="3" fill="#d4af37"/></svg>`;

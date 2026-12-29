@@ -183,6 +183,7 @@ function draw() {
   let body = '';
   switch (g.step) {
     case 'roulette': body = rouletteView(g); break;
+    case 'finale': body = finaleView(g); break;
     case 'roundIntro':
       body = `<div class="center">${ronny(140)}<div class="huge" style="color:var(--gold)">Runde ${g.round}</div>
         ${g.rule && g.rule.id ? `<div class="card" style="width:100%;text-align:center"><p class="muted caps" style="margin:0">Ronnys Rundenregel</p>
@@ -291,6 +292,78 @@ function questionView(g) {
       <div class="grow"></div>${hint}${btn}`;
   }
   return head;
+}
+
+// ---------- Finale ----------
+let finDraft = { key: null, amount: 0, opt: null };
+function finSel(g) {
+  const f = g.finale;
+  const key = `${f.q}/${f.phase}`;
+  const mine = me.finale || {};
+  if (finDraft.key !== key) finDraft = { key, amount: mine.stake ?? mine.draft ?? 0, opt: mine.answer ?? mine.selection ?? null };
+  if (mine.locked) finDraft.amount = mine.stake;
+  return finDraft;
+}
+
+function finaleView(g) {
+  const f = g.finale;
+  const mine = me.finale || {};
+  const id = me.team.id;
+  const info = (t) => `<p class="muted" style="margin:0">Finale · ${t}</p>`;
+  const d = finSel(g);
+  if (f.phase === 'intro') {
+    return `<div class="center">${ronny(150, 'ronny-bob', { boss: true })}<div class="huge" style="font-size:40px;color:var(--gold)">Ronny hebt ab!</div>
+      <p>Ladet vor jeder Boss-Frage Chips als Raketen. Richtig: Treffer und Chips zurück. Falsch: Ronny schnappt sie sich.</p>
+      <p class="muted">Fällt Ronny, wird sein Schatz nach Schaden verteilt.</p></div>`;
+  }
+  if (f.phase === 'load' || f.phase === 'allInBet') {
+    const allIn = f.phase === 'allInBet';
+    const chips = me.team.chips;
+    d.amount = Math.min(d.amount, chips);
+    const locked = !!mine.locked;
+    const dis = locked ? 'disabled' : '';
+    const quick = [0, Math.floor(chips / 4), Math.floor(chips / 2), chips];
+    return `${info(allIn ? 'All-In' : `Boss-Frage ${f.q} von ${f.qs}`)}
+      <div class="card"><h2 style="margin-top:0">${allIn ? 'Euer All-In-Einsatz' : 'Raketen laden'}</h2>
+        <p class="muted" style="margin:-4px 0 8px">${allIn ? 'Richtig: Einsatz × 2. Falsch: weg.' : 'Richtig: Schaden in Höhe der Chips, Chips zurück. Falsch: weg.'}</p>
+        <div class="stepper"><button class="sbtn" data-fin="-10" ${dis}>−10</button><button class="sbtn" data-fin="-1" ${dis}>−1</button>
+          <span class="val">${fmt(d.amount)}</span><button class="sbtn" data-fin="1" ${dis}>+1</button><button class="sbtn" data-fin="10" ${dis}>+10</button></div>
+        <div class="quick">${quick.map((v, i) => `<button class="pchip" data-finset="${v}" ${dis} style="background:${['#f5efe0', '#7a1f2b', '#0f5132', '#0b0b0d'][i]};color:${i ? '#f5efe0' : '#0b0b0d'};border:5px dashed ${i ? '#f5efe0' : '#7a1f2b'};font-size:${i === 3 ? 12 : 14}px">${i === 3 ? 'ALLES' : fmt(v)}</button>`).join('')}</div></div>
+      <div class="grow"></div>${locked ? '' : '<p class="muted" style="margin:0">Nicht eingeloggt? Bei Zeitablauf gilt, was hier eingestellt ist.</p>'}
+      <button class="btn full ${locked ? 'locked' : ''}" id="finLock">${locked ? '✓ Eingeloggt · zum Ändern tippen' : allIn ? 'All-In einloggen' : 'Raketen einloggen'}</button>`;
+  }
+  if (f.phase === 'question' || f.phase === 'allInQuestion') {
+    const q = f.question;
+    const answered = mine.answer !== null && mine.answer !== undefined;
+    const sel = answered ? mine.answer : d.opt;
+    const stake = (f.phase === 'question' ? f.stakes : f.allInStakes || {})[id] || 0;
+    return `${info(f.phase === 'question' ? `${fmt(stake)} Chips geladen` : `${fmt(stake)} Chips gesetzt`)}<div class="big" style="font-weight:700">${esc(q.text)}</div>
+      ${q.options.map((o, i) => `<button class="choice ans ${sel === i ? 'on' : ''}" data-fopt="${i}" ${answered ? 'disabled' : ''}><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}
+      <div class="grow"></div>${answered ? '<button class="btn full locked" disabled>✓ Abgegeben</button>'
+        : `<p class="muted" style="margin:0">${f.phase === 'question' ? 'Schnellstes richtiges Team macht ×1,5 Schaden.' : 'Ausgewählt, aber nicht abgegeben, zählt bei Zeitablauf.'}</p>
+           <button class="btn full" id="finAns" ${sel === null || sel === undefined ? 'disabled' : ''}>Abgeben</button>`}`;
+  }
+  if (f.phase === 'shot') {
+    const h = f.shot.hits[id];
+    if (!h || !h.fired) return `${info('Abschuss')}<div class="center"><p class="big">Ihr habt keine Raketen geladen.</p><p class="muted">Ronny hat noch ${fmt(f.hp)} Leben.</p></div>`;
+    return `${info('Abschuss')}<div class="center"><div class="huge ${h.correct ? 'plus' : 'minus'} ${once(`fs/${f.q}`, 'anim-pop')}" style="font-size:52px">${h.correct ? 'Treffer!' : 'Daneben!'}</div>
+      <p class="big">${h.correct ? `${fmt(h.dmg)} Schaden${h.crit ? ' (★ ×1,5)' : ''}, eure ${fmt(h.fired)} Chips sind zurück.` : `Ronny schnappt sich eure ${fmt(h.fired)} Chips.`}</p>
+      <p class="muted">Ronny hat noch ${fmt(f.hp)} von ${fmt(f.maxHp)} Leben.</p></div>`;
+  }
+  if (f.phase === 'bossEnd') {
+    const r = f.result;
+    const p = r.payouts[id] || 0;
+    return `<div class="center"><div class="huge" style="font-size:40px;color:var(--gold)">${r.fallen ? 'Ronny ist gefallen!' : 'Ronny ist abgehauen!'}</div>
+      ${r.fallen ? `<div class="huge plus ${once('fbe', 'anim-pop')}">+${fmt(p)}</div>${p > 0 && once('fbe/s', 'x') ? sparks(12, 100) : ''}<p class="muted">Euer Schaden: ${fmt(r.damage[id] || 0)}</p>`
+        : `<p class="big">Mit ${fmt(r.treasure)} Chips. Der Schatz ist weg.</p>`}
+      ${f.hasAllIn ? '<p class="muted">Gleich kommt das All-In.</p>' : ''}</div>`;
+  }
+  if (f.phase === 'allInReveal') {
+    const r = f.allIn.teams[id];
+    return `<div class="center"><p class="muted caps">All-In</p><div class="huge ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''} ${once('fai', 'anim-pop')}" style="font-size:64px">${signed(r.delta)}</div>
+      <p class="big">${r.correct ? 'Richtig!' : 'Leider falsch.'}</p><p class="muted">Gleich kommt die Siegerehrung.</p></div>`;
+  }
+  return '';
 }
 
 // ---------- Raketen-Roulette ----------
@@ -483,6 +556,15 @@ function bind(g) {
   const est = document.getElementById('est');
   if (est) est.oninput = () => sendDraft({ t: 'select', value: est.value });
   $$('[data-raise]', (el) => net.send({ t: 'raise', choice: el.dataset.raise }));
+  // Finale: Einsatz (Raketen/All-In) und Antwort
+  const finChanged = (fd) => { sendDraft({ t: 'finaleDraft', amount: fd.amount }); render(); };
+  $$('[data-fin]', (el) => { const fd = finSel(g); fd.amount = Math.max(0, Math.min(me.team.chips, fd.amount + Number(el.dataset.fin))); finChanged(fd); });
+  $$('[data-finset]', (el) => { const fd = finSel(g); fd.amount = Number(el.dataset.finset); finChanged(fd); });
+  const fl = document.getElementById('finLock');
+  if (fl) fl.onclick = () => { error = ''; clearTimeout(draftTimer); net.send(me.finale && me.finale.locked ? { t: 'finaleUnstake' } : { t: 'finaleStake', amount: finSel(g).amount }); };
+  $$('[data-fopt]', (el) => { const fd = finSel(g); fd.opt = Number(el.dataset.fopt); net.send({ t: 'finaleSelect', value: fd.opt }); render(); });
+  const fa = document.getElementById('finAns');
+  if (fa) fa.onclick = () => { error = ''; const fd = finSel(g); if (fd.opt !== null) net.send({ t: 'finaleAnswer', value: fd.opt }); };
   $$('[data-rchip]', (el) => { rChip = Number(el.dataset.rchip); render(); });
   $$('[data-rfield]', (el) => { error = ''; net.send({ t: 'rouletteBet', field: el.dataset.rfield, amount: rChip }); });
   const rc = document.getElementById('rClear');

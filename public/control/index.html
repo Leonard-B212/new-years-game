@@ -56,7 +56,8 @@ function devCard() {
   const rows = state.dev.rounds.map((slots, r) => `<div style="margin:8px 0"><div class="muted">Runde ${r + 1}</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${btn('Start', { round: r, target: 'intro' }, here(r, 0, 'roundIntro'))}
       ${slots.map((label, s) => btn(`${s + 1} ${label}`, { round: r, slot: s }, here(r, s))).join('')}
-      ${r < state.dev.rounds.length - 1 ? btn('Pause', { round: r, target: 'roulette' }, here(r, 0, 'roulette')) : btn('Ende', { round: r, target: 'end' }, state.phase === 'end')}</div></div>`).join('');
+      ${r < state.dev.rounds.length - 1 ? btn('Pause', { round: r, target: 'roulette' }, here(r, 0, 'roulette'))
+        : (state.dev.finale ? btn('Finale', { round: r, target: 'finale' }, g && g.step === 'finale') : '') + btn('Ende', { round: r, target: 'end' }, state.phase === 'end')}</div></div>`).join('');
   return `<div class="card" style="margin-top:10px;border-color:var(--bad)"><b>Springen</b> <span class="muted">(Chips bleiben, nur zum Testen)</span>
     <div style="margin-top:8px"><button class="btn secondary" data-act="back" style="width:100%">Eine Frage zurück</button></div>${rows}</div>`;
 }
@@ -68,14 +69,22 @@ function gameCard() {
   if (!g) return '';
   const where = g.slot ? `Runde ${g.round}/${g.rounds} · Frage ${g.slot}/${g.slots}` : `Runde ${g.round}/${g.rounds}`;
   const ch = g.step === 'chain' ? g.chain : null;
-  const timed = ['bet', 'question', 'raise'].includes(g.step) || (ch && ch.phase !== 'flip');
-  const sub = new Set(g.submitted || []);
+  const fi = g.step === 'finale' ? g.finale : null;
+  const timed = ['bet', 'question', 'raise'].includes(g.step) || (ch && ch.phase !== 'flip') || (fi && ['load', 'question', 'allInBet', 'allInQuestion'].includes(fi.phase));
+  const sub = new Set((fi ? fi.submitted : g.submitted) || []);
   const need = ch ? state.teams.filter((t) => ch.status[t.id] === 'in').map((t) => t.id)
     : g.step === 'raise' && g.raiseInfo ? g.raiseInfo.betting : state.teams.map((t) => t.id);
   const waiting = timed ? state.teams.filter((t) => need.includes(t.id) && !sub.has(t.id)).map((t) => esc(t.name)) : [];
   let label = NEXT_LABEL[g.step] || 'Weiter';
   if (g.step === 'reveal' && g.slot === g.slots) label = 'Zum Zwischenstand';
-  if (g.step === 'roundEnd') label = g.round === g.rounds ? 'Spiel beenden' : 'Zur Pause (Roulette)';
+  if (g.step === 'roundEnd') label = g.round === g.rounds ? (state.hasFinale ? 'Zum Finale' : 'Spiel beenden') : 'Zur Pause (Roulette)';
+  if (fi) {
+    const last = fi.hp <= 0 || fi.q >= fi.qs;
+    label = { intro: 'Raketen laden', load: 'Laden beenden', question: 'Feuer!', shot: last ? 'Zum Ergebnis' : 'Nächste Boss-Frage',
+      bossEnd: fi.hasAllIn ? 'All-In starten' : 'Zur Siegerehrung', allInBet: 'Einsätze schließen', allInQuestion: 'Auflösen', allInReveal: 'Zur Siegerehrung' }[fi.phase] || 'Weiter';
+  }
+  const stepName = fi ? `Finale · ${{ intro: 'Ronny hebt ab', load: `Boss-Frage ${fi.q}: Raketen laden`, question: `Boss-Frage ${fi.q}`, shot: `Abschuss · Leben ${fi.hp}/${fi.maxHp}`,
+    bossEnd: fi.result && fi.result.fallen ? 'Ronny ist gefallen' : 'Ronny ist abgehauen', allInBet: 'All-In: Einsätze', allInQuestion: 'All-In: Frage', allInReveal: 'All-In: Auflösung' }[fi.phase]}` : null;
   const rl = g.step === 'roulette' ? g.roulette : null;
   if (rl) label = rl.phase === 'bet' ? 'Rien ne va plus · drehen' : rl.phase === 'spin' ? 'Kugel liegt' : `Pause beenden · Runde ${g.round + 1}`;
   if (g.step === 'announce' && g.type === 'chain') label = 'Kette starten';
@@ -83,13 +92,14 @@ function gameCard() {
   const fz = g.step === 'fuse' ? g.fuse : null;
   if (fz) label = 'Sofort knallen lassen';
   if (ch) label = ch.phase === 'guess' ? 'Aufdecken' : ch.phase === 'flip' ? (ch.final ? 'Zur Auflösung' : 'Kassieren oder weiter') : 'Nächste Karte';
-  const stepName = ch ? `Höher oder tiefer · Glied ${ch.link}/${ch.links} · ${ch.phase === 'guess' ? 'Tippen' : ch.phase === 'flip' ? 'Aufgedeckt' : 'Kassieren oder weiter'}` : STEP_NAME[g.step] || g.step;
+  const stepNameChain = ch ? `Höher oder tiefer · Glied ${ch.link}/${ch.links} · ${ch.phase === 'guess' ? 'Tippen' : ch.phase === 'flip' ? 'Aufgedeckt' : 'Kassieren oder weiter'}` : STEP_NAME[g.step] || g.step;
   return `<div class="card">
     <div class="muted">${where}${g.typeLabel ? ` · ${esc(g.typeLabel)}` : ''}</div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0">
-      <span style="font-size:22px;font-weight:800">${stepName}</span>
+      <span style="font-size:22px;font-weight:800">${stepName || stepNameChain}</span>
       ${g.deadline ? '<span class="timer" style="font-size:28px" data-deadline="' + g.deadline + '">' + secondsLeft(g.deadline) + '</span>' : ''}</div>
     ${g.question && g.step !== 'reveal' ? `<div style="margin:6px 0">${esc(g.question.text)}</div>` : ''}
+    ${fi && fi.question && ['question', 'allInQuestion'].includes(fi.phase) ? `<div style="margin:6px 0">${esc(fi.question.text)}</div>` : ''}
     ${timed ? `<div class="muted">${waiting.length ? `Warten auf: ${waiting.join(', ')}` : 'Alle fertig'}</div>` : ''}
     <div class="muted">Jackpot: <span class="chip-count">${g.jackpot}</span>${g.rule && g.rule.id ? ` · Regel: <b>${esc(g.rule.label)}</b>` : ''}</div>
     ${rl ? `<div class="muted" style="margin:6px 0">${rl.phase === 'bet' ? `${Object.keys(rl.bets).length} von ${state.teams.length} Teams haben gesetzt` : rl.phase === 'result' ? `Ergebnis: ${rl.result.number}` : 'Rad dreht …'}</div>` : ''}

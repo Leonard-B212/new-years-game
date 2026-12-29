@@ -246,6 +246,18 @@ Echtes Roulette mit Raketen-Design: Rot/Schwarz, Gerade/Ungerade, Zahl. Freiwill
 
 Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mit 40 % → 160.
 
+**Umgesetzt:**
+- Kommt nach dem Zwischenstand der letzten Runde, wenn `content/game.json` einen Block `finale` hat: `{ "boss": [4× trivia], "allIn": trivia }`.
+- Ronnys Leben = Jackpot beim Start des Finales, mindestens 150. Falsche Antworten machen den Schatz größer, aber nicht das Leben.
+- Pro Boss-Frage: Raketen laden (Timer wie beim Wetten, einloggen und lösen) → Frage (Multiple Choice, erste Abgabe zählt) → Abschuss.
+- Treffer: Schaden = geladene Chips, die Chips kommen zurück. Das schnellste richtige Team macht ×1,5 (★).
+- Daneben: Die Chips landen in Ronnys Schatz.
+- Fällt Ronny (Leben 0), geht es sofort zum Ergebnis, auch vor der 4. Frage. Der Schatz wird nach Schadensanteil verteilt, Rundungsrest an das Team mit dem meisten Schaden.
+- Überlebt Ronny alle Boss-Fragen, haut er ab und der Schatz ist weg.
+- All-In: beliebiger Teil der Chips, richtig ×2, falsch weg.
+- Danach Siegerehrung mit Podest.
+- Rundenregeln gelten im Finale nicht.
+
 ## 9. To-do
 
 **Stufe 1 – Kernspiel**
@@ -261,7 +273,7 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 - [x] Zündschnur
 - [x] Raketen-Roulette (Pause)
 - [x] Ronnys Rundenregel
-- [ ] Finale: Endgegner „Ronny hebt ab“ + All-In
+- [x] Finale: Endgegner „Ronny hebt ab“ + All-In
 
 **Stufe 3 – Secret-Mechaniken** (jede einzeln ausarbeiten)
 - [ ] Schwarzmarkt (Items, Preise, Sabotage/Abwehr-Balance)
@@ -272,9 +284,10 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 **Stufe 4 – Design & Feinschliff**
 - [x] Design: Glamour-Casino, Team-Pokerchips, Ronny als Croupier, Animationen
 - [x] Einloggen per Knopf: Einsatz und Antworten (außer Speed-Trivia) lassen sich bis Ablauf wieder lösen und neu einloggen
-- [ ] Siegerehrung aufwerten (aktuell zu schlicht: Podest, Zählanimation, mehr Show)
+- [x] Siegerehrung aufwerten: Podest für die ersten drei
 - [ ] Kleine Sounds (Chip-Einwurf, Auflösung, Gewinn), keine Musik
 - [ ] Spielanleitung (Beamer-Kurzfassung + Druckversion), u. a.: Seitenwette beim Sortieren zählt nur bei 4/4 als richtig
 - [ ] Fragenkatalog `content/game.json` inkl. Jahresrückblick-Recherche
 - [ ] Testabend mit echten Handys
+- [ ] Optional: andere Fragetypen im Finale (z. B. Zahlenstrahl als Boss-Frage, Treffer = Platz 1)
 - [ ] Vor Silvester: Entwickler-Werkzeuge (Springen) in der Moderation ausschalten

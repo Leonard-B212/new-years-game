@@ -227,5 +227,69 @@
         }
       ]
     }
-  ]
+  ],
+  "finale": {
+    "boss": [
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "7 × 8 = ?",
+        "options": [
+          "54",
+          "56",
+          "58",
+          "64"
+        ],
+        "correct": 1
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "100 − 37 = ?",
+        "options": [
+          "63",
+          "67",
+          "73",
+          "53"
+        ],
+        "correct": 0
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "12 × 12 = ?",
+        "options": [
+          "124",
+          "142",
+          "144",
+          "148"
+        ],
+        "correct": 2
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "81 : 9 = ?",
+        "options": [
+          "7",
+          "8",
+          "9",
+          "11"
+        ],
+        "correct": 2
+      }
+    ],
+    "allIn": {
+      "type": "trivia",
+      "category": "Finale",
+      "text": "2 hoch 10 = ?",
+      "options": [
+        "512",
+        "1000",
+        "1024",
+        "2048"
+      ],
+      "correct": 2
+    }
+  }
 }
