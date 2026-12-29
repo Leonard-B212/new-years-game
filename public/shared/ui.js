@@ -299,7 +299,8 @@ export const ITEM_INFO = {
   plus: { icon: '⏱️', label: 'Zeitplus', kind: 'Hilfe', text: '+10 Sekunden für euch.' },
   second: { icon: '🔁', label: 'Zweite Chance', kind: 'Hilfe', text: 'Speed-Trivia-Antwort nach der Abgabe nochmal ändern.' },
   angel: { icon: '😇', label: 'Schutzengel', kind: 'Abwehr', text: 'Der nächste verlorene Einsatz kommt zurück.', passive: true },
-  mirror: { icon: '🪞', label: 'Spiegel', kind: 'Abwehr', text: 'Die nächste Sabotage gegen euch trifft den Absender.', passive: true },
+  // Spiegel-Emoji fehlt auf manchen Systemen (z. B. Windows 10), deshalb gezeichnet
+  mirror: { icon: '<svg width="1em" height="1em" viewBox="0 0 40 40" style="vertical-align:middle"><ellipse cx="20" cy="15" rx="12" ry="13" fill="#bcd7e6" stroke="#d4af37" stroke-width="4"/><path d="M14 9 Q17 5 22 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="17" y="27" width="6" height="12" rx="3" fill="#d4af37"/></svg>', label: 'Spiegel', kind: 'Abwehr', text: 'Die nächste Sabotage gegen euch trifft den Absender.', passive: true },
   timeThief: { icon: '⌛', label: 'Zeitdieb', kind: 'Sabotage', text: 'Ziel hat bei der nächsten Frage 10 s weniger.', target: true },
   fog: { icon: '💨', label: 'Nebelbombe', kind: 'Sabotage', text: 'Beim Ziel ist die nächste Frage 5 s verschwommen.', target: true },
   jelly: { icon: '🍮', label: 'Wackelpudding', kind: 'Sabotage', text: 'Beim Ziel springen die Antwortknöpfe herum.', target: true },

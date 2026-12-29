@@ -154,7 +154,9 @@ Party-Runde: Kategorie wird gezeigt, der Böller liegt auf dem Handy eines Teams
 Jedes Team bekommt zu Beginn eine geheime Mission aufs Handy (Partyaufgabe, z. B. „Bring jemanden dazu, ‚Prost Neujahr‘ zu sagen“). Team meldet Erfüllung, Moderator bestätigt → Chips. **[TODO]** Auftragsliste, Belohnung, ggf. neue Aufträge pro Runde.
 
 ### 7.2 Schwarzmarkt (umgesetzt)
-Der Dealer „auf-keinen-Fall-Ronny“ (Ronny mit Hut, Scherzbrille, Nase und Riesenschnauzer) öffnet in jeder Pause **vor dem Roulette** sein Jackett. Abschaltbar mit `"market": false` in `settings`, Dauer `marketSeconds` (Standard 60 s).
+Name des Dealers überall: **Nicht-Ronny**.
+
+Der Dealer **Nicht-Ronny** (Ronny mit Hut, Scherzbrille, Nase und Riesenschnauzer) öffnet in jeder Pause **vor dem Roulette** sein Jackett. Abschaltbar mit `"market": false` in `settings`, Dauer `marketSeconds` (Standard 60 s).
 
 - 6 Items aus dem Pool, jedes nur **einmal** (wer zuerst kauft). Käufe sind **geheim**: Beamer und Moderation zeigen nur „verkauft“, nicht an wen. Im Markt sind die Kontostände auf dem Beamer verdeckt.
 - Höchstens **2 Käufe pro Team und Pause**, höchstens **3 Items** in den Taschen.
@@ -203,7 +205,7 @@ Ronny ruft zwischen Fragen zufällig Ereignisse aus (Chance pro Frage, Moderator
 - **Raketenstart:** Reaktionstest auf allen Handys (Messung lokal am Handy, fair trotz WLAN), Schnellster gewinnt, Frühstarter zahlt
 
 ### 7.4b Hinterzimmer-Angebote (Idee von Leo, noch nicht ausgearbeitet)
-Derselbe Dealer wie beim Schwarzmarkt („auf-keinen-Fall-Ronny“ mit Scherzbrille und Schnauzer) taucht ab und zu auf und macht **einem einzelnen Team heimlich ein Angebot**. So sieht man den zweiten Ronny auch außerhalb der Pause.
+Derselbe Dealer wie beim Schwarzmarkt (Nicht-Ronny mit Scherzbrille und Schnauzer) taucht ab und zu auf und macht **einem einzelnen Team heimlich ein Angebot**. So sieht man den zweiten Ronny auch außerhalb der Pause.
 
 **Ablauf:**
 - Vor einer Frage, mit kleiner Chance, z. B. 5 % in Runde 1, steigend bis 15 % in Runde 5. Höchstens einmal pro Runde.

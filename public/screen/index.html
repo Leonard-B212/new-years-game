@@ -113,6 +113,9 @@
   .coat { flex: 1; background: repeating-linear-gradient(135deg, #5e1721 0 18px, #6c1b27 18px 36px); border: 3px solid var(--gold); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
   .coat.left { clip-path: polygon(0 0, 100% 6%, 100% 94%, 0 100%); padding-right: 30px; }
   .coat.right { clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 94%); padding-left: 30px; }
+  /* Innentasche im Jackett: Naht rundherum, Haken oben, das Item steckt drin */
+  .pocket { position: relative; border: 2px dashed rgba(212,175,55,.75); border-radius: 4px 4px 16px 16px; background: rgba(40,8,13,.55); padding: 8px 8px 10px; }
+  .pocket::before { content: ''; position: absolute; left: 50%; top: -11px; width: 16px; height: 12px; margin-left: -8px; border: 3px solid var(--gold); border-bottom: none; border-radius: 10px 10px 0 0; }
   .ware { position: relative; background: var(--ivory); color: var(--bg); border-radius: 8px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; border: 2px solid var(--gold); }
   .ware .ic { font-size: 40px; width: 52px; text-align: center; }
   .ware .lb { font-weight: 800; font-size: 22px; }
@@ -237,15 +240,9 @@ function resultTable(state, g) {
     if (g.type === 'sort') info = `${r.detail.hits}/${r.detail.of} richtig`;
     else if (g.type === 'trivia') info = r.correct ? `Platz ${r.detail.place}` : 'falsch';
     else info = r.detail.rank ? `Platz ${r.detail.rank}` : 'keine Antwort';
-    // Plus/Minus-Zeilen wie auf dem Handy, Antwortpunkte stehen schon bei Platz
-    const st = r.side ? teamOf(state, r.side.target) : null;
-    const sideInfo = r.side ? `auf ${esc(st ? st.name : '?')} „${r.side.pick === 'right' ? 'richtig' : 'falsch'}“` : '';
-    const parts = breakdown(r).lines.filter((l) => l.label !== 'Antwort')
-      .map((l) => `${l.short === 'Seitenwette' ? `Seitenwette ${sideInfo}` : esc(l.short)} <span class="${l.tone}">${l.text}</span>`);
-    const bet = parts.join(' · ');
+    // Auf dem Beamer nur das Ergebnis, die Aufschlüsselung steht auf dem Handy
     return `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td>
       <td>${g.type === 'sort' ? '' : esc(formatAnswer(g, r.answer))}</td><td>${info}</td>
-      <td class="small">${bet}</td>
       <td class="num deco ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''}" style="font-size:28px">${signed(r.delta)}</td></tr>`;
   }).join('');
   return `<table class="res">${rows}</table>`;
@@ -254,8 +251,8 @@ function resultTable(state, g) {
 // ---------- Schwarzmarkt ----------
 function ware(o) {
   const i = ITEM_INFO[o.item] || { icon: '?', label: o.item, kind: '' };
-  return `<div class="ware ${o.sold ? 'sold' : ''}"><span class="ic">${i.icon}</span><div><div class="kd">${esc(i.kind)}</div><div class="lb">${esc(i.label)}</div></div>
-    <span class="pr">${fmt(o.price)}</span>${o.sold ? `<span class="stamp ${once(`sold/${o.id}`, 'anim-pop')}">VERKAUFT</span>` : ''}</div>`;
+  return `<div class="pocket"><div class="ware ${o.sold ? 'sold' : ''}"><span class="ic">${i.icon}</span><div><div class="kd">${esc(i.kind)}</div><div class="lb">${esc(i.label)}</div></div>
+    <span class="pr">${fmt(o.price)}</span>${o.sold ? `<span class="stamp"><span class="${once(`sold/${o.id}`, 'anim-pop')}" style="display:inline-block">VERKAUFT</span></span>` : ''}</div></div>`;
 }
 function marketView(state, g) {
   const offer = g.market.offer;
@@ -266,7 +263,7 @@ function marketView(state, g) {
     <div style="display:flex;align-items:center;gap:0;flex:1;min-height:0">
       <div class="coat left">${offer.slice(0, half).map(ware).join('')}</div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:330px">
-        <div class="bubble" style="font-size:20px;text-align:center">„Psst. Ich bin auf keinen Fall Ronny. Ich hab da was für euch …“</div>
+        <div class="bubble" style="font-size:20px;text-align:center">„Psst. Ich bin Nicht-Ronny. Ich hab da was für euch …“</div>
         ${ronny(330, 'ronny-bob', { dealer: true })}</div>
       <div class="coat right">${offer.slice(half).map(ware).join('')}</div></div>
     <div class="small" style="text-align:center">Kaufen am Handy · jedes Teil nur einmal · wer zuerst kommt · höchstens 2 Käufe pro Team · niemand sieht, wer was hat</div>`;
@@ -372,7 +369,7 @@ function finaleView(state, g) {
           <div class="subtitle" style="max-width:900px">Die letzte Frage. Setzt verdeckt so viel ihr wollt: richtig verdoppelt den Einsatz, falsch ist er weg.</div>
           <div style="display:flex;gap:16px;flex-wrap:wrap">${state.teams.map((t) => `<div style="display:flex;align-items:center;gap:10px;opacity:${sub.has(t.id) ? 1 : .45}">${C(state, t, 44, sub.has(t.id) ? once(`${key}/${t.id}`, 'anim-drop') : '')}
             <span style="font-size:24px;font-weight:700">${esc(t.name)}</span></div>`).join('')}</div></div>
-        ${ronnyBox('Alles oder nichts, meine Damen und Herren. Mein Lieblingsmoment.', 280)}</div>`);
+        <div style="position:relative;width:320px;height:320px;flex:none">${state.teams.map((t, i) => `<div style="position:absolute;left:${40 + i * 34}px;top:${150 - i * 26}px">${C(state, t, 130)}</div>`).join('')}</div></div>`);
     case 'allInReveal': {
       const a = f.allIn;
       const rows = state.teams.map((t) => {
@@ -404,7 +401,7 @@ function ceremony(state) {
   const rest = sorted.slice(3).map((t) => `<span style="display:flex;align-items:center;gap:8px">${rank(t)}. ${C(state, t, 30)} ${esc(t.name)} <b class="chip-count">${fmt(t.chips)}</b></span>`).join('');
   return table(`<div style="display:flex;justify-content:space-between;align-items:flex-start">
       <div><div class="caps" style="color:var(--gold-soft);font-size:20px">Siegerehrung</div><h1 class="title" style="font-size:70px">Prosit Neujahr!</h1></div>
-      ${ronnyBox(ronnyLine('end', 1), 200)}</div>
+      ${state.hasFinale ? '' : ronnyBox(ronnyLine('end', 1), 200)}</div>
     <div style="flex:1;display:flex;align-items:flex-end;justify-content:center;gap:24px;padding-bottom:6px">${podium}</div>
     ${rest ? `<div style="display:flex;gap:30px;justify-content:center;font-size:22px">${rest}</div>` : ''}`);
 }

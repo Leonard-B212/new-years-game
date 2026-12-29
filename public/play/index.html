@@ -236,7 +236,7 @@ function shopView(g) {
   const m = me.market;
   const offer = g.market.offer;
   return `<div style="display:flex;align-items:center;gap:12px">${ronny(90, 'ronny-bob', { dealer: true })}
-      <div><p class="big" style="margin:0"><b>Psst …</b> Ich bin auf keinen Fall Ronny.</p><p class="muted" style="margin:4px 0 0">Noch ${m.buysLeft} ${m.buysLeft === 1 ? 'Kauf' : 'Käufe'} · Taschen ${m.inv.length}/${m.maxInv}</p></div></div>
+      <div><p class="big" style="margin:0"><b>Psst …</b> Ich bin Nicht-Ronny.</p><p class="muted" style="margin:4px 0 0">Noch ${m.buysLeft} ${m.buysLeft === 1 ? 'Kauf' : 'Käufe'} · Taschen ${m.inv.length}/${m.maxInv}</p></div></div>
     ${offer.map((o) => {
       const i = ITEM_INFO[o.item];
       const can = !o.sold && m.buysLeft > 0 && m.inv.length < m.maxInv && me.team.chips >= o.price;
