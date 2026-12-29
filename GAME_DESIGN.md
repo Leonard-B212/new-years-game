@@ -347,6 +347,7 @@ Das Handy ist Fernbedienung, der Beamer erklärt. Auf dem Handy nur, was man zum
 - [ ] Spielanleitung (Beamer-Kurzfassung + Druckversion), u. a.: Seitenwette beim Sortieren zählt nur bei 4/4 als richtig
 - [ ] Fragenkatalog `content/game.json` inkl. Jahresrückblick-Recherche
 - [ ] Testabend mit echten Handys
+- [ ] Tutorialrunde vor Runde 1: kurze Proberunde ohne echte Chips, in der alle Bedienelemente einmal vorkommen (Wetten, Antworten, Akte)
 - [ ] Sortieren am Handy verbessern: statt ▲/▼-Pfeilen Karten per Ziehen und Ablegen (Drag & Drop) umsortieren, mit Haptik im Sinne von Gefühl: Karte hebt sich an, folgt dem Finger, andere Karten weichen sichtbar aus, rastet ein (keine Vibration nötig)
 - [ ] Nice to have zum Schluss: mehr Ronny-Animationen bei besonderen Momenten (z. B. Looping bei großem Gewinn, Jubeln, Zittern beim Jackpot-Leck)
 - [ ] Optional: andere Fragetypen im Finale (z. B. Zahlenstrahl als Boss-Frage, Treffer = Platz 1)
