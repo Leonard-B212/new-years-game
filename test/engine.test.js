@@ -166,3 +166,98 @@ test('Einloggen und wieder lösen: Einsatz und Antwort', () => {
   assert.equal(g().cur.answers[a.id].value, 900);
   e.clearTimers();
 });
+
+test('Höher oder tiefer: Topf wächst, kassieren, verlieren, Jackpot', () => {
+  const chainContent = {
+    title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60, chainGuessSeconds: 60, chainFlipSeconds: 60, chainDecideSeconds: 60 },
+    rounds: [{ slots: [{ type: 'chain', text: 'Mehr oder weniger?', start: { label: 'S', value: 10 },
+      steps: [{ label: 'a', value: 20 }, { label: 'b', value: 5 }, { label: 'c', value: 5 }, { label: 'd', value: 30 }] }] }],
+  };
+  const e = new Engine(store, chainContent);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  e.control('start');
+  const g = () => e.state.game;
+  const c = () => g().cur.chain;
+  e.control('next'); // → announce
+  e.control('next'); // → chain
+  assert.equal(g().step, 'chain');
+  assert.equal(c().phase, 'guess');
+  // Tipp ist vor dem Aufdecken nicht öffentlich
+  e.chainLock(a.id, 'higher');
+  assert.equal(e.publicState().game.chain.last, null);
+  e.chainUnlock(a.id);
+  e.chainLock(a.id, 'higher');
+  e.chainLock(b.id, 'higher'); // alle eingeloggt → aufdecken
+  assert.equal(c().phase, 'flip');
+  assert.deepEqual(c().pots, { [a.id]: 30, [b.id]: 30 });
+  e.control('next'); // → decide
+  assert.equal(c().phase, 'decide');
+  e.chainLock(a.id, 'cash');
+  e.chainSelect(b.id, 'go'); // nur ausgewählt, zählt bei Weiter
+  e.control('next');
+  assert.equal(e.team(a.id).chips, 130);
+  assert.equal(c().status[a.id], 'cashed');
+  assert.throws(() => e.chainLock(a.id, 'higher'), GameError);
+  assert.equal(c().phase, 'guess');
+  e.chainLock(b.id, 'lower'); // 20 → 5 richtig
+  assert.equal(c().pots[b.id], 45);
+  e.control('next'); e.chainLock(b.id, 'go');
+  e.chainLock(b.id, 'higher'); // 5 → 5 gleich zählt als richtig
+  assert.equal(c().pots[b.id], 68);
+  e.control('next'); e.chainLock(b.id, 'go');
+  e.chainLock(b.id, 'lower'); // 5 → 30 falsch, letztes Glied
+  assert.equal(c().status[b.id], 'lost');
+  assert.equal(g().jackpot, 68);
+  e.control('next'); // niemand mehr drin → Auflösung
+  assert.equal(g().step, 'reveal');
+  assert.equal(g().cur.result.teams[a.id].delta, 30);
+  assert.equal(g().cur.result.teams[b.id].delta, 0);
+  assert.equal(e.team(b.id).chips, 100);
+  e.clearTimers();
+});
+
+test('Höher oder tiefer: ohne Tipp raus, ohne Entscheidung kassiert, letztes Glied zahlt aus', () => {
+  const chainContent = {
+    title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60 },
+    rounds: [{ slots: [{ type: 'chain', text: '?', start: { label: 'S', value: 10 }, steps: [{ label: 'a', value: 20 }, { label: 'b', value: 40 }] }] }],
+  };
+  const e = new Engine(store, chainContent);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  const d = e.join('Gamma');
+  e.control('start');
+  e.control('next'); e.control('next');
+  const c = () => e.state.game.cur.chain;
+  e.chainLock(a.id, 'higher'); e.chainSelect(b.id, 'higher'); // Gamma tippt nicht
+  e.control('next'); // Zeit abgelaufen
+  assert.equal(c().status[d.id], 'lost');
+  assert.equal(c().status[b.id], 'in');
+  e.control('next'); // → decide, niemand entscheidet
+  e.chainLock(a.id, 'go');
+  e.control('next'); // Beta kassiert automatisch
+  assert.equal(c().status[b.id], 'cashed');
+  assert.equal(e.team(b.id).chips, 130); // Starttopf 20 × 1,5
+  e.chainLock(a.id, 'higher'); // letztes Glied richtig
+  e.control('next'); // → automatisch kassiert, Kette vorbei
+  assert.equal(e.state.game.step, 'reveal');
+  assert.equal(e.team(a.id).chips, 145); // 20 → 30 → 45
+  e.clearTimers();
+});
+
+test('Höher oder tiefer: Bot-Teams spielen die Kette allein durch', async () => {
+  const chainContent = {
+    title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60, chainGuessSeconds: 60, chainFlipSeconds: 0.05, chainDecideSeconds: 60 },
+    rounds: [{ slots: [{ type: 'chain', text: '?', start: { label: 'S', value: 10 },
+      steps: [{ label: 'a', value: 20 }, { label: 'b', value: 5 }, { label: 'c', value: 8 }] }] }],
+  };
+  const e = new Engine(store, chainContent, () => {}, { botDelay: [5, 15] });
+  e.control('addBot'); e.control('addBot'); e.control('addBot');
+  e.control('start');
+  e.control('next'); e.control('next');
+  for (let i = 0; i < 100 && e.state.game.step === 'chain'; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(e.state.game.step, 'reveal');
+  const total = e.state.teams.reduce((s, t) => s + t.chips, 0) + e.state.game.jackpot;
+  assert.ok(total >= 300); // Töpfe kommen aus der Bank, nichts geht verloren
+  e.clearTimers();
+});

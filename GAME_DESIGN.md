@@ -116,6 +116,17 @@ Alle spielen **dieselbe Kette gleichzeitig**. Startwert wird gezeigt, dann je ei
 - Wer richtig liegt, entscheidet: **Kassieren** (raus mit Topf) oder **Weiter** (Topf × 1,5).
 - Wer falsch liegt, verliert den Topf. Wer kassiert hat, schaut zu.
 - Kette hat fest 5 Glieder, Starttopf z. B. 20 Chips.
+
+**Umgesetzt:**
+- Der Starttopf (20, pro Frage über `pot` änderbar) kommt von der Bank, kein eigener Einsatz.
+- Pro Glied: **Tippen** (15 s) → **Aufdecken** (4 s, Karte klappt nach oben/unten) → **Kassieren oder weiter** (10 s).
+- Tippen und Entscheiden wie überall: auswählen, einloggen, bis Ablauf wieder lösen. Bei Zeitablauf zählt die Auswahl.
+- Ohne Tipp ist man raus. Ohne Entscheidung wird kassiert.
+- Gleicher Wert wie die Karte davor zählt als richtig.
+- Verlorene Töpfe wandern in den Jackpot.
+- Nach dem letzten Glied kassieren alle, die noch drin sind, automatisch.
+- Rechenbeispiel: 20 → 30 → 45 → 68 → 102 → 153.
+- Timer: `chainGuessSeconds`, `chainFlipSeconds`, `chainDecideSeconds` in `settings`.
 ```json
 { "type": "chain", "category": "Einwohner", "text": "Hat die Stadt mehr oder weniger Einwohner?",
   "start": { "label": "Berlin", "value": 3700000 },
@@ -184,7 +195,7 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 - [x] Jackpot
 
 **Stufe 2 – Specials**
-- [ ] Höher oder tiefer (Kette)
+- [x] Höher oder tiefer (Kette)
 - [ ] Zündschnur
 - [ ] Raketen-Roulette (Pause) + Ronnys Rundenregel
 - [ ] Finale: Endgegner „Ronny hebt ab“ + All-In

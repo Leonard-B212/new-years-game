@@ -75,6 +75,38 @@
             "35"
           ],
           "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Test",
+          "text": "Ist das Ergebnis höher oder tiefer?",
+          "unit": "",
+          "start": {
+            "label": "2 × 5",
+            "value": 10
+          },
+          "steps": [
+            {
+              "label": "3 × 4",
+              "value": 12
+            },
+            {
+              "label": "20 − 11",
+              "value": 9
+            },
+            {
+              "label": "4 × 4",
+              "value": 16
+            },
+            {
+              "label": "50 : 5",
+              "value": 10
+            },
+            {
+              "label": "7 × 3",
+              "value": 21
+            }
+          ]
         }
       ]
     },
@@ -148,6 +180,38 @@
             "20"
           ],
           "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Test",
+          "text": "Ist das Ergebnis höher oder tiefer?",
+          "unit": "",
+          "start": {
+            "label": "6 × 10",
+            "value": 60
+          },
+          "steps": [
+            {
+              "label": "9 × 9",
+              "value": 81
+            },
+            {
+              "label": "10 × 7",
+              "value": 70
+            },
+            {
+              "label": "8 × 8",
+              "value": 64
+            },
+            {
+              "label": "5 × 20",
+              "value": 100
+            },
+            {
+              "label": "99 − 50",
+              "value": 49
+            }
+          ]
         }
       ]
     }

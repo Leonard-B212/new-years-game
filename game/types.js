@@ -123,6 +123,15 @@ const TYPES = {
     },
   },
 
+  // Ablauf und Wertung stehen in game/chain.js, hier nur Anzeige-Infos
+  chain: {
+    label: 'Höher oder tiefer',
+    hint: 'Höher oder tiefer als die letzte Karte? Richtig: Topf × 1,5. Dann kassieren oder weiterspielen. Falsch: Topf weg.',
+    steps: ['announce', 'chain', 'reveal'],
+    withBets: false,
+    publicQuestion: (q) => ({ text: q.text, unit: q.unit || '' }),
+  },
+
   timeline: {
     label: 'Zeitstrahl 2026',
     hint: 'In welchem Monat ist das passiert? Wer am nächsten dran ist, gewinnt.',

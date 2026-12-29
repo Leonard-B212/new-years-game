@@ -182,7 +182,8 @@ function draw() {
     case 'bet': body = betView(g); break;
     case 'question': body = questionView(g); break;
     case 'raise': body = raiseView(g); break;
-    case 'reveal': body = revealView(g); break;
+    case 'chain': body = chainView(g); break;
+    case 'reveal': body = g.type === 'chain' ? chainRevealView(g) : revealView(g); break;
   }
   view.innerHTML = top(g) + err + body;
   bind(g);
@@ -275,6 +276,71 @@ function questionView(g) {
   return head;
 }
 
+// ---------- Höher oder tiefer ----------
+// Lokale Auswahl nur für die aktuelle Unterphase, Wahrheit kommt vom Server (me.chain)
+let chainDraft = { key: null, value: null };
+function chainSel(g) {
+  const key = `${g.round}/${g.slot}/${g.chain.link}/${g.chain.phase}`;
+  if (chainDraft.key !== key) chainDraft = { key, value: me.chain ? me.chain.selection : null };
+  if (me.chain && me.chain.locked) chainDraft.value = me.chain.selection;
+  return chainDraft;
+}
+
+function chainView(g) {
+  const ch = g.chain;
+  const id = me.team.id;
+  const s = ch.status[id];
+  const pot = ch.pots[id];
+  const prev = ch.cards[ch.cards.length - 1];
+  const potBox = (label, cls = '') => `<div class="card" style="text-align:center"><p class="muted caps" style="margin:0">${label}</p>
+    <div class="huge ${cls}" style="color:var(--gold)">${fmt(pot)}</div></div>`;
+  const info = `<p class="muted" style="margin:0">${esc(g.category)} · Glied ${ch.link} von ${ch.links}</p>`;
+  if (s === 'cashed') {
+    const p = ch.payouts[id];
+    return `${info}<div class="center"><p class="muted caps">Kassiert</p><div class="huge plus ${once(`cc/${g.slot}`, 'anim-pop')}">+${fmt(p.amount)}</div>
+      <p class="muted">Schaut zu, wie weit die anderen sich trauen.</p></div>`;
+  }
+  if (s === 'lost') {
+    return `${info}<div class="center"><p class="muted caps">Raus</p><div class="huge minus"><s>${fmt(pot)}</s></div>
+      <p class="muted">Der Topf ist im Jackpot. Schaut zu, wie es weitergeht.</p></div>`;
+  }
+  if (ch.phase === 'flip') {
+    const ok = ch.last && ch.last.correct[id];
+    return `${info}<div class="center"><p class="big" style="margin:0">${esc(prev.label)}: <b>${fmt(prev.value)}</b> ${esc(ch.unit)}</p>
+      <div class="huge ${ok ? 'plus' : 'minus'} ${once(`cf/${g.slot}/${ch.link}`, 'anim-pop')}" style="margin-top:12px">${ok ? 'Richtig!' : 'Falsch'}</div>
+      <p class="muted">Topf jetzt ${fmt(pot)} Chips</p></div>`;
+  }
+  const d = chainSel(g);
+  const locked = !!(me.chain && me.chain.locked);
+  const dis = locked ? 'disabled' : '';
+  const btn = `<button class="btn full ${locked ? 'locked' : ''}" id="chainLock" ${!d.value ? 'disabled' : ''}>${locked ? '✓ Eingeloggt · zum Ändern tippen' : 'Einloggen'}</button>`;
+  if (ch.phase === 'guess') {
+    return `${info}${potBox('Euer Topf')}
+      <div class="card"><p class="muted" style="margin:0">Letzte Karte</p><p class="big" style="margin:4px 0 0"><b>${esc(prev.label)}</b>: ${fmt(prev.value)} ${esc(ch.unit)}</p></div>
+      <p class="big" style="margin:0;text-align:center"><b>${esc(ch.next.label)}</b> ist …</p>
+      <button class="choice ${d.value === 'higher' ? 'on' : ''}" data-cpick="higher" ${dis} style="font-size:22px;justify-content:center">▲ Höher</button>
+      <button class="choice ${d.value === 'lower' ? 'on' : ''}" data-cpick="lower" ${dis} style="font-size:22px;justify-content:center">▼ Tiefer</button>
+      <div class="grow"></div>${locked ? '' : '<p class="muted" style="margin:0">Nicht eingeloggt? Bei Zeitablauf zählt die Auswahl. Ohne Tipp seid ihr raus.</p>'}${btn}`;
+  }
+  // decide
+  const more = Math.round(pot * 1.5);
+  return `${info}${potBox('Richtig! Euer Topf')}
+    <button class="choice ${d.value === 'cash' ? 'on' : ''}" data-cpick="cash" ${dis} style="font-size:20px;justify-content:center">Kassieren (+${fmt(pot)})</button>
+    <button class="choice ${d.value === 'go' ? 'on' : ''}" data-cpick="go" ${dis} style="font-size:20px;justify-content:center">Weiter (richtig: ${fmt(more)})</button>
+    <p class="muted" style="margin:0">Weiter heißt: Bei der nächsten Karte falsch, und der ganze Topf ist weg.</p>
+    <div class="grow"></div>${locked ? '' : '<p class="muted" style="margin:0">Ohne Entscheidung wird kassiert.</p>'}${btn}`;
+}
+
+function chainRevealView(g) {
+  const r = me.result;
+  if (!r) return `<div class="center card"><p class="muted">Auflösung auf dem Beamer.</p></div>`;
+  const d = r.detail;
+  return `<div class="center"><p class="muted caps">${d.status === 'cashed' ? 'Kassiert' : 'Topf verloren'}</p>
+    <div class="huge ${r.delta > 0 ? 'plus' : ''} ${once(`cr/${g.round}/${g.slot}`, 'anim-pop')}" style="font-size:64px">${signed(r.delta)}</div>
+    ${r.delta > 0 && once(`cr/${g.round}/${g.slot}/s`, 'x') ? sparks(12, 100) : ''}
+    <p class="muted">${d.status === 'cashed' ? `nach Glied ${d.link}` : `${fmt(d.pot)} Chips sind in den Jackpot gewandert`}</p></div>`;
+}
+
 // ---------- Nachlegen ----------
 function raiseView(g) {
   const stake = me.lockedBet || 0;
@@ -333,6 +399,15 @@ function bind(g) {
   const est = document.getElementById('est');
   if (est) est.oninput = () => sendDraft({ t: 'select', value: est.value });
   $$('[data-raise]', (el) => net.send({ t: 'raise', choice: el.dataset.raise }));
+  // Höher oder tiefer: auswählen (zählt bei Zeitablauf), einloggen, wieder lösen
+  $$('[data-cpick]', (el) => { const c = chainSel(g); c.value = el.dataset.cpick; net.send({ t: 'chainSelect', value: c.value }); render(); });
+  const cl = document.getElementById('chainLock');
+  if (cl) cl.onclick = () => {
+    error = '';
+    const c = chainSel(g);
+    if (me.chain && me.chain.locked) net.send({ t: 'chainUnlock' });
+    else if (c.value) net.send({ t: 'chainLock', value: c.value });
+  };
   const sa = document.getElementById('sendAns');
   if (sa) sa.onclick = () => {
     error = '';

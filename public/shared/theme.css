@@ -79,6 +79,11 @@ button { font: inherit; }
 @keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
 @keyframes bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
 @keyframes flicker { 0%, 100% { transform: scaleY(1) } 50% { transform: scaleY(1.35) } }
+/* Höher/tiefer: Karte klappt nach oben oder unten auf */
+@keyframes flipup { from { transform: perspective(700px) rotateX(-180deg) } to { transform: perspective(700px) rotateX(0) } }
+@keyframes flipdown { from { transform: perspective(700px) rotateX(180deg) } to { transform: perspective(700px) rotateX(0) } }
+.anim-flipup { animation: flipup .8s ease-out both; backface-visibility: hidden; }
+.anim-flipdown { animation: flipdown .8s ease-out both; backface-visibility: hidden; }
 @keyframes fadeup { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .anim-drop { animation: drop .6s ease-out both; }
 .anim-pop { animation: pop .6s ease-out both; }

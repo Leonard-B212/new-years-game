@@ -4,7 +4,7 @@
 const fs = require('fs');
 const { TYPES } = require('./types');
 
-const DEFAULT_SETTINGS = { betSeconds: 20, raiseSeconds: 15 };
+const DEFAULT_SETTINGS = { betSeconds: 20, raiseSeconds: 15, chainGuessSeconds: 15, chainFlipSeconds: 4, chainDecideSeconds: 10 };
 
 function check(cond, where, msg) { if (!cond) throw new Error(`content: ${where}: ${msg}`); }
 
@@ -23,6 +23,12 @@ function validateSlot(s, where) {
       check(Array.isArray(s.items) && s.items.length >= 3, where, 'items braucht mind. 3 Einträge');
       check(!s.labels || s.labels.length === s.items.length, where, 'labels muss gleich lang wie items sein');
       break;
+    case 'chain': {
+      const card = (c) => c && typeof c.label === 'string' && Number.isFinite(c.value);
+      check(card(s.start), where, 'start braucht label und value');
+      check(Array.isArray(s.steps) && s.steps.length >= 1 && s.steps.every(card), where, 'steps braucht Einträge mit label und value');
+      break;
+    }
     case 'timeline':
       check(Number.isInteger(s.month) && s.month >= 1 && s.month <= 12, where, 'month muss 1–12 sein');
       break;
