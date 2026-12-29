@@ -23,9 +23,16 @@ const fuseMethods = {
       log: [], // bisherige Halter, damit „ungültig“ zurückgeben kann
       startedAt: Date.now(),
       maxSeconds: hi,
-      explodeAt: Date.now() + Math.round((lo + Math.random() * (hi - lo)) * 1000),
+      explodeAt: 0,
+      burnUntil: 0,
       exploded: null,
     };
+    const f = g.cur.fuse;
+    const dur = Math.round((lo + Math.random() * (hi - lo)) * 1000);
+    f.explodeAt = f.startedAt + dur;
+    // Die Lunte brennt sichtbar bis burnUntil herunter. Das liegt zufällig 4–12 % hinter dem Knall:
+    // Kurz vor knapp ist die Lunte fast am Böller, der genaue Zeitpunkt lässt sich aber nicht ablesen.
+    f.burnUntil = f.explodeAt + Math.round(dur * (0.04 + Math.random() * 0.08));
   },
 
   fuseNext(id) {
@@ -77,7 +84,7 @@ const fuseMethods = {
     const f = this.state.game.cur.fuse;
     if (!f) return null;
     // explodeAt bleibt geheim. Start und Höchstdauer sind öffentlich (Lunte brennt nur ungefähr herunter)
-    return { holder: f.holder, passes: f.passes, startedAt: f.startedAt, maxSeconds: f.maxSeconds, canBack: f.log.length > 0, exploded: f.exploded, next: this.fuseNext(f.holder) };
+    return { holder: f.holder, passes: f.passes, startedAt: f.startedAt, burnUntil: f.burnUntil, canBack: f.log.length > 0, exploded: f.exploded, next: this.fuseNext(f.holder) };
   },
 
   fuseBot(teamId) {

@@ -76,8 +76,8 @@
 <span class="status"><span id="dot" class="dot"></span></span>
 <div id="rotate">📱 Bitte das Handy hochkant halten.</div>
 <script type="module">
-import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown } from '/shared/net.js';
-import { chip, ronny, sparks, once, towerFor, boeller, firework, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
+import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses } from '/shared/net.js';
+import { chip, ronny, sparks, once, towerFor, boeller, firework, resetOnce, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
 const TOKEN_KEY = 'nyg_token';
 // Testmodus (/play?test): Jeder Tab merkt sich sein eigenes Team, ohne App-Pflicht
@@ -89,6 +89,7 @@ const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' 
 const isStandalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
 
 let state = null, me = null, error = '';
+let epoch = 0;
 // Nur Eingabe-Entwürfe der aktuellen Frage (kein Spielzustand), werden pro Frage zurückgesetzt
 let draft = { key: null };
 
@@ -121,6 +122,7 @@ function render() {
   const id = prev ? prev.id : null;
   const hadFocus = prev && prev === document.activeElement;
   draw();
+  updateFuses(); // Lunte sofort auf den richtigen Stand
   const next = id && document.getElementById(id);
   if (next && val) next.value = val;
   if (next && hadFocus) next.focus();
@@ -511,6 +513,8 @@ const net = connect('play', {
     else if (msg.t === 'hello' && !msg.known) tokenStore.removeItem(TOKEN_KEY);
     else if (msg.t === 'error') { error = msg.message; render(); }
     else if (msg.t === 'state') {
+      const ep = msg.state.game ? msg.state.game.epoch : 0;
+      if (ep !== epoch) { epoch = ep; resetOnce(); } // nach einem Sprung Animationen wieder abspielen
       syncClock(msg.now);
       const stepBefore = state && state.game ? `${state.game.round}/${state.game.slot}/${state.game.step}` : '';
       state = msg.state;

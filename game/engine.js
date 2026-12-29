@@ -77,6 +77,7 @@ class Engine {
     const rounds = this.content.rounds;
     const base = {
       round: g.round + 1, rounds: rounds.length, step: g.step, deadline: g.deadline, jackpot: g.jackpot,
+      epoch: g.epoch || 0, // ändert sich beim Springen, damit Animationen wieder abspielen
     };
     if (g.step === 'roulette') {
       base.roulette = this.roulettePublic();
@@ -363,6 +364,7 @@ class Engine {
     this.clearTimers();
     s.phase = 'playing';
     const g = s.game;
+    g.epoch = (g.epoch || 0) + 1;
     g.round = r;
     g.cur = null;
     g.deadline = null;
