@@ -3,6 +3,8 @@
 // wenn content/game.json einen Block "finale" hat: { "boss": [4× trivia], "allIn": trivia }.
 //
 // Schritt 'finale' mit Unterphasen:
+//   cut1–cut4             Zwischensequenz „Ich muss euch was gestehen“ (Nicht-Ronny ist Ronny), abschaltbar
+//                         mit settings.finaleCutscene = false
 //   intro                 Ronny wird zum Boss, Schatz = Jackpot, Leben = Jackpot (mind. 150)
 //   load → question → shot   pro Boss-Frage: Raketen laden (Chips), Frage, Abschuss
 //                         richtig: Schaden = Chips (schnellstes richtiges Team ×1,5), Chips zurück
@@ -30,7 +32,7 @@ const finaleMethods = {
     g.rule = null; // Rundenregeln gelten im Finale nicht
     g.deadline = null;
     g.finale = {
-      phase: 'intro', q: 0, hp, maxHp: hp, prevHp: hp,
+      phase: this.content.settings.finaleCutscene === false ? 'intro' : 'cut1', q: 0, hp, maxHp: hp, prevHp: hp,
       stakes: {}, drafts: {}, answers: {}, selections: {},
       shot: null, damage: {}, result: null, allIn: null,
     };
@@ -204,6 +206,10 @@ const finaleMethods = {
     const f = this.state.game.finale;
     const boss = this.content.finale.boss;
     switch (f.phase) {
+      case 'cut1': this.finaleEnter('cut2'); return true;
+      case 'cut2': this.finaleEnter('cut3'); return true;
+      case 'cut3': this.finaleEnter('cut4'); return true;
+      case 'cut4': this.finaleEnter('intro'); return true;
       case 'intro': this.finaleEnter('load'); return true;
       case 'load': this.finaleLockStakes(); this.finaleEnter('question'); return true;
       case 'question': this.finaleLockAnswers(); this.finaleShoot(); this.finaleEnter('shot'); return true;

@@ -41,14 +41,34 @@ export function chip(team, teams, size = 48, extraClass = '') {
 
 // Ronny Rakete als Croupier. Spitze, Kragen und Smoking sind auf die Rumpfform zugeschnitten,
 // die goldene Kontur hält ihn auf dem grünen Filz sichtbar.
+// Optionen:
+//   boss     rote Augen und böse Augenbrauen
+//   dealer   Nicht-Ronny: Hut, Scherzbrille mit Nase, Riesenschnauzer
+//   morph    Verwandlung: Brille weg, der Schnauzer wandert hoch und wird zu Augenbrauen (animiert)
+//   damage   0–2: Rauch und schiefe Fliege, dann Schweiß und stotternde Flamme
+//   sack     Jackpot-Sack auf dem Rücken
+//   plaster  Pflaster nach dem Finale
 let ronnyId = 0;
-export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, dealer = false } = {}) {
+export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, dealer = false, morph = false, damage = 0, sack = false, plaster = false, disguiseOnly = false } = {}) {
   const w = Math.round(height * 220 / 310);
+  if (disguiseOnly) {
+    // Nur Hut, Brille und Nase (fliegen bei der Enttarnung weg)
+    return `<svg width="${w}" height="${height}" viewBox="0 0 220 310" style="overflow:visible;flex:none">
+      <path d="M58 64 L162 64 L150 40 C140 24 80 24 70 40 Z" fill="#2a2a30" stroke="#d4af37" stroke-width="2"/><rect x="40" y="60" width="140" height="10" rx="5" fill="#2a2a30" stroke="#d4af37" stroke-width="2"/>
+      <circle cx="92" cy="124" r="17" fill="none" stroke="#0b0b0d" stroke-width="6"/><circle cx="128" cy="124" r="17" fill="none" stroke="#0b0b0d" stroke-width="6"/>
+      <path d="M109 124 L111 124" stroke="#0b0b0d" stroke-width="6"/><path d="M110 128 C102 146 104 150 112 150 C118 150 118 146 110 128Z" fill="#e0a98a" stroke="#8a5a40" stroke-width="2"/></svg>`;
+  }
   const id = `ronnybody${++ronnyId}`;
   const body = 'M110 16 C150 50 166 110 162 196 L158 262 L62 262 L58 196 C54 110 70 50 110 16Z';
+  const red = boss || morph;
+  const bigStache = 'M72 156 C84 144 100 150 110 156 C120 150 136 144 148 156 C140 172 122 166 110 162 C98 166 80 172 72 156Z';
   return `<svg class="${extraClass}" width="${w}" height="${height}" viewBox="0 0 220 310" role="img" aria-label="Ronny Rakete" style="overflow:visible;flex:none">
     <defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs>
-    <g class="ronny-flame" style="transform-origin:110px 268px">
+    ${sack ? `<!-- Jackpot-Sack hinter dem Rücken -->
+      <g transform="rotate(-14 182 150)"><path d="M150 120 C130 150 136 214 182 218 C228 214 234 150 214 120 Z" fill="#7a5530" stroke="#d4af37" stroke-width="3"/>
+      <path d="M160 116 Q182 104 204 116 L200 126 Q182 118 164 126 Z" fill="#5a3d20" stroke="#d4af37" stroke-width="2"/>
+      <circle cx="182" cy="172" r="18" fill="#d4af37"/><circle cx="182" cy="172" r="11" fill="none" stroke="#7a5530" stroke-width="3" stroke-dasharray="4 3"/></g>` : ''}
+    <g class="ronny-flame ${damage >= 2 ? 'sputter' : ''}" style="transform-origin:110px 268px">
       <path d="M86 266 C88 292 100 306 110 318 C120 306 132 292 134 266 Z" fill="#e8a33d"/>
       <path d="M98 266 C100 284 105 294 110 302 C115 294 120 284 122 266 Z" fill="#f5d76e"/></g>
     <path d="M80 266 L140 266 L134 280 L86 280 Z" fill="#5a5a60" stroke="#d4af37" stroke-width="2"/>
@@ -60,20 +80,28 @@ export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, de
       <rect x="40" y="78" width="140" height="14" fill="#d4af37"/>
       <path d="M40 176 L110 236 L180 176 L180 270 L40 270Z" fill="#151519"/>
       <path d="M86 176 L110 236 L134 176 Z" fill="#f5efe0"/>
+      ${damage >= 1 ? '<path d="M120 30 L132 52 L124 60 L138 80" stroke="#3a2a20" stroke-width="3" fill="none"/><path d="M70 200 L84 214 L78 222" stroke="#3a2a20" stroke-width="3" fill="none"/>' : ''}
     </g>
     <path d="${body}" fill="none" stroke="#d4af37" stroke-width="3"/>
     <ellipse cx="92" cy="124" rx="9" ry="11" fill="#0b0b0d"/><ellipse cx="128" cy="124" rx="9" ry="11" fill="#0b0b0d"/>
-    ${boss ? `<circle cx="93" cy="126" r="4" fill="#e8402a"/><circle cx="127" cy="126" r="4" fill="#e8402a"/>
-      <path d="M78 104 L104 114" stroke="#0b0b0d" stroke-width="6" stroke-linecap="round"/><path d="M142 104 L116 114" stroke="#0b0b0d" stroke-width="6" stroke-linecap="round"/>`
+    ${red ? `<circle class="${morph ? 'morph-eyes' : ''}" cx="93" cy="126" r="4" fill="#e8402a"/><circle class="${morph ? 'morph-eyes' : ''}" cx="127" cy="126" r="4" fill="#e8402a"/>`
       : '<circle cx="95" cy="120" r="3" fill="#fff"/><circle cx="131" cy="120" r="3" fill="#fff"/>'}
-    ${dealer ? '' : '<path d="M90 148 Q110 136 130 148 Q118 156 110 148 Q102 156 90 148Z" fill="#4a2c17"/>'}
-    <path d="M94 172 L110 182 L126 172 L126 192 L110 182 L94 192Z" fill="#7a1f2b"/>
+    ${boss && !morph ? `<path d="M78 104 L104 114" stroke="#0b0b0d" stroke-width="6" stroke-linecap="round"/><path d="M142 104 L116 114" stroke="#0b0b0d" stroke-width="6" stroke-linecap="round"/>` : ''}
+    ${!dealer && !boss && !morph ? '<path d="M90 148 Q110 136 130 148 Q118 156 110 148 Q102 156 90 148Z" fill="#4a2c17"/>' : ''}
+    <g style="transform-origin:110px 182px;${damage >= 1 ? 'transform:rotate(22deg)' : ''}"><path d="M94 172 L110 182 L126 172 L126 192 L110 182 L94 192Z" fill="#7a1f2b"/></g>
     <circle cx="110" cy="206" r="3" fill="#d4af37"/><circle cx="110" cy="219" r="3" fill="#d4af37"/>
     ${dealer ? `<!-- Verkleidung: Hut, Scherzbrille mit Nase, Riesenschnauzer -->
       <path d="M58 64 L162 64 L150 40 C140 24 80 24 70 40 Z" fill="#2a2a30" stroke="#d4af37" stroke-width="2"/><rect x="40" y="60" width="140" height="10" rx="5" fill="#2a2a30" stroke="#d4af37" stroke-width="2"/>
       <circle cx="92" cy="124" r="17" fill="none" stroke="#0b0b0d" stroke-width="6"/><circle cx="128" cy="124" r="17" fill="none" stroke="#0b0b0d" stroke-width="6"/>
       <path d="M109 124 L111 124" stroke="#0b0b0d" stroke-width="6"/><path d="M110 128 C102 146 104 150 112 150 C118 150 118 146 110 128Z" fill="#e0a98a" stroke="#8a5a40" stroke-width="2"/>
-      <path d="M72 156 C84 144 100 150 110 156 C120 150 136 144 148 156 C140 172 122 166 110 162 C98 166 80 172 72 156Z" fill="#3a2210"/>` : ''}</svg>`;
+      <path d="${bigStache}" fill="#3a2210"/>` : ''}
+    ${morph ? `<!-- Verwandlung: Schnauzerhälften wandern hoch und werden zu Augenbrauen -->
+      <g class="morph-left" style="transform-origin:91px 156px"><path d="M72 156 C84 144 100 150 110 156 C100 164 84 168 72 156Z" fill="#1a0f08"/></g>
+      <g class="morph-right" style="transform-origin:129px 156px"><path d="M110 156 C120 150 136 144 148 156 C136 168 120 164 110 156Z" fill="#1a0f08"/></g>` : ''}
+    ${damage >= 2 ? `<path class="sweat" d="M150 100 C146 110 146 116 150 118 C154 116 154 110 150 100Z" fill="#9fd3ff"/>
+      <path class="sweat" style="animation-delay:.6s" d="M70 112 C66 122 66 128 70 130 C74 128 74 122 70 112Z" fill="#9fd3ff"/>` : ''}
+    ${damage >= 1 ? `<g class="smoke"><circle cx="70" cy="40" r="10" fill="#8a8a8a" opacity=".6"/><circle cx="150" cy="60" r="8" fill="#8a8a8a" opacity=".5"/></g>` : ''}
+    ${plaster ? '<g transform="rotate(-30 132 104)"><rect x="112" y="98" width="40" height="13" rx="4" fill="#e8c9a0" stroke="#a88050" stroke-width="1.5"/><path d="M128 100 L128 109 M136 100 L136 109" stroke="#a88050" stroke-width="1.5"/></g>' : ''}</svg>`;
 }
 
 // Ronnys Sprüche je Moment. Jeder Anlass (key) bekommt einen festen Spruch, der beim Neuzeichnen nicht springt.
