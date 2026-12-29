@@ -48,7 +48,13 @@ function loadContent(file) {
     r.slots.forEach((s, si) => validateSlot(s, `Runde ${ri + 1}, Slot ${si + 1}`));
     check(!r.rule || r.rule === 'none' || RULES[r.rule], `Runde ${ri + 1}`, `unbekannte Regel "${r.rule}" (möglich: ${Object.keys(RULES).join(', ')}, none)`);
   });
-  return { title: raw.title || 'Raketen-Roulette', settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) }, rounds: raw.rounds };
+  if (raw.finale) {
+    const fin = raw.finale;
+    check(Array.isArray(fin.boss) && fin.boss.length >= 1, 'finale', 'boss braucht mindestens eine Frage');
+    fin.boss.forEach((q, i) => { check(q.type === 'trivia', `finale.boss ${i + 1}`, 'nur trivia erlaubt'); validateSlot(q, `finale.boss ${i + 1}`); });
+    if (fin.allIn) { check(fin.allIn.type === 'trivia', 'finale.allIn', 'nur trivia erlaubt'); validateSlot(fin.allIn, 'finale.allIn'); }
+  }
+  return { title: raw.title || 'Raketen-Roulette', settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) }, rounds: raw.rounds, finale: raw.finale || null };
 }
 
 module.exports = { loadContent };

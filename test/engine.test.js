@@ -169,7 +169,7 @@ test('Einloggen und wieder lösen: Einsatz und Antwort', () => {
 
 test('Höher oder tiefer: Topf wächst, kassieren, verlieren, Jackpot', () => {
   const chainContent = {
-    title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60, chainGuessSeconds: 60, chainFlipSeconds: 60, chainDecideSeconds: 60 },
+    title: 'Test', settings: { rules: false, betSeconds: 60, raiseSeconds: 60, chainGuessSeconds: 60, chainFlipSeconds: 60, chainDecideSeconds: 60 },
     rounds: [{ slots: [{ type: 'chain', text: 'Mehr oder weniger?', start: { label: 'S', value: 10 },
       steps: [{ label: 'a', value: 20 }, { label: 'b', value: 5 }, { label: 'c', value: 5 }, { label: 'd', value: 30 }] }] }],
   };
@@ -219,7 +219,7 @@ test('Höher oder tiefer: Topf wächst, kassieren, verlieren, Jackpot', () => {
 
 test('Höher oder tiefer: ohne Tipp raus, ohne Entscheidung kassiert, letztes Glied zahlt aus', () => {
   const chainContent = {
-    title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60 },
+    title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60, rules: false },
     rounds: [{ slots: [{ type: 'chain', text: '?', start: { label: 'S', value: 10 }, steps: [{ label: 'a', value: 20 }, { label: 'b', value: 40 }] }] }],
   };
   const e = new Engine(store, chainContent);
@@ -247,7 +247,7 @@ test('Höher oder tiefer: ohne Tipp raus, ohne Entscheidung kassiert, letztes Gl
 
 test('Höher oder tiefer: Bot-Teams spielen die Kette allein durch', async () => {
   const chainContent = {
-    title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60, chainGuessSeconds: 60, chainFlipSeconds: 0.05, chainDecideSeconds: 60 },
+    title: 'Test', settings: { rules: false, betSeconds: 60, raiseSeconds: 60, chainGuessSeconds: 60, chainFlipSeconds: 0.05, chainDecideSeconds: 60 },
     rounds: [{ slots: [{ type: 'chain', text: '?', start: { label: 'S', value: 10 },
       steps: [{ label: 'a', value: 20 }, { label: 'b', value: 5 }, { label: 'c', value: 8 }] }] }],
   };
@@ -264,7 +264,7 @@ test('Höher oder tiefer: Bot-Teams spielen die Kette allein durch', async () =>
 
 test('Zündschnur: weitergeben, zurückholen, Knall kostet den Halter', () => {
   const fuseContent = {
-    title: 'Test', settings: {},
+    title: 'Test', settings: { rules: false },
     rounds: [{ slots: [{ type: 'fuse', category: 'Automarken', minSeconds: 60, maxSeconds: 60, penalty: 30 }] }],
   };
   const e = new Engine(store, fuseContent);
@@ -297,7 +297,7 @@ test('Zündschnur: weitergeben, zurückholen, Knall kostet den Halter', () => {
 });
 
 test('Zündschnur: Bots geben weiter, der Timer lässt es knallen', async () => {
-  const fuseContent = { title: 'Test', settings: {}, rounds: [{ slots: [{ type: 'fuse', category: 'X', minSeconds: 0.3, maxSeconds: 0.3 }] }] };
+  const fuseContent = { title: 'Test', settings: { rules: false }, rounds: [{ slots: [{ type: 'fuse', category: 'X', minSeconds: 0.3, maxSeconds: 0.3 }] }] };
   const e = new Engine(store, fuseContent, () => {}, { botDelay: [20, 40] });
   e.control('addBot'); e.control('addBot');
   e.control('start');
@@ -352,7 +352,7 @@ test('Raketen-Roulette: Pause zwischen den Runden, Auszahlung, Verluste in den J
 });
 
 test('Raketen-Roulette: Bots setzen, Drehung endet von selbst', async () => {
-  const rc = { title: 'Test', settings: {}, rounds: [{ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] }, { slots: [{ type: 'trivia', text: 'U?', options: ['a', 'b'], correct: 0 }] }] };
+  const rc = { title: 'Test', settings: { rules: false }, rounds: [{ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] }, { slots: [{ type: 'trivia', text: 'U?', options: ['a', 'b'], correct: 0 }] }] };
   const e = new Engine(store, rc, () => {}, { botDelay: [5, 10] });
   e.control('addBot'); e.control('addBot'); e.control('addBot'); e.control('addBot');
   e.control('start');
@@ -461,5 +461,94 @@ test('Rundenregeln: zufällig ohne Wiederholung', () => {
   const seen = [];
   for (let r = 0; r < 6; r++) { seen.push(e.state.game.rule.id); e.control('next'); e.control('next'); e.control('next'); e.control('next'); }
   assert.equal(new Set(seen).size, 6);
+  e.clearTimers();
+});
+
+test('Finale: Raketen laden, Treffer mit Bonus, Ausweichen, Absturz verteilt den Schatz, All-In', () => {
+  const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b', 'c'], correct });
+  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false }, rounds: [{ slots: [Q(0)] }],
+    finale: { boss: [Q(0), Q(1), Q(2), Q(0)], allIn: Q(1) } };
+  const e = new Engine(store, fc);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  e.control('start');
+  const g = () => e.state.game;
+  const f = () => g().finale;
+  e.control('next'); e.control('next'); e.control('next'); // Runde → Zwischenstand
+  e.control('next'); // → Finale
+  assert.equal(g().step, 'finale');
+  assert.equal(f().phase, 'intro');
+  assert.equal(f().hp, 150); // Jackpot 0 → Mindestleben
+  e.control('next'); // → Raketen laden
+  e.finaleStake(a.id, 60);
+  e.finaleUnstake(a.id);
+  e.finaleStake(a.id, 80);
+  e.finaleStake(b.id, 40); // alle geladen → Frage
+  assert.equal(f().phase, 'question');
+  assert.equal(e.team(a.id).chips, 20);
+  e.finaleAnswer(b.id, 0); // Beta schneller und richtig → ×1,5
+  f().answers[b.id].at -= 1000; // gleiche Millisekunde vermeiden
+  e.finaleAnswer(a.id, 0);
+  assert.equal(f().phase, 'shot');
+  assert.equal(f().shot.hits[b.id].dmg, 60);
+  assert.equal(f().shot.hits[a.id].dmg, 80);
+  assert.equal(f().hp, 10);
+  assert.equal(e.team(a.id).chips, 100);
+  e.control('next'); // → zweite Boss-Frage
+  e.finaleStake(a.id, 30); e.finaleStake(b.id, 50);
+  e.finaleAnswer(a.id, 2); e.finaleAnswer(b.id, 1); // Alpha daneben, Beta trifft
+  assert.equal(g().jackpot, 30); // Alphas Raketen im Schatz
+  assert.equal(f().hp, 0);
+  e.control('next'); // Ronny fällt → Schatz verteilen
+  assert.equal(f().phase, 'bossEnd');
+  assert.equal(f().result.fallen, true);
+  // Schaden: Alpha 80, Beta 60 + 75 = 135 → Schatz 30 im Verhältnis 80:135
+  assert.equal(f().result.payouts[a.id] + f().result.payouts[b.id], 30);
+  assert.equal(g().jackpot, 0);
+  const ca = e.team(a.id).chips;
+  const cb = e.team(b.id).chips;
+  e.control('next'); // → All-In
+  e.finaleStake(a.id, ca); e.finaleStake(b.id, 10);
+  e.finaleAnswer(a.id, 1); e.finaleAnswer(b.id, 0);
+  assert.equal(f().phase, 'allInReveal');
+  assert.equal(e.team(a.id).chips, ca * 2);
+  assert.equal(e.team(b.id).chips, cb - 10);
+  e.control('next');
+  assert.equal(e.state.phase, 'end');
+  e.clearTimers();
+});
+
+test('Finale: Ronny überlebt und haut mit dem Schatz ab', () => {
+  const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b'], correct });
+  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0)] } };
+  const e = new Engine(store, fc);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  e.control('start');
+  e.control('next'); e.control('next'); e.control('next'); e.control('next'); e.control('next');
+  e.finaleStake(a.id, 20); e.finaleStake(b.id, 0);
+  e.finaleAnswer(a.id, 1); e.finaleAnswer(b.id, 1);
+  e.control('next');
+  const f = e.state.game.finale;
+  assert.equal(f.result.fallen, false);
+  assert.equal(f.result.treasure, 20);
+  assert.equal(e.state.game.jackpot, 0);
+  e.control('next'); // kein All-In → Ende
+  assert.equal(e.state.phase, 'end');
+  e.clearTimers();
+});
+
+test('Finale: Bots spielen mit', async () => {
+  const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b'], correct });
+  const fc = { title: 'Test', settings: { betSeconds: 60, rules: false }, rounds: [{ slots: [Q(0)] }], finale: { boss: [Q(0), Q(1)], allIn: Q(0) } };
+  const e = new Engine(store, fc, () => {}, { botDelay: [5, 10] });
+  e.control('addBot'); e.control('addBot'); e.control('addBot');
+  e.control('start');
+  for (let i = 0; i < 40 && e.state.phase !== 'end'; i++) {
+    const ph = e.state.game.finale && e.state.game.finale.phase;
+    if (!ph || ['intro', 'shot', 'bossEnd', 'allInReveal'].includes(ph) || !e.state.game.deadline) e.control('next');
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  assert.equal(e.state.phase, 'end');
   e.clearTimers();
 });

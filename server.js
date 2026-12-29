@@ -115,6 +115,16 @@ wss.on('connection', (ws, req) => {
           engine.unbet(c.teamId);
         } else if (msg.t === 'unanswer' && c.teamId) {
           engine.unanswer(c.teamId);
+        } else if (msg.t === 'finaleStake' && c.teamId) {
+          engine.finaleStake(c.teamId, msg.amount);
+        } else if (msg.t === 'finaleUnstake' && c.teamId) {
+          engine.finaleUnstake(c.teamId);
+        } else if (msg.t === 'finaleDraft' && c.teamId) {
+          engine.finaleDraft(c.teamId, msg.amount);
+        } else if (msg.t === 'finaleAnswer' && c.teamId) {
+          engine.finaleAnswer(c.teamId, msg.value);
+        } else if (msg.t === 'finaleSelect' && c.teamId) {
+          engine.finaleSelect(c.teamId, msg.value);
         } else if (msg.t === 'rouletteBet' && c.teamId) {
           engine.rouletteBet(c.teamId, msg.field, msg.amount);
         } else if (msg.t === 'rouletteClear' && c.teamId) {

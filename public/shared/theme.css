@@ -104,6 +104,21 @@ button { font: inherit; }
 .anim-boom { animation: boom .7s ease-out both; }
 /* Roulette-Rad: läuft von 0 auf die Zielstellung aus */
 @keyframes wheelspin { from { transform: rotate(0deg) } to { transform: rotate(var(--to)) } }
+/* Finale */
+@keyframes hpdrop { from { width: var(--from) } to { width: var(--to) } }
+.anim-hp { animation: hpdrop 1.2s .5s ease-out both; }
+@keyframes rockethit { 0% { transform: translateY(0) } 85% { opacity: 1 } 100% { transform: translateY(-300px) scale(.6); opacity: 0 } }
+@keyframes rocketmiss { 0% { transform: translateY(0) } 100% { transform: translate(160px, -340px) rotate(45deg); opacity: 0 } }
+.anim-rockethit { animation: rockethit .7s ease-in both; }
+.anim-rocketmiss { animation: rocketmiss .9s ease-in both; }
+@keyframes bossshake { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-14px) rotate(-3deg) } 40% { transform: translateX(12px) rotate(3deg) } 60% { transform: translateX(-8px) } 80% { transform: translateX(6px) } }
+.anim-bossshake { animation: bossshake .6s .6s ease-in-out both; }
+@keyframes bossfall { 0% { transform: none } 100% { transform: translate(160px, 260px) rotate(110deg); opacity: .5 } }
+.anim-bossfall { animation: bossfall 1.6s ease-in both; }
+@keyframes bossfly { 0% { transform: none } 20% { transform: translateY(20px) } 100% { transform: translateY(-1100px) } }
+.anim-bossfly { animation: bossfly 2.2s ease-in both; }
+@keyframes rise { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+.anim-rise { animation: rise .8s ease-out both; transform-origin: bottom; }
 @keyframes fadeup { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .anim-drop { animation: drop .6s ease-out both; }
 .anim-pop { animation: pop .6s ease-out both; }

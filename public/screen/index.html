@@ -145,7 +145,7 @@ const C = (state, t, size, cls) => chip(t, state.teams, size, cls);
 // ---------- Bausteine ----------
 function strip(state, g) {
   const sub = new Set((g && g.submitted) || []);
-  const timed = g && ['bet', 'question', 'raise', 'chain'].includes(g.step);
+  const timed = g && ['bet', 'question', 'raise', 'chain', 'finaleTimed'].includes(g.step);
   const lead = Math.max(...state.teams.map((t) => t.chips));
   const html = `<div class="strip">${state.teams.map((t) => {
     const fresh = timed && sub.has(t.id) && !lastSubmitted.has(t.id);
@@ -234,6 +234,131 @@ function resultTable(state, g) {
       <td class="num deco ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''}" style="font-size:28px">${signed(r.delta)}</td></tr>`;
   }).join('');
   return `<table class="res">${rows}</table>`;
+}
+
+// ---------- Finale „Ronny hebt ab“ ----------
+const ROCKET = (c = '#f5efe0') => `<svg width="34" height="54" viewBox="0 0 40 60"><path d="M20 2 C28 8 32 20 30 40 L10 40 C8 20 12 8 20 2Z" fill="${c}" stroke="#d4af37" stroke-width="2"/>
+  <path d="M20 2 C25 6 28 10 29 15 L11 15 C12 10 15 6 20 2Z" fill="#7a1f2b"/><path d="M10 34 L3 46 L11 42Z M30 34 L37 46 L29 42Z" fill="#d4af37"/><path d="M14 42 L20 58 L26 42Z" fill="#e8a33d"/></svg>`;
+
+function hpBar(f, animate) {
+  const pct = (v) => `${Math.max(0, (v / f.maxHp) * 100).toFixed(1)}%`;
+  // Beim Abschuss läuft der Balken vom alten auf den neuen Stand
+  const style = animate ? `--from:${pct(f.prevHp)};--to:${pct(f.hp)};width:${pct(f.hp)}` : `width:${pct(f.hp)}`;
+  return `<div style="width:100%"><div style="display:flex;justify-content:space-between" class="caps small"><span>Ronnys Leben</span><span>${fmt(f.hp)} / ${fmt(f.maxHp)}</span></div>
+    <div style="height:26px;border:2px solid var(--gold);background:#2a0d12;margin-top:6px">
+      <div class="${animate ? 'anim-hp' : ''}" style="height:100%;${style};background:linear-gradient(90deg,#9e1b2a,#e8402a)"></div></div></div>`;
+}
+
+function bossBox(g, f, { size = 300, cls = '' } = {}) {
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;width:380px">
+    <div class="${cls}">${ronny(size, cls ? '' : 'ronny-bob', { boss: true })}</div>
+    <div style="text-align:center"><div class="caps small">Ronnys Schatz</div><div class="deco shimmer" style="font-size:46px">${fmt(g.jackpot)}</div></div></div>`;
+}
+
+function finaleView(state, g) {
+  const f = g.finale;
+  const sub = new Set(f.submitted);
+  const key = `fin/${f.q}/${f.phase}`;
+  const timer = g.deadline ? `<span class="ring bigtimer"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
+  const headline = (t) => `<div class="head"><span class="caps">Finale · Ronny hebt ab${f.phase.startsWith('allIn') ? ' · All-In' : ` · Boss-Frage ${f.q} von ${f.qs}`}</span>${timer}</div><div class="rule"></div>${t}`;
+  const opts = (q, correct = null) => `<div class="options">${q.options.map((o, i) => `<div class="opt ${correct === null ? '' : i === correct ? 'right' : 'dim'}"><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></div>`).join('')}</div>`;
+  const loaded = (stakes) => `<div style="display:flex;gap:18px;flex-wrap:wrap">${state.teams.map((t) => `<div style="display:flex;align-items:center;gap:8px">${C(state, t, 34)}<span style="font-weight:700">${esc(t.name)}</span>
+    <span class="deco" style="color:var(--gold)">${fmt((stakes || {})[t.id] || 0)}</span></div>`).join('')}</div>`;
+
+  switch (f.phase) {
+    case 'intro':
+      return headline(`<div class="center" style="flex-direction:row;align-items:center;gap:60px">${bossBox(g, f, { size: 340 })}
+        <div style="flex:1;display:flex;flex-direction:column;gap:18px"><h1 class="title ${once('fin/intro', 'anim-fadeup')}" style="font-size:110px">Ronny hebt ab!</h1>
+          <div class="subtitle">Ronny hat sich den Jackpot geschnappt und will damit abhauen. Holt ihn runter!</div>
+          <div class="list">${['Vor jeder Boss-Frage ladet ihr Chips als Raketen.', 'Richtig: Treffer, Schaden = eure Chips, die Chips kommen zurück. Das schnellste Team macht ×1,5.', 'Falsch: Ronny weicht aus und schnappt sich eure Chips.', 'Fällt Ronny, wird sein Schatz nach Schaden verteilt. Überlebt er, ist der Schatz weg.']
+            .map((t) => `<div class="item" style="font-size:24px">${esc(t)}</div>`).join('')}</div>
+          ${hpBar(f, false)}</div></div>`);
+    case 'load':
+      return headline(`<div class="center" style="flex-direction:row;align-items:center;gap:60px">${bossBox(g, f)}
+        <div style="flex:1;display:flex;flex-direction:column;gap:20px"><h1 class="title" style="font-size:96px">Raketen laden!</h1>
+          <div class="subtitle">Wie viele Chips schickt ihr auf Ronny? Verdeckt am Handy.</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">${state.teams.map((t) => `<div style="display:flex;align-items:center;gap:10px;opacity:${sub.has(t.id) ? 1 : .45}">
+            ${C(state, t, 44, sub.has(t.id) ? once(`${key}/${t.id}`, 'anim-drop') : '')}<span style="font-size:24px;font-weight:700">${esc(t.name)}</span>${sub.has(t.id) ? ROCKET() : ''}</div>`).join('')}</div>
+          ${hpBar(f, false)}</div></div>`);
+    case 'question':
+    case 'allInQuestion':
+      return headline(`<div style="display:flex;gap:40px;align-items:flex-start;flex:1;min-height:0">
+        <div style="flex:1;display:flex;flex-direction:column;gap:18px"><div class="question">${esc(f.question.text)}</div>${opts(f.question)}
+          <div class="caps small">${f.phase === 'allInQuestion' ? 'Gesetzt' : 'Geladene Raketen'}</div>${loaded(f.phase === 'allInQuestion' ? f.allInStakes : f.stakes)}</div>
+        ${f.phase === 'question' ? `<div style="width:300px;display:flex;flex-direction:column;gap:12px;align-items:center">${ronny(220, 'ronny-bob', { boss: true })}${hpBar(f, false)}</div>` : ''}</div>`);
+    case 'shot': {
+      const s = f.shot;
+      const anyHit = Object.values(s.hits).some((h) => h.dmg > 0);
+      const rockets = state.teams.map((t) => {
+        const h = s.hits[t.id];
+        if (!h || !h.fired) return `<div style="width:120px;text-align:center" class="small">${esc(t.name)}<br>keine Raketen</div>`;
+        return `<div style="width:120px;display:flex;flex-direction:column;align-items:center;gap:6px">
+          <div class="${once(`${key}/r/${t.id}`, h.correct ? 'anim-rockethit' : 'anim-rocketmiss')}" style="animation-delay:${0.15 * t.id}s">${h.correct ? ROCKET() : ROCKET('#8a8a8a')}</div>
+          ${C(state, t, 40)}<span class="${h.correct ? 'plus' : 'minus'}" style="font-weight:700">${h.correct ? `${h.crit ? '★ ' : ''}−${fmt(h.dmg)}` : 'daneben'}</span></div>`;
+      }).join('');
+      return headline(`<div style="display:flex;gap:40px;align-items:center;flex:1;min-height:0">
+        <div style="flex:1;display:flex;flex-direction:column;gap:14px"><div class="question" style="font-size:34px">${esc(f.question.text)}</div>${opts(f.question, s.correct)}
+          <div style="display:flex;gap:16px;justify-content:center;margin-top:10px">${rockets}</div></div>
+        <div style="width:380px;display:flex;flex-direction:column;gap:14px;align-items:center">
+          <div class="${anyHit ? once(`${key}/shake`, 'anim-bossshake') : ''}">${ronny(260, '', { boss: true })}</div>${hpBar(f, !!once(`${key}/hp`, 'x'))}
+          <div class="small">${anyHit ? '★ = schnellstes richtiges Team, Schaden ×1,5' : 'Ronny ist ausgewichen!'}</div></div></div>`);
+    }
+    case 'bossEnd': {
+      const r = f.result;
+      const total = Object.values(r.damage).reduce((a, b) => a + b, 0) || 1;
+      const rows = state.teams.slice().sort((a, b) => (r.damage[b.id] || 0) - (r.damage[a.id] || 0)).map((t) => `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td>
+        <td class="num">${fmt(r.damage[t.id] || 0)} Schaden</td><td class="num small">${Math.round(((r.damage[t.id] || 0) / total) * 100)} %</td>
+        ${r.fallen ? `<td class="num deco plus" style="font-size:30px">+${fmt(r.payouts[t.id] || 0)}</td>` : ''}</tr>`).join('');
+      return headline(`<div style="display:flex;gap:50px;align-items:center;flex:1;min-height:0">
+        <div style="width:380px;display:flex;justify-content:center;position:relative">
+          <div class="${once(`${key}/end`, r.fallen ? 'anim-bossfall' : 'anim-bossfly')}">${ronny(320, '', { boss: !r.fallen })}</div>
+          ${r.fallen && once(`${key}/fw`, 'x') ? firework(420) : ''}</div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:18px">
+          <h1 class="title" style="font-size:84px">${r.fallen ? 'Ronny ist gefallen!' : 'Ronny ist abgehauen!'}</h1>
+          <div class="subtitle">${r.fallen ? `Sein Schatz von ${fmt(r.treasure)} Chips wird nach Schaden verteilt.` : `Mit ${fmt(r.treasure)} Chips im Gepäck. Der Schatz ist weg.`}</div>
+          <table class="res">${rows}</table></div></div>`);
+    }
+    case 'allInBet':
+      return headline(`<div class="center" style="flex-direction:row;align-items:center;gap:60px">
+        <div style="flex:1;display:flex;flex-direction:column;gap:20px"><h1 class="title ${once('fin/allin', 'anim-fadeup')}" style="font-size:150px">All-In!</h1>
+          <div class="subtitle" style="max-width:900px">Die letzte Frage. Setzt verdeckt so viel ihr wollt: richtig verdoppelt den Einsatz, falsch ist er weg.</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">${state.teams.map((t) => `<div style="display:flex;align-items:center;gap:10px;opacity:${sub.has(t.id) ? 1 : .45}">${C(state, t, 44, sub.has(t.id) ? once(`${key}/${t.id}`, 'anim-drop') : '')}
+            <span style="font-size:24px;font-weight:700">${esc(t.name)}</span></div>`).join('')}</div></div>
+        ${ronnyBox('Alles oder nichts, meine Damen und Herren. Mein Lieblingsmoment.', 280)}</div>`);
+    case 'allInReveal': {
+      const a = f.allIn;
+      const rows = state.teams.map((t) => {
+        const r = a.teams[t.id];
+        return `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td><td>${r.answer === null ? '–' : LETTERS[r.answer]}</td>
+          <td class="num small">gesetzt ${fmt(r.stake)}</td><td class="num deco ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''}" style="font-size:30px">${signed(r.delta)}</td></tr>`;
+      }).join('');
+      return headline(`<div class="question" style="font-size:36px">${esc(f.question.text)}</div>${opts(f.question, a.correct)}<table class="res">${rows}</table>`);
+    }
+  }
+  return headline('');
+}
+
+// Siegerehrung: Podest für die ersten drei, darunter der Rest
+function ceremony(state) {
+  const sorted = state.teams.slice().sort((a, b) => b.chips - a.chips);
+  const rank = (t) => 1 + sorted.filter((o) => o.chips > t.chips).length;
+  const podium = [sorted[1], sorted[0], sorted[2]].map((t, i) => {
+    if (!t) return '<div style="width:300px"></div>';
+    const r = rank(t);
+    const h = r === 1 ? 300 : r === 2 ? 210 : 150;
+    const delay = [0.6, 1.2, 0][i];
+    return `<div style="width:300px;display:flex;flex-direction:column;align-items:center;gap:12px">
+      <div style="position:relative">${C(state, t, r === 1 ? 130 : 96, once(`pod/c/${t.id}`, 'anim-drop'))}${r === 1 && once('pod/sp', 'x') ? sparks(18, 160) : ''}</div>
+      <div style="font-size:${r === 1 ? 40 : 30}px;font-weight:700;text-align:center">${esc(t.name)}</div><div class="deco" style="color:var(--gold);font-size:30px">${fmt(t.chips)}</div>
+      <div class="${once(`pod/p/${t.id}`, 'anim-rise')}" style="animation-delay:${delay}s;width:100%;height:${h}px;background:${r === 1 ? 'var(--gold)' : 'var(--ivory)'};color:var(--bg);
+        display:flex;align-items:flex-start;justify-content:center;padding-top:14px;font-family:var(--font-display);font-size:${r === 1 ? 90 : 64}px;border:3px solid var(--gold)">${r}</div></div>`;
+  }).join('');
+  const rest = sorted.slice(3).map((t) => `<span style="display:flex;align-items:center;gap:8px">${rank(t)}. ${C(state, t, 30)} ${esc(t.name)} <b class="chip-count">${fmt(t.chips)}</b></span>`).join('');
+  return table(`<div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div class="caps" style="color:var(--gold-soft);font-size:20px">Siegerehrung</div><h1 class="title" style="font-size:70px">Prosit Neujahr!</h1></div>
+      ${ronnyBox(ronnyLine('end', 1), 200)}</div>
+    <div style="flex:1;display:flex;align-items:flex-end;justify-content:center;gap:24px;padding-bottom:6px">${podium}</div>
+    ${rest ? `<div style="display:flex;gap:30px;justify-content:center;font-size:22px">${rest}</div>` : ''}`);
 }
 
 // ---------- Raketen-Roulette ----------
@@ -416,12 +541,7 @@ function render(state) {
     return;
   }
   if (state.phase === 'end') {
-    const w = state.teams.slice().sort((a, b) => b.chips - a.chips)[0];
-    view.innerHTML = table(`<div class="center" style="align-items:center;text-align:center;gap:20px">
-      <div class="caps" style="color:var(--gold-soft);font-size:20px">Und der Gewinner ist</div>
-      <div style="position:relative">${w ? C(state, w, 150, once('endchip', 'anim-pop')) : ''}${once('endsparks', 'x') ? sparks(18, 180) : ''}</div>
-      <h1 class="title">${w ? esc(w.name) : ''}</h1>
-      <div style="width:900px">${ranking(state, 30)}</div></div>`);
+    view.innerHTML = ceremony(state);
     return;
   }
   if (!g) return;
@@ -469,6 +589,9 @@ function render(state) {
       break;
     case 'roulette':
       view.innerHTML = table(rouletteView(state, g)) + strip(state, g);
+      return;
+    case 'finale':
+      view.innerHTML = table(finaleView(state, g)) + strip(state, { ...g, step: 'finaleTimed', submitted: g.finale.submitted });
       return;
     case 'fuse':
       body = fuseView(state, g);
