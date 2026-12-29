@@ -222,8 +222,8 @@ function render(state) {
       .concat(Array.from({ length: slots - state.teams.length }, () => '<div class="team empty">Freier Platz</div>'));
     view.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:flex-start">
-        <div><div class="caps" style="color:var(--gold);font-size:18px">Silvester · Casino-Abend</div><h1 class="title">Raketen-Roulette</h1></div>
-        <div class="bubble" style="font-size:20px;max-width:440px">„${esc(ronnyLine('lobby', state.teams.length))}“</div>
+        <div><div class="caps" style="color:var(--gold);font-size:18px">Silvester · Casino-Abend</div><h1 class="title" style="font-size:82px;white-space:nowrap">Raketen-Roulette</h1></div>
+        <div style="display:flex;align-items:flex-end;gap:16px"><div class="bubble" style="font-size:20px;max-width:420px;margin-bottom:70px">„${esc(ronnyLine('lobby', state.teams.length))}“</div>${ronny(190)}</div>
       </div>
       <div class="lobby">
         <div><div class="qr"><img src="/qr.svg" alt="QR-Code zum Beitreten"></div><div class="url">${esc(joinUrl)}</div></div>
