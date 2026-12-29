@@ -48,6 +48,7 @@ export function esc(s) {
 // Der Server schickt seine Uhrzeit mit, damit Countdowns auf allen Geräten gleich laufen.
 let clockOffset = 0;
 export function syncClock(serverNow) { if (serverNow) clockOffset = serverNow - Date.now(); }
+export const serverNow = () => Date.now() + clockOffset;
 export function secondsLeft(deadline) {
   return deadline ? Math.max(0, Math.ceil((deadline - (Date.now() + clockOffset)) / 1000)) : null;
 }
@@ -57,6 +58,21 @@ setInterval(() => {
     const s = secondsLeft(Number(el.dataset.deadline));
     el.textContent = s;
     el.classList.toggle('hot', s <= 5);
+  });
+  // Zündschnur: Lunte brennt herunter, Böller pulsiert schneller (nur ungefähr, der Knall bleibt geheim)
+  document.querySelectorAll('[data-fuse-start]').forEach((el) => {
+    const p = Math.min(1, Math.max(0, (serverNow() - Number(el.dataset.fuseStart)) / (Number(el.dataset.fuseMax) * 1000)));
+    const lunte = el.querySelector('.lunte');
+    const spark = el.querySelector('.lunte-spark');
+    if (lunte && spark) {
+      const len = lunte.getTotalLength();
+      const left = len * (1 - 0.85 * p);
+      lunte.style.strokeDasharray = `${left} ${len}`;
+      const pt = lunte.getPointAtLength(left);
+      spark.setAttribute('transform', `translate(${pt.x} ${pt.y})`);
+    }
+    const pulse = el.querySelector('.boeller-pulse');
+    if (pulse) pulse.style.animationDuration = `${(0.9 - 0.7 * p).toFixed(2)}s`;
   });
 }, 250);
 
