@@ -109,6 +109,21 @@
   .ronnybox { display: flex; align-items: flex-end; gap: 18px; }
   .ronnybox .bubble { font-size: 22px; max-width: 420px; margin-bottom: 120px; }
 
+  /* Schwarzmarkt */
+  .coat { flex: 1; background: repeating-linear-gradient(135deg, #5e1721 0 18px, #6c1b27 18px 36px); border: 3px solid var(--gold); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .coat.left { clip-path: polygon(0 0, 100% 6%, 100% 94%, 0 100%); padding-right: 30px; }
+  .coat.right { clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 94%); padding-left: 30px; }
+  .ware { position: relative; background: var(--ivory); color: var(--bg); border-radius: 8px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; border: 2px solid var(--gold); }
+  .ware .ic { font-size: 40px; width: 52px; text-align: center; }
+  .ware .lb { font-weight: 800; font-size: 22px; }
+  .ware .kd { font-size: 13px; letter-spacing: .15em; text-transform: uppercase; color: var(--burgundy); font-weight: 700; }
+  .ware .pr { margin-left: auto; font-family: var(--font-display); font-size: 30px; color: var(--burgundy); }
+  .ware.sold { opacity: .55; }
+  .ware .stamp { position: absolute; right: 70px; top: 50%; transform: translateY(-50%) rotate(-10deg); border: 3px solid #9e1b2a; color: #9e1b2a; font-weight: 900; font-size: 20px; padding: 2px 14px; letter-spacing: .1em; background: rgba(245,239,224,.85); }
+  .announce { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 16px; background: var(--bg); border: 3px solid var(--gold);
+    padding: 14px 26px; font-size: 30px; font-weight: 700; box-shadow: 0 12px 40px rgba(0,0,0,.6); animation: annIn 7s ease both; max-width: 1300px; }
+  @keyframes annIn { 0% { opacity: 0; transform: translate(-50%, -40px) } 8% { opacity: 1; transform: translate(-50%, 0) } 88% { opacity: 1 } 100% { opacity: 0 } }
+
   /* Ronnys Rundenregel */
   .rulebadge { border: 1px solid var(--gold); color: var(--gold); padding: 6px 14px; font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .rulecard { width: 520px; background: var(--ivory); color: var(--bg); border-radius: 14px; padding: 22px 28px; border: 3px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
@@ -126,7 +141,7 @@
 </div>
 <script type="module">
 import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses } from '/shared/net.js';
-import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, resetOnce, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
+import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
 const view = document.getElementById('view');
 let joinUrl = '';
@@ -149,8 +164,8 @@ function strip(state, g) {
   const lead = Math.max(...state.teams.map((t) => t.chips));
   const html = `<div class="strip">${state.teams.map((t) => {
     const fresh = timed && sub.has(t.id) && !lastSubmitted.has(t.id);
-    return `<div class="t ${t.chips === lead ? 'lead' : ''}">${C(state, t, 42)}<span class="n">${esc(t.name)}</span>
-      <span class="chip-count">${fmt(t.chips)}</span>${timed && sub.has(t.id) ? `<span class="ok">${C(state, t, 30, fresh ? 'anim-drop' : '')}</span>` : ''}</div>`;
+    return `<div class="t ${t.chips === lead && !t.hideChips ? 'lead' : ''}">${C(state, t, 42)}<span class="n">${esc(t.name)}</span>
+      <span class="chip-count">${t.hideChips ? '?' : fmt(t.chips)}</span>${timed && sub.has(t.id) ? `<span class="ok">${C(state, t, 30, fresh ? 'anim-drop' : '')}</span>` : ''}</div>`;
   }).join('')}</div>`;
   lastSubmitted = timed ? sub : new Set();
   return html;
@@ -234,6 +249,39 @@ function resultTable(state, g) {
       <td class="num deco ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''}" style="font-size:28px">${signed(r.delta)}</td></tr>`;
   }).join('');
   return `<table class="res">${rows}</table>`;
+}
+
+// ---------- Schwarzmarkt ----------
+function ware(o) {
+  const i = ITEM_INFO[o.item] || { icon: '?', label: o.item, kind: '' };
+  return `<div class="ware ${o.sold ? 'sold' : ''}"><span class="ic">${i.icon}</span><div><div class="kd">${esc(i.kind)}</div><div class="lb">${esc(i.label)}</div></div>
+    <span class="pr">${fmt(o.price)}</span>${o.sold ? `<span class="stamp ${once(`sold/${o.id}`, 'anim-pop')}">VERKAUFT</span>` : ''}</div>`;
+}
+function marketView(state, g) {
+  const offer = g.market.offer;
+  const half = Math.ceil(offer.length / 2);
+  const timer = g.deadline ? `<span class="ring bigtimer"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
+  return `<div class="head"><span class="caps">Pause · Schwarzmarkt</span><span style="display:flex;gap:30px;align-items:center">
+      <span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span>${timer}</span></div><div class="rule"></div>
+    <div style="display:flex;align-items:center;gap:0;flex:1;min-height:0">
+      <div class="coat left">${offer.slice(0, half).map(ware).join('')}</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:330px">
+        <div class="bubble" style="font-size:20px;text-align:center">„Psst. Ich bin auf keinen Fall Ronny. Ich hab da was für euch …“</div>
+        ${ronny(330, 'ronny-bob', { dealer: true })}</div>
+      <div class="coat right">${offer.slice(half).map(ware).join('')}</div></div>
+    <div class="small" style="text-align:center">Kaufen am Handy · jedes Teil nur einmal · wer zuerst kommt · höchstens 2 Käufe pro Team · niemand sieht, wer was hat</div>`;
+}
+// Ansage des Dealers (Sabotage): eigenes Element über der Ansicht, übersteht das Neuzeichnen, verschwindet nach 7 s
+let lastAnnounce = null;
+function showAnnounce(g) {
+  const a = g && g.announce;
+  if (!a || a.id === lastAnnounce || Date.now() - a.at > 7000) return;
+  lastAnnounce = a.id;
+  const el = document.createElement('div');
+  el.className = 'announce';
+  el.innerHTML = `${ronny(70, '', { dealer: true })}<span>${esc(a.text)}</span>`;
+  view.parentNode.appendChild(el);
+  setTimeout(() => el.remove(), 7000);
 }
 
 // ---------- Finale „Ronny hebt ab“ ----------
@@ -587,6 +635,10 @@ function render(state) {
     case 'chain':
       body = chainView(state, g);
       break;
+    case 'market':
+      // Kontostände im Markt verdeckt, sonst sieht man sofort, wer kauft
+      view.innerHTML = table(marketView(state, g)) + strip({ ...state, teams: state.teams.map((t) => ({ ...t, hideChips: true })) }, g);
+      return;
     case 'roulette':
       view.innerHTML = table(rouletteView(state, g)) + strip(state, g);
       return;
@@ -642,6 +694,7 @@ const net = connect('screen', {
       const ep = msg.state.game ? msg.state.game.epoch : 0;
       if (ep !== epoch) { epoch = ep; resetOnce(); }
       render(msg.state);
+      showAnnounce(msg.state.game);
       updateFuses(); // Lunte sofort auf den richtigen Stand, nicht erst beim nächsten Tick
     }
   },

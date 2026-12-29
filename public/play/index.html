@@ -66,6 +66,20 @@
   .rf { position: relative; padding: 11px 2px; border: 1px solid var(--gold-dim); color: var(--ivory); background: var(--surface); font-weight: 700; font-size: 15px; border-radius: 4px; }
   .rnums .rf { padding: 9px 0; font-size: 15px; }
   .rf .amt { position: absolute; right: -4px; top: -7px; background: var(--gold); color: var(--bg); border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 800; }
+  /* Schwarzmarkt und Taschen */
+  .bag { margin-left: auto; margin-right: 8px; background: var(--surface); border: 1px solid var(--gold); color: var(--gold); border-radius: 18px; padding: 6px 12px; font-weight: 800; font-size: 15px; }
+  .ware { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--gold-dim); padding: 10px 12px; }
+  .ware .ic { font-size: 30px; width: 40px; text-align: center; }
+  .ware .lb { font-weight: 800; }
+  .ware .tx { font-size: 13px; color: var(--text-muted); }
+  .ware .buy { margin-left: auto; white-space: nowrap; padding: 10px 12px; }
+  .ware.sold { opacity: .45; }
+  .invpanel { position: fixed; inset: 0; background: rgba(11,11,13,.96); z-index: 50; padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+  .gone { opacity: .18; text-decoration: line-through; }
+  .qwrap { position: relative; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .qwrap.fog > * { filter: blur(9px); }
+  .scratch { position: absolute; inset: -6px; z-index: 5; touch-action: none; border-radius: 6px; }
+  .spycard { border: 1px dashed var(--gold); padding: 8px 12px; font-size: 14px; }
   .btn.locked { background: transparent; color: var(--good); border: 1px solid var(--good); }
   .sbtn:disabled, .pchip:disabled, .choice:disabled, .input:disabled { opacity: .4; }
   .choice.on:disabled { opacity: 1; }
@@ -76,8 +90,8 @@
 <span class="status"><span id="dot" class="dot"></span></span>
 <div id="rotate">📱 Bitte das Handy hochkant halten.</div>
 <script type="module">
-import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses } from '/shared/net.js';
-import { chip, ronny, sparks, once, towerFor, boeller, firework, resetOnce, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
+import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
+import { chip, ronny, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
 const TOKEN_KEY = 'nyg_token';
 // Testmodus (/play?test): Jeder Tab merkt sich sein eigenes Team, ohne App-Pflicht
@@ -132,10 +146,14 @@ const C = (t, size, cls) => chip(t, state.teams, size, cls);
 
 function top(g) {
   const t = state.teams.find((x) => x.id === me.team.id) || me.team;
-  const timer = g && g.deadline ? `<span class="ring"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
+  // Eigene Frist (Zeitdieb/Zeitplus) geht vor
+  const dl = me.market && me.market.deadline ? me.market.deadline : g && g.deadline;
+  const timer = dl ? `<span class="ring"><span class="timer" data-deadline="${dl}">${secondsLeft(dl)}</span></span>` : '';
+  const inv = me.market ? me.market.inv : [];
+  const bag = g && (inv.length || g.step === 'market') ? `<button class="bag" id="bagBtn">Taschen ${inv.length}</button>` : '';
   return `<div class="top">${C(t, 46)}<div><div class="name">${esc(t.name)}</div>
     <div class="chip-count">${fmt(me.team.chips)} Chips</div>
-    ${g && g.rule && g.rule.id && g.step !== 'roundIntro' ? `<div class="muted" style="font-size:12px">Regel: ${esc(g.rule.label)}</div>` : ''}</div>${timer}</div>`;
+    ${g && g.rule && g.rule.id && g.step !== 'roundIntro' ? `<div class="muted" style="font-size:12px">Regel: ${esc(g.rule.label)}</div>` : ''}</div>${bag}${timer}</div>`;
 }
 
 function draw() {
@@ -182,6 +200,7 @@ function draw() {
 
   let body = '';
   switch (g.step) {
+    case 'market': body = shopView(g); break;
     case 'roulette': body = rouletteView(g); break;
     case 'finale': body = finaleView(g); break;
     case 'roundIntro':
@@ -202,8 +221,117 @@ function draw() {
     case 'fuse': body = fuseView(g); break;
     case 'reveal': body = g.type === 'chain' ? chainRevealView(g) : g.type === 'fuse' ? fuseRevealView(g) : revealView(g); break;
   }
-  view.innerHTML = top(g) + err + body;
+  const spy = me.market && me.market.spy ? spyCard(me.market.spy) : '';
+  view.innerHTML = top(g) + err + spy + body + (invOpen ? invPanel(g) : '');
   bind(g);
+  fxAfterDraw(g);
+}
+
+// ---------- Schwarzmarkt: Shop, Taschen, Wirkungen ----------
+let invOpen = false;
+let invPick = null; // Item, für das gerade ein Ziel gewählt wird
+function teamName(id) { const t = state.teams.find((x) => x.id === id); return t ? t.name : '?'; }
+
+function shopView(g) {
+  const m = me.market;
+  const offer = g.market.offer;
+  return `<div style="display:flex;align-items:center;gap:12px">${ronny(90, 'ronny-bob', { dealer: true })}
+      <div><p class="big" style="margin:0"><b>Psst …</b> Ich bin auf keinen Fall Ronny.</p><p class="muted" style="margin:4px 0 0">Noch ${m.buysLeft} ${m.buysLeft === 1 ? 'Kauf' : 'Käufe'} · Taschen ${m.inv.length}/${m.maxInv}</p></div></div>
+    ${offer.map((o) => {
+      const i = ITEM_INFO[o.item];
+      const can = !o.sold && m.buysLeft > 0 && m.inv.length < m.maxInv && me.team.chips >= o.price;
+      return `<div class="ware ${o.sold ? 'sold' : ''}"><span class="ic">${i.icon}</span><div><div class="lb">${esc(i.label)} <span class="muted" style="font-weight:400;font-size:12px">${esc(i.kind)}</span></div>
+        <div class="tx">${esc(i.text)}</div></div><button class="btn buy" data-buy="${o.id}" ${can ? '' : 'disabled'}>${o.sold ? 'weg' : `${fmt(o.price)}`}</button></div>`;
+    }).join('')}
+    <p class="muted" style="margin:0">Jedes Teil gibt es nur einmal. Niemand sieht, was ihr kauft.</p>`;
+}
+
+function invPanel(g) {
+  const inv = me.market.inv;
+  const others = state.teams.filter((t) => t.id !== me.team.id);
+  const rows = inv.map((x) => {
+    const i = ITEM_INFO[x.item];
+    let action = i.passive ? '<span class="muted">wirkt automatisch</span>' : `<button class="btn" data-use="${x.uid}" style="padding:10px 14px">Einsetzen</button>`;
+    if (invPick === x.uid) action = `<div style="display:flex;flex-wrap:wrap;gap:6px">${others.map((t) => `<button class="btn secondary" data-useto="${t.id}" data-useon="${x.uid}" style="padding:8px 10px">${esc(t.name)}</button>`).join('')}</div>`;
+    return `<div class="ware" style="flex-wrap:wrap"><span class="ic">${i.icon}</span><div style="flex:1;min-width:150px"><div class="lb">${esc(i.label)}</div><div class="tx">${esc(i.text)}</div></div>${action}</div>`;
+  }).join('');
+  return `<div class="invpanel"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Eure Taschen</h2>
+      <button class="btn secondary" id="bagClose" style="padding:8px 14px">Schließen</button></div>
+    ${error ? `<div class="error">${esc(error)}</div>` : ''}
+    ${rows || '<p class="muted">Noch leer. Der Dealer verkauft in jeder Pause.</p>'}
+    <p class="muted" style="margin:0">Sabotagen wirken bei der nächsten Frage des Ziels. Hat das Ziel einen Spiegel, trifft es euch, und alle sehen es.</p></div>`;
+}
+
+function spyCard(s) {
+  const n = esc(teamName(s.target));
+  const i = s.info;
+  let text = `${n}: noch nichts.`;
+  if (i.answer !== undefined && g0().question) text = `${n} hat ${i.locked ? 'eingeloggt' : 'ausgewählt'}: <b>${esc(formatAnswer(g0(), i.answer))}</b>`;
+  else if (i.bet !== undefined && i.raise !== undefined) text = `${n}: Einsatz ${fmt(i.bet)}, ${i.raise ? { stay: 'bleibt', double: 'verdoppelt', fold: 'steigt aus' }[i.raise] : 'noch unentschlossen'}`;
+  else if (i.bet !== undefined) text = `${n} setzt <b>${fmt(i.bet)}</b>${i.side ? ` und wettet auf ${esc(teamName(i.side.target))} „${i.side.pick === 'right' ? 'richtig' : 'falsch'}“` : ''}${i.locked ? '' : ' (noch nicht eingeloggt)'}`;
+  return `<div class="spycard">🕵️ Spion: ${text}</div>`;
+}
+const g0 = () => state.game;
+
+// Nebel, Wackelpudding und Rubbellos auf der Frage
+let fxTimer = null;
+let scratchMemo = { key: null, points: [], done: false };
+function jellyOrder(n) {
+  // alle 1,4 s eine neue, aber für alle Neuzeichnungen gleiche Reihenfolge
+  let seed = Math.floor(serverNow() / 1400) * 9301 + 49297;
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { seed = (seed * 9301 + 49297) % 233280; const j = Math.floor((seed / 233280) * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  return order;
+}
+function fxAfterDraw(g) {
+  clearTimeout(fxTimer);
+  const fx = me.market && me.market.fx;
+  const qw = document.getElementById('qwrap');
+  if (!fx || !qw || g.step !== 'question') return;
+  const now = serverNow();
+  if (fx.fogUntil && now < fx.fogUntil) fxTimer = setTimeout(render, fx.fogUntil - now + 30);
+  else if (fx.jelly && (me.answer === null || me.answer === undefined)) fxTimer = setTimeout(render, 1400 - (now % 1400) + 20);
+  const key = `${g.round}/${g.slot}`;
+  if (scratchMemo.key !== key) scratchMemo = { key, points: [], done: false };
+  if (fx.scratch && !scratchMemo.done) addScratch(qw);
+}
+function addScratch(qw) {
+  const c = document.createElement('canvas');
+  c.className = 'scratch';
+  qw.appendChild(c);
+  // Größe der ganzen Frage (inkl. Antworten) nehmen, nicht die Standardgröße der Canvas
+  const r = qw.getBoundingClientRect();
+  c.width = Math.round(r.width + 12); c.height = Math.round(r.height + 12);
+  c.style.width = `${c.width}px`; c.style.height = `${c.height}px`;
+  const ctx = c.getContext('2d');
+  const grd = ctx.createLinearGradient(0, 0, c.width, c.height);
+  grd.addColorStop(0, '#b8922a'); grd.addColorStop(0.5, '#e9cf75'); grd.addColorStop(1, '#a8841f');
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#5e1721'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Rubbellos vom Dealer', c.width / 2, c.height / 2 - 14); ctx.font = '18px sans-serif'; ctx.fillText('Freirubbeln!', c.width / 2, c.height / 2 + 16);
+  ctx.globalCompositeOperation = 'destination-out';
+  const dot = (x, y) => { ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill(); };
+  scratchMemo.points.forEach(([x, y]) => dot(x * c.width, y * c.height));
+  let moves = 0;
+  const check = () => {
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    let clear = 0;
+    for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
+    if (clear / (d.length / 64) > 0.55) { scratchMemo.done = true; c.remove(); }
+  };
+  const rub = (e) => {
+    e.preventDefault();
+    const b = c.getBoundingClientRect();
+    for (const p of e.touches ? [...e.touches] : [e]) {
+      const x = p.clientX - b.left, y = p.clientY - b.top;
+      dot(x, y);
+      scratchMemo.points.push([x / c.width, y / c.height]);
+    }
+    if (++moves % 8 === 0) check();
+  };
+  c.addEventListener('touchmove', rub, { passive: false });
+  c.addEventListener('touchstart', rub, { passive: false });
+  c.addEventListener('mousemove', (e) => { if (e.buttons) rub(e); });
 }
 
 // ---------- Wetten ----------
@@ -261,11 +389,16 @@ function questionView(g) {
   const q = g.question;
   const d = draftFor(g);
   const answered = me.answer !== null && me.answer !== undefined;
+  const fx = (me.market && me.market.fx) || {};
+  const fogged = fx.fogUntil && serverNow() < fx.fogUntil;
+  const wrap = (html) => `<div class="qwrap ${fogged ? 'fog' : ''}" id="qwrap">${html}</div>`;
   const head = `<p class="muted" style="margin:0">${esc(g.category)}</p><div class="big" style="font-weight:700">${esc(q.text)}</div>`;
   if (g.type === 'trivia') {
     const sel = answered ? me.answer : d.opt;
-    return head + q.options.map((o, i) => `<button class="choice ans ${sel === i ? 'on' : ''}" data-opt="${i}" ${answered ? 'disabled' : ''}>
-      <span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')
+    const gone = (me.market && me.market.fifty) || [];
+    const order = fx.jelly && !answered ? jellyOrder(q.options.length) : q.options.map((_, i) => i);
+    return wrap(head + order.map((i) => [q.options[i], i]).map(([o, i]) => `<button class="choice ans ${sel === i ? 'on' : ''} ${gone.includes(i) ? 'gone' : ''}" data-opt="${i}" ${answered || gone.includes(i) ? 'disabled' : ''}>
+      <span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join(''))
       + '<div class="grow"></div>'
       + (answered ? '<p class="muted" style="margin:0">Bei Speed-Trivia ist die Abgabe endgültig.</p><button class="btn full locked" disabled>✓ Abgegeben</button>'
         : `<p class="muted" style="margin:0">Schnell abgeben bringt mehr Chips. Ausgewählt, aber nicht abgegeben, zählt bei Zeitablauf als langsamste Antwort.</p>
@@ -275,21 +408,22 @@ function questionView(g) {
   const btn = `<button class="btn full ${answered ? 'locked' : ''}" id="sendAns">${answered ? '✓ Abgegeben · zum Ändern tippen' : 'Abgeben'}</button>`;
   const hint = answered ? '' : '<p class="muted" style="margin:0">Nicht abgegeben? Bei Zeitablauf zählt, was hier ausgewählt ist.</p>';
   if (g.type === 'estimate') {
-    return `${head}<input id="est" class="input" inputmode="decimal" ${dis} ${answered ? `value="${esc(me.answer)}"` : ''} placeholder="Zahl${q.unit ? ` in ${esc(q.unit)}` : ''}" style="font-size:28px;text-align:center">
-      <div class="grow"></div>${hint}${btn}`;
+    return wrap(`${head}<input id="est" class="input" inputmode="decimal" ${dis} ${answered ? `value="${esc(me.answer)}"` : ''} placeholder="Zahl${q.unit ? ` in ${esc(q.unit)}` : ''}" style="font-size:28px;text-align:center">`)
+      + `<div class="grow"></div>${hint}${btn}`;
   }
   if (g.type === 'timeline') {
     const m = answered ? me.answer : d.month;
-    return `${head}<div class="months">${q.months.map((mm, i) => `<button class="choice ${m === i + 1 ? 'on' : ''}" data-month="${i + 1}" ${dis}>${esc(mm.slice(0, 3))}</button>`).join('')}</div>
-      <div class="grow"></div>${hint}${btn}`;
+    const order = fx.jelly && !answered ? jellyOrder(q.months.length) : q.months.map((_, i) => i);
+    return wrap(`${head}<div class="months">${order.map((i) => `<button class="choice ${m === i + 1 ? 'on' : ''}" data-month="${i + 1}" ${dis}>${esc(q.months[i].slice(0, 3))}</button>`).join('')}</div>`)
+      + `<div class="grow"></div>${hint}${btn}`;
   }
   if (g.type === 'sort') {
     if (answered) d.sort = me.answer.slice();
     if (!d.sort) d.sort = Array.isArray(me.selection) ? me.selection.slice() : q.items.map((it) => it.id);
     const label = (id) => q.items.find((it) => it.id === id).label;
-    return `${head}<p class="muted" style="margin:0">Oben = zuerst</p>${d.sort.map((id, i) => `<div class="sortrow"><span class="lbl">${i + 1}. ${esc(label(id))}</span>
-      <button class="sbtn" data-up="${i}" ${i === 0 || answered ? 'disabled' : ''}>▲</button><button class="sbtn" data-down="${i}" ${i === d.sort.length - 1 || answered ? 'disabled' : ''}>▼</button></div>`).join('')}
-      <div class="grow"></div>${hint}${btn}`;
+    return wrap(`${head}<p class="muted" style="margin:0">Oben = zuerst</p>${d.sort.map((id, i) => `<div class="sortrow"><span class="lbl">${i + 1}. ${esc(label(id))}</span>
+      <button class="sbtn" data-up="${i}" ${i === 0 || answered ? 'disabled' : ''}>▲</button><button class="sbtn" data-down="${i}" ${i === d.sort.length - 1 || answered ? 'disabled' : ''}>▼</button></div>`).join('')}`)
+      + `<div class="grow"></div>${hint}${btn}`;
   }
   return head;
 }
@@ -565,6 +699,18 @@ function bind(g) {
   $$('[data-fopt]', (el) => { const fd = finSel(g); fd.opt = Number(el.dataset.fopt); net.send({ t: 'finaleSelect', value: fd.opt }); render(); });
   const fa = document.getElementById('finAns');
   if (fa) fa.onclick = () => { error = ''; const fd = finSel(g); if (fd.opt !== null) net.send({ t: 'finaleAnswer', value: fd.opt }); };
+  // Schwarzmarkt und Taschen
+  $$('[data-buy]', (el) => { error = ''; net.send({ t: 'buyItem', offer: el.dataset.buy }); });
+  const bb = document.getElementById('bagBtn');
+  if (bb) bb.onclick = () => { invOpen = true; invPick = null; error = ''; render(); };
+  const bc = document.getElementById('bagClose');
+  if (bc) bc.onclick = () => { invOpen = false; invPick = null; error = ''; render(); };
+  $$('[data-use]', (el) => {
+    error = '';
+    const x = me.market.inv.find((it) => it.uid === el.dataset.use);
+    if (x && ITEM_INFO[x.item].target) { invPick = x.uid; render(); } else { net.send({ t: 'useItem', uid: el.dataset.use }); invOpen = false; }
+  });
+  $$('[data-useon]', (el) => { error = ''; net.send({ t: 'useItem', uid: el.dataset.useon, target: Number(el.dataset.useto) }); invPick = null; invOpen = false; });
   $$('[data-rchip]', (el) => { rChip = Number(el.dataset.rchip); render(); });
   $$('[data-rfield]', (el) => { error = ''; net.send({ t: 'rouletteBet', field: el.dataset.rfield, amount: rChip }); });
   const rc = document.getElementById('rClear');

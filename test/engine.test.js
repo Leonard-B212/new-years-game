@@ -310,7 +310,7 @@ test('Zündschnur: Bots geben weiter, der Timer lässt es knallen', async () => 
 });
 
 test('Raketen-Roulette: Pause zwischen den Runden, Auszahlung, Verluste in den Jackpot', () => {
-  const rc = { title: 'Test', settings: { rules: false }, rounds: [
+  const rc = { title: 'Test', settings: { rules: false, market: false }, rounds: [
     { slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] },
     { slots: [{ type: 'trivia', text: 'U?', options: ['a', 'b'], correct: 0 }] }] };
   const e = new Engine(store, rc);
@@ -352,7 +352,7 @@ test('Raketen-Roulette: Pause zwischen den Runden, Auszahlung, Verluste in den J
 });
 
 test('Raketen-Roulette: Bots setzen, Drehung endet von selbst', async () => {
-  const rc = { title: 'Test', settings: { rules: false }, rounds: [{ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] }, { slots: [{ type: 'trivia', text: 'U?', options: ['a', 'b'], correct: 0 }] }] };
+  const rc = { title: 'Test', settings: { rules: false, market: false }, rounds: [{ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] }, { slots: [{ type: 'trivia', text: 'U?', options: ['a', 'b'], correct: 0 }] }] };
   const e = new Engine(store, rc, () => {}, { botDelay: [5, 10] });
   e.control('addBot'); e.control('addBot'); e.control('addBot'); e.control('addBot');
   e.control('start');
@@ -393,7 +393,7 @@ test('Entwickler-Werkzeuge: springen und zurück, nur wenn eingeschaltet', () =>
 
 test('Rundenregeln: doppelte Gewinne, Pflichteinsatz, Kein Zurück, Steuer, Robin Hood, Quote +1', () => {
   const T = (rule, slots) => ({ rule, slots });
-  const rc = { title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60, roulette: false }, rounds: [
+  const rc = { title: 'Test', settings: { betSeconds: 60, raiseSeconds: 60, roulette: false, market: false }, rounds: [
     T('double', [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }]),
     T('minBet', [{ type: 'estimate', text: 'E?', answer: 10 }]),
     T('noFold', [{ type: 'estimate', text: 'E?', answer: 10 }]),
@@ -454,7 +454,7 @@ test('Rundenregeln: doppelte Gewinne, Pflichteinsatz, Kein Zurück, Steuer, Robi
 });
 
 test('Rundenregeln: zufällig ohne Wiederholung', () => {
-  const rc = { title: 'Test', settings: { roulette: false }, rounds: Array.from({ length: 6 }, () => ({ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] })) };
+  const rc = { title: 'Test', settings: { roulette: false, market: false }, rounds: Array.from({ length: 6 }, () => ({ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }] })) };
   const e = new Engine(store, rc);
   e.join('Alpha'); e.join('Beta');
   e.control('start');
@@ -550,5 +550,96 @@ test('Finale: Bots spielen mit', async () => {
     await new Promise((r) => setTimeout(r, 30));
   }
   assert.equal(e.state.phase, 'end');
+  e.clearTimers();
+});
+
+test('Schwarzmarkt: kaufen (wer zuerst kommt), Grenzen, Preise steigen, geheim', () => {
+  const T = { type: 'trivia', text: 'T?', options: ['a', 'b', 'c', 'd'], correct: 0 };
+  const mc = { title: 'Test', settings: { rules: false, roulette: false }, rounds: [{ slots: [T] }, { slots: [T] }, { slots: [T] }] };
+  const e = new Engine(store, mc);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  e.control('start');
+  const g = () => e.state.game;
+  e.control('next'); e.control('next'); e.control('next'); // Runde 1 → Zwischenstand
+  e.control('next');
+  assert.equal(g().step, 'market');
+  const offer = g().market.offer;
+  assert.equal(offer.length, 6);
+  e.buyItem(a.id, offer[0].id);
+  assert.throws(() => e.buyItem(b.id, offer[0].id), GameError); // schon verkauft
+  e.buyItem(a.id, offer[1].id);
+  assert.throws(() => e.buyItem(a.id, offer[2].id), GameError); // max. 2 pro Pause
+  assert.equal(e.team(a.id).chips, 100 - offer[0].price - offer[1].price);
+  // Geheim: Inventar nur privat, öffentlich nur „verkauft“
+  const pub = JSON.stringify(e.publicState());
+  assert.ok(!pub.includes('"inv"'));
+  assert.equal(e.privateState(a.id).market.inv.length, 2);
+  assert.equal(e.privateState(b.id).market.inv.length, 0);
+  e.control('next'); // Markt zu → (Roulette aus) Runde 2
+  assert.equal(g().step, 'roundIntro');
+  e.control('next'); e.control('next'); e.control('next'); e.control('next');
+  assert.equal(g().step, 'market');
+  const pricey = g().market.offer[0];
+  const { ITEMS } = require('../game/market');
+  assert.equal(pricey.price, Math.round(ITEMS[pricey.item].price * 1.2)); // nach Runde 2: +20 %
+  e.clearTimers();
+});
+
+test('Schwarzmarkt: Items wirken (Sabotage, Spiegel, Schutzengel, Zeitplus, 50:50, Spion, Zweite Chance)', () => {
+  const T = { type: 'trivia', text: 'T?', options: ['a', 'b', 'c', 'd'], correct: 0 };
+  const E = { type: 'estimate', text: 'E?', answer: 10 };
+  const mc = { title: 'Test', settings: { rules: false, roulette: false, betSeconds: 60, raiseSeconds: 60 }, rounds: [{ slots: [T, E, T] }] };
+  const e = new Engine(store, mc);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  const c = e.join('Gamma');
+  e.control('start');
+  const g = () => e.state.game;
+  const give = (t, item) => { e.inv(t.id).push({ uid: `${item}-${t.id}-${Math.random()}`, item }); return e.inv(t.id).at(-1).uid; };
+  // Sabotagen vor der ersten Frage
+  e.useItem(a.id, give(a, 'fog'), b.id);
+  assert.ok(g().announce.text.includes('Beta'));
+  assert.ok(!g().announce.text.includes('Alpha')); // Absender bleibt geheim
+  give(c, 'mirror');
+  e.useItem(a.id, give(a, 'scratch'), c.id); // prallt zurück
+  assert.ok(g().announce.text.includes('Spiegel') && g().announce.text.includes('Alpha'));
+  e.useItem(b.id, give(b, 'timeThief'), c.id);
+  e.useItem(c.id, give(c, 'jelly'), a.id);
+  e.control('next'); // → Frage 1 (Trivia)
+  assert.equal(g().step, 'question');
+  assert.ok(e.privateState(b.id).market.fx.fogUntil > Date.now());
+  assert.ok(e.privateState(a.id).market.fx.scratch); // Spiegel: Alpha trifft sich selbst
+  assert.ok(e.privateState(a.id).market.fx.jelly);
+  assert.equal(e.privateState(c.id).market.deadline, g().deadline - 10000);
+  // 50:50, Zeitplus, Spion, Zweite Chance
+  e.useItem(b.id, give(b, 'fifty'));
+  const hidden = e.privateState(b.id).market.fifty;
+  assert.equal(hidden.length, 2);
+  assert.ok(!hidden.includes(0));
+  e.useItem(b.id, give(b, 'plus'));
+  assert.equal(e.privateState(b.id).market.deadline, g().deadline + 10000);
+  e.answer(a.id, 2);
+  e.useItem(c.id, give(c, 'spy'), a.id);
+  assert.equal(e.privateState(c.id).market.spy.info.answer, 2);
+  e.useItem(a.id, give(a, 'second'));
+  assert.equal(g().cur.answers[a.id], undefined);
+  e.answer(a.id, 0);
+  e.answer(b.id, 0); e.answer(c.id, 1);
+  assert.equal(g().step, 'reveal'); // alle abgegeben
+  e.control('next'); // → Frage 2 (Zahlenstrahl): Ansage
+  e.control('next'); // → Wetten
+  give(b, 'angel');
+  e.placeBet(a.id, { amount: 10 }); e.placeBet(b.id, { amount: 20 }); e.placeBet(c.id, { amount: 10 });
+  const bBefore = e.team(b.id).chips;
+  e.answer(a.id, 10); e.answer(b.id, 99); e.answer(c.id, 12); // Beta letzter Platz → Einsatz verloren
+  e.control('next'); // Nachlegen → Auflösung
+  const rb = g().cur.result.teams[b.id];
+  assert.equal(rb.angel, 20); // Schutzengel
+  assert.equal(e.team(b.id).chips, bBefore + 20); // bBefore war nach dem Einziehen des Einsatzes
+  // Taschendieb
+  const before = e.team(c.id).chips;
+  e.useItem(a.id, give(a, 'pickpocket'), c.id);
+  assert.equal(e.team(c.id).chips, before - Math.floor(before * 0.1));
   e.clearTimers();
 });

@@ -115,6 +115,10 @@ wss.on('connection', (ws, req) => {
           engine.unbet(c.teamId);
         } else if (msg.t === 'unanswer' && c.teamId) {
           engine.unanswer(c.teamId);
+        } else if (msg.t === 'buyItem' && c.teamId) {
+          engine.buyItem(c.teamId, msg.offer);
+        } else if (msg.t === 'useItem' && c.teamId) {
+          engine.useItem(c.teamId, msg.uid, msg.target);
         } else if (msg.t === 'finaleStake' && c.teamId) {
           engine.finaleStake(c.teamId, msg.amount);
         } else if (msg.t === 'finaleUnstake' && c.teamId) {
