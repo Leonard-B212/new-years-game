@@ -311,23 +311,25 @@ function resultTable(state, g) {
 }
 
 // ---------- Schwarzmarkt ----------
-function ware(o) {
+function ware(o, k = 0, play = false) {
   const i = ITEM_INFO[o.item] || { icon: '?', label: o.item, kind: '' };
-  return `<div class="pocket"><div class="ware ${o.sold ? 'sold' : ''}"><span class="ic">${i.icon}</span><div><div class="kd">${esc(i.kind)}</div><div class="lb">${esc(i.label)}</div></div>
+  // Beim Öffnen faden die Angebote nacheinander ein, nachdem Nicht-Ronny das Jackett aufgemacht hat
+  return `<div class="pocket ${play ? 'cardin' : ''}" style="${play ? `animation-delay:${2.1 + k * 0.15}s` : ''}"><div class="ware ${o.sold ? 'sold' : ''}"><span class="ic">${i.icon}</span><div><div class="kd">${esc(i.kind)}</div><div class="lb">${esc(i.label)}</div></div>
     <span class="pr">${fmt(o.price)}</span>${o.sold ? `<span class="stamp"><span class="${once(`sold/${o.id}`, 'anim-pop')}" style="display:inline-block">VERKAUFT</span></span>` : ''}</div></div>`;
 }
 function marketView(state, g) {
   const offer = g.market.offer;
   const half = Math.ceil(offer.length / 2);
+  const play = !!once(`mkopen/${offer[0] && offer[0].id}`, 'x');
   const timer = g.deadline ? `<span class="ring bigtimer"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
   return `<div class="head"><span class="caps">Pause · Schwarzmarkt</span><span style="display:flex;gap:30px;align-items:center">
       <span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span>${timer}</span></div><div class="rule"></div>
     <div style="display:flex;align-items:center;gap:0;flex:1;min-height:0">
-      <div class="coat left">${offer.slice(0, half).map(ware).join('')}</div>
+      <div class="coat left">${offer.slice(0, half).map((o, k) => ware(o, k * 2, play)).join('')}</div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:400px">
-        <div class="bubble" style="font-size:20px;text-align:center">„Psst. Ich bin Nicht-Ronny. Ich hab da was für euch …“</div>
-        ${ronny(300, 'ronny-bob', { dealer: true, shop: offer.map((o) => (ITEM_INFO[o.item] || {}).icon || '◇').concat(['🎲', '💎']) })}</div>
-      <div class="coat right">${offer.slice(half).map(ware).join('')}</div></div>
+        <div class="bubble ${play ? 'bubblein' : ''}" style="font-size:20px;text-align:center">„Psst. Ich bin Nicht-Ronny. Ich hab da was für euch …“</div>
+        <div class="${play ? 'shopopen' : ''}">${ronny(300, 'ronny-bob', { dealer: true, shop: true })}</div></div>
+      <div class="coat right">${offer.slice(half).map((o, k) => ware(o, k * 2 + 1, play)).join('')}</div></div>
     <div class="small" style="text-align:center">Kaufen am Handy · jedes Teil nur einmal · wer zuerst kommt · höchstens 2 Käufe pro Team · niemand sieht, wer was hat</div>`;
 }
 // Ansage des Dealers (Sabotage): eigenes Element über der Ansicht, übersteht das Neuzeichnen, verschwindet nach 7 s

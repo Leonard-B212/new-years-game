@@ -722,6 +722,12 @@ class Engine {
         break;
       case 'jump':
         return this.devJump(args);
+      case 'devChips': {
+        if (!s.settings.devTools) throw new GameError('Entwickler-Werkzeuge sind aus.');
+        const amount = Math.floor(Number(args.amount) || 100);
+        for (const t of s.teams) t.chips += amount;
+        break;
+      }
       case 'back':
         return this.devBack();
       case 'setRequireApp':

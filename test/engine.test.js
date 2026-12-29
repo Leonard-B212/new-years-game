@@ -674,3 +674,14 @@ test('Finale: nach dem letzten Abschuss und dem Ergebnis geht es von selbst weit
   assert.equal(e.state.game.finale.phase, 'allInBet');
   e.clearTimers();
 });
+
+test('Entwickler-Werkzeuge: +100 Chips für alle', () => {
+  const e = new Engine(store, content);
+  const a = e.join('Alpha'); const b = e.join('Beta');
+  assert.throws(() => e.control('devChips'), GameError);
+  e.control('setDevTools', { value: true });
+  e.control('devChips');
+  assert.equal(e.team(a.id).chips, 200);
+  assert.equal(e.team(b.id).chips, 200);
+  e.clearTimers();
+});

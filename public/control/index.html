@@ -59,7 +59,8 @@ function devCard() {
       ${r < state.dev.rounds.length - 1 ? btn('Markt', { round: r, target: 'market' }, here(r, 0, 'market')) + btn('Roulette', { round: r, target: 'roulette' }, here(r, 0, 'roulette'))
         : (state.dev.finale ? btn('Finale', { round: r, target: 'finale' }, g && g.step === 'finale') : '') + btn('Ende', { round: r, target: 'end' }, state.phase === 'end')}</div></div>`).join('');
   return `<div class="card" style="margin-top:10px;border-color:var(--bad)"><b>Springen</b> <span class="muted">(Chips bleiben, nur zum Testen)</span>
-    <div style="margin-top:8px"><button class="btn secondary" data-act="back" style="width:100%">Eine Frage zurück</button></div>${rows}</div>`;
+    <div style="margin-top:8px;display:flex;gap:8px"><button class="btn secondary" data-act="back" style="flex:1">Eine Frage zurück</button>
+      <button class="btn secondary" data-act="devChips" style="flex:1">+100 Chips für alle</button></div>${rows}</div>`;
 }
 
 // Spielsteuerung. Zeigt bewusst KEINE Lösungen vor der Auflösung, der Moderator spielt mit.
