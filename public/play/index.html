@@ -60,6 +60,9 @@
 import { connect, esc, syncClock, fmt, signed, LETTERS, formatAnswer } from '/shared/net.js';
 
 const TOKEN_KEY = 'nyg_token';
+// Testmodus (/play?test): Jeder Tab merkt sich sein eigenes Team, ohne App-Pflicht
+const TEST = new URLSearchParams(location.search).has('test');
+const tokenStore = TEST ? sessionStorage : localStorage;
 const view = document.getElementById('view');
 const ua = navigator.userAgent;
 const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -99,7 +102,7 @@ function draw() {
   const err = error ? `<div class="error">${esc(error)}</div>` : '';
 
   if (!me) {
-    if (isIOS && !isStandalone && state.settings.requireApp) {
+    if (isIOS && !isStandalone && state.settings.requireApp && !TEST) {
       view.innerHTML = `
         <h1>Erst installieren</h1>
         <div class="card"><p class="big" style="margin-top:0">Das Spiel läuft als App im Vollbild. So geht's:</p>
@@ -270,17 +273,17 @@ function bind(g) {
 }
 
 const net = connect('play', {
-  onOpen: () => net.send({ t: 'hello', token: localStorage.getItem(TOKEN_KEY) }),
+  onOpen: () => net.send({ t: 'hello', token: tokenStore.getItem(TOKEN_KEY) }),
   onStatus: (ok) => document.getElementById('dot').classList.toggle('on', ok),
   onMessage: (msg) => {
-    if (msg.t === 'joined') localStorage.setItem(TOKEN_KEY, msg.token);
-    else if (msg.t === 'hello' && !msg.known) localStorage.removeItem(TOKEN_KEY);
+    if (msg.t === 'joined') tokenStore.setItem(TOKEN_KEY, msg.token);
+    else if (msg.t === 'hello' && !msg.known) tokenStore.removeItem(TOKEN_KEY);
     else if (msg.t === 'error') { error = msg.message; render(); }
     else if (msg.t === 'state') {
       syncClock(msg.now);
       const stepBefore = state && state.game ? `${state.game.round}/${state.game.slot}/${state.game.step}` : '';
       state = msg.state;
-      if (me && !msg.me) localStorage.removeItem(TOKEN_KEY);
+      if (me && !msg.me) tokenStore.removeItem(TOKEN_KEY);
       me = msg.me;
       const stepNow = state.game ? `${state.game.round}/${state.game.slot}/${state.game.step}` : '';
       if (stepNow !== stepBefore) error = ''; // alte Fehlermeldungen beim Schrittwechsel weg

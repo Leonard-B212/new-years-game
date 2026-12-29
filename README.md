@@ -42,6 +42,10 @@ npm test
 
 Ohne `PUBLIC_URL` rät der Server seine LAN-IP. In der Moderation lassen sich Bot-Teams hinzufügen, um ohne Handys zu testen.
 
+**Mehrere Teams in einem Browser:** `/play?test` öffnen. Im Testmodus merkt sich jeder Tab sein eigenes Team (statt eins pro Browser), und die iPhone-App-Pflicht ist aus.
+
+**Testfragen:** `content/game.json` enthält vorerst Rechenaufgaben, damit die Lösungen beim Testen klar sind. Der echte Fragenkatalog kommt am Ende.
+
 ## Handys
 
 - **Nur iPhone:** Die Seite muss als App installiert werden (Teilen → „Zum Home-Bildschirm“), dann läuft sie im Vollbild. Wichtig: in der App beitreten, nicht in Safari. Die Pflicht lässt sich in der Moderation abschalten.
