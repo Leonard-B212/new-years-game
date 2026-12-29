@@ -701,6 +701,10 @@ test('Ereignisse: Sofort-Ereignisse, Münzwurf, Zahl, Raketenstart, Challenge', 
   const ca = e.team(a.id).chips;
   e.control('triggerEvent', { id: 'treat' });
   assert.equal(g().step, 'event');
+  assert.equal(g().event.phase, 'intro');
+  assert.equal(e.team(a.id).chips, ca, 'erst nach dem Aufdecken');
+  assert.equal(e.publicState().game.event.result, null);
+  e.control('next'); // Karte aufgedeckt → Ergebnis
   assert.equal(g().event.phase, 'result');
   assert.equal(e.team(a.id).chips, ca + 15);
   e.control('next'); // → Frage 2

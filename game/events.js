@@ -5,12 +5,16 @@
 // settings.events = false, Chance über settings.eventChance.
 //
 // Schritt 'event' mit Unterphasen:
-//   intro    Karte mit Namen und Regel (bei Sofort-Ereignissen gleich mit Ergebnis)
+//   intro    „Ereignis!“, eine verdeckte Karte dreht sich um (Name und Regel). Geht nach INTRO_MS von selbst weiter:
+//            Sofort-Ereignisse zum Ergebnis, alle anderen zum Mitmachen
 //   play     Mitmachen am Handy (Reaktion, Münzwurf, Zahl) bzw. Challenge in echt (Moderator wählt Sieger)
 //   result   Ergebnis
 // Beträge steigen pro Runde um 20 %.
 //
 // Die Methoden werden in Engine.prototype gemischt (this = Engine).
+
+// Aufdecken der Karte: 1,2 s „Ereignis!“, 1,3 s Umdrehen, danach Zeit zum Lesen
+const INTRO_MS = 7500;
 
 const EVENTS = {
   luck: { label: 'Glückskeks', kind: 'Sofort', text: 'Ein zufälliges Team findet einen Glückskeks.' },
@@ -56,7 +60,8 @@ const eventMethods = {
       const c = list[Math.floor(Math.random() * list.length)];
       e.data.task = c.variants ? `${c.text} Bringt mir ${c.variants[Math.floor(Math.random() * c.variants.length)]}!` : c.text;
     }
-    if (EVENTS[pick].kind === 'Sofort') this.eventResolve();
+    e.startedAt = Date.now();
+    e.autoAt = e.startedAt + INTRO_MS;
   },
 
   eventPlay() {
@@ -186,8 +191,8 @@ const eventMethods = {
   eventAdvance() {
     const e = this.state.game.event;
     if (e.phase === 'intro') {
-      if (EVENTS[e.id].kind === 'Sofort') return false;
-      this.eventPlay();
+      if (EVENTS[e.id].kind === 'Sofort') this.eventResolve();
+      else this.eventPlay();
       return true;
     }
     if (e.phase === 'play') { this.eventResolve(); return true; }
@@ -200,7 +205,7 @@ const eventMethods = {
     if (!e) return null;
     const def = EVENTS[e.id];
     return {
-      id: e.id, label: def.label, kind: def.kind, text: def.text, phase: e.phase,
+      id: e.id, startedAt: e.startedAt || null, label: def.label, kind: def.kind, text: def.text, phase: e.phase,
       task: e.data.task || null, goAt: e.phase === 'play' ? e.data.goAt || null : null,
       maxCoin: this.amount(20), reward: { luck: this.amount(30), treat: this.amount(15), reaction: this.amount(40), number: this.amount(30), near: this.amount(10), challenge: this.amount(40), fee: this.amount(20) },
       submitted: e.phase === 'play' ? Object.keys(e.inputs).map(Number) : [],

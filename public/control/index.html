@@ -84,7 +84,7 @@ function gameCard() {
   if (g.step === 'roundEnd') label = g.round === g.rounds ? (state.hasFinale ? 'Zum Finale' : 'Spiel beenden') : 'Zur Pause (Schwarzmarkt)';
   if (g.step === 'market') label = 'Schwarzmarkt schließen · Roulette';
   const ev = g.step === 'event' ? g.event : null;
-  if (ev) label = ev.phase === 'intro' ? (ev.kind === 'Sofort' ? 'Weiter' : 'Los geht’s') : ev.phase === 'play' ? (ev.id === 'challenge' ? 'Ohne Sieger beenden' : 'Auflösen') : 'Weiter';
+  if (ev) label = ev.phase === 'intro' ? (ev.kind === 'Sofort' ? 'Karte aufgedeckt · Ergebnis' : 'Karte aufgedeckt · Los geht’s') : ev.phase === 'play' ? (ev.id === 'challenge' ? 'Ohne Sieger beenden' : 'Auflösen') : 'Weiter';
   if (fi) {
     const last = fi.hp <= 0 || fi.q >= fi.qs;
     label = { intro: 'Raketen laden', load: 'Laden beenden', question: 'Feuer!', shot: last ? 'Zum Ergebnis' : 'Nächste Boss-Frage',

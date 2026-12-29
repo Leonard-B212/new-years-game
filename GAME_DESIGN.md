@@ -199,7 +199,7 @@ Ronny zieht eine Regel für die Runde, z. B.: „Doppelte Einsätze“, „Seite
 - Anzeige: Regelkarte beim Rundenstart auf Beamer und Handy, danach als Hinweis oben. Was Steuer bzw. Robin Hood bewirkt haben, sagt Ronny beim Zwischenstand.
 
 ### 7.4 Zufallsereignisse (umgesetzt)
-Der echte Ronny ruft nach der Auflösung einer Frage ein Ereignis aus. Chance pro Frage `eventChance` (Standard 15 %), höchstens eins pro Runde, nie nach der letzten Frage einer Runde, nie im Finale oder in einer Pause. Der Moderator kann bei jeder Auflösung manuell auslösen (Entwicklerwerkzeuge: bestimmtes Ereignis). Abschalten mit `settings.events: false`. Beträge steigen pro Runde um 20 %. Verluste gehen in den Jackpot.
+Der echte Ronny ruft nach der Auflösung einer Frage ein Ereignis aus: „Ereignis!“, eine verdeckte Karte fällt auf den Tisch und dreht sich um (Name und Regel, Handys zeigen nur die Kartenrückseite). Nach 7,5 s geht es von selbst zum eigentlichen Ereignis-Schirm (Sofort-Ereignisse direkt zum Ergebnis), der Moderator kann früher weiterklicken. Chance pro Frage `eventChance` (Standard 15 %), höchstens eins pro Runde, nie nach der letzten Frage einer Runde, nie im Finale oder in einer Pause. Der Moderator kann bei jeder Auflösung manuell auslösen (Entwicklerwerkzeuge: bestimmtes Ereignis). Abschalten mit `settings.events: false`. Beträge steigen pro Runde um 20 %. Verluste gehen in den Jackpot.
 
 **Sofort** (Beamer zeigt Ergebnis, Moderator klickt weiter):
 - **Glückskeks:** Zufälliges Team +30
