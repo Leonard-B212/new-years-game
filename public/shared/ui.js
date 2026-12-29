@@ -105,7 +105,9 @@ export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, de
     <ellipse cx="92" cy="124" rx="9" ry="11" fill="#0b0b0d"/><ellipse cx="128" cy="124" rx="9" ry="11" fill="#0b0b0d"/>
     ${red ? `<circle class="${morph ? 'morph-eyes' : ''}" cx="93" cy="126" r="4" fill="#e8402a"/><circle class="${morph ? 'morph-eyes' : ''}" cx="127" cy="126" r="4" fill="#e8402a"/>`
       : '<circle cx="95" cy="120" r="3" fill="#fff"/><circle cx="131" cy="120" r="3" fill="#fff"/>'}
-    ${boss && !morph ? `<path d="M78 104 L104 114" stroke="#0b0b0d" stroke-width="6" stroke-linecap="round"/><path d="M142 104 L116 114" stroke="#0b0b0d" stroke-width="6" stroke-linecap="round"/>` : ''}
+    ${boss && !morph ? `<!-- Böse Augenbrauen = der hochgewanderte Schnauzer (gleiche Form wie am Ende der Verwandlung) -->
+      <g style="transform-origin:91px 156px;transform:translate(8px, -44px) rotate(24deg) scale(.95, .7)"><path d="M72 156 C84 144 100 150 110 156 C100 164 84 168 72 156Z" fill="#1a0f08"/></g>
+      <g style="transform-origin:129px 156px;transform:translate(-8px, -44px) rotate(-24deg) scale(.95, .7)"><path d="M110 156 C120 150 136 144 148 156 C136 168 120 164 110 156Z" fill="#1a0f08"/></g>` : ''}
     ${!dealer && !boss && !morph ? '<path d="M90 148 Q110 136 130 148 Q118 156 110 148 Q102 156 90 148Z" fill="#4a2c17"/>' : ''}
     <g style="transform-origin:110px 182px;${damage >= 1 ? 'transform:rotate(22deg)' : ''}"><path d="M94 172 L110 182 L126 172 L126 192 L110 182 L94 192Z" fill="#7a1f2b"/></g>
     <circle cx="110" cy="206" r="3" fill="#d4af37"/><circle cx="110" cy="219" r="3" fill="#d4af37"/>
