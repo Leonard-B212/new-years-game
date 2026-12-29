@@ -83,9 +83,10 @@ export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, de
       <path d="M62 150 L-40 140 L-26 262 L62 262 Z" fill="#23232a" stroke="#d4af37" stroke-width="2"/>
       <path d="M158 150 L260 140 L246 262 L158 262 Z" fill="#23232a" stroke="#d4af37" stroke-width="2"/>
       <path d="M54 158 L-28 150 L-16 252 L54 252 Z" fill="#6c1b27"/><path d="M166 158 L248 150 L236 252 L166 252 Z" fill="#6c1b27"/>
-      ${[[-16, 168], [14, 172], [-10, 206], [20, 210], [180, 172], [210, 168], [184, 210], [214, 206]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="26" height="26" rx="3" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="3 2"/>
-        ${String(shop[i] || '').startsWith('<svg') ? shop[i].replace('<svg width="1em" height="1em"', `<svg x="${x + 4}" y="${y + 4}" width="18" height="18"`)
-          : `<text x="${x + 13}" y="${y + 19}" font-size="16" text-anchor="middle">${shop[i] || '◇'}</text>`}`).join('')}` : ''}
+      ${[[-20, 166], [-16, 192], [-12, 218], [172, 166], [176, 192], [180, 218]].map(([x, y]) => `<g>
+        <rect x="${x}" y="${y}" width="60" height="20" rx="3" fill="#f5efe0" stroke="#d4af37" stroke-width="1.5"/>
+        <rect x="${x + 6}" y="${y + 6}" width="8" height="8" rx="2" fill="#7a1f2b"/><rect x="${x + 18}" y="${y + 8}" width="22" height="4" rx="2" fill="#151519" opacity=".7"/>
+        <rect x="${x + 46}" y="${y + 6}" width="9" height="8" rx="2" fill="#7a1f2b" opacity=".8"/></g>`).join('')}` : ''}
     <g clip-path="url(#${id})">
       <rect x="40" y="0" width="140" height="270" fill="#f5efe0"/>
       <rect x="40" y="0" width="140" height="78" fill="#7a1f2b"/>
