@@ -195,7 +195,7 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 - [ ] Geheimaufträge
 
 **Stufe 4 – Design & Feinschliff**
-- [ ] Design separat planen (Casino-Neon, Ronny Rakete als Figur)
+- [x] Design: Glamour-Casino, Team-Pokerchips, Ronny als Croupier, Animationen
 - [ ] Spielanleitung (Beamer-Kurzfassung + Druckversion), u. a.: Seitenwette beim Sortieren zählt nur bei 4/4 als richtig
 - [ ] Fragenkatalog `content/game.json` inkl. Jahresrückblick-Recherche
 - [ ] Testabend mit echten Handys

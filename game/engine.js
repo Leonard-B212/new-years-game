@@ -11,7 +11,8 @@ const { TYPES } = require('./types');
 
 const MAX_TEAMS = 6;
 const START_CHIPS = 100;
-const TEAM_COLORS = ['#ff4fd8', '#5cc8ff', '#ffd35c', '#b6ff5c', '#ff8a3d', '#a78bfa'];
+// Teamfarben = Pokerchip-Designs (siehe public/shared/ui.js)
+const TEAM_COLORS = ['#7a1f2b', '#1d4e89', '#0f5132', '#0b0b0d', '#f5efe0', '#4b2a6b'];
 const BOT_NAMES = ['Bot Böller', 'Bot Wunderkerze', 'Bot Bleigießer', 'Bot Sektkorken', 'Bot Knallfrosch', 'Bot Tischfeuerwerk'];
 const TIMED_STEPS = ['bet', 'question', 'raise'];
 
