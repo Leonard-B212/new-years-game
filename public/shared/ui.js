@@ -49,7 +49,7 @@ export function chip(team, teams, size = 48, extraClass = '') {
 //   sack     Jackpot-Sack auf dem Rücken
 //   plaster  Pflaster nach dem Finale
 let ronnyId = 0;
-export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, dealer = false, morph = false, damage = 0, sack = false, plaster = false, disguiseOnly = false } = {}) {
+export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, dealer = false, morph = false, damage = 0, sack = false, plaster = false, disguiseOnly = false, shop = null } = {}) {
   const w = Math.round(height * 220 / 310);
   if (disguiseOnly) {
     // Nur Hut, Brille und Nase (fliegen bei der Enttarnung weg)
@@ -64,16 +64,29 @@ export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, de
   const bigStache = 'M72 156 C84 144 100 150 110 156 C120 150 136 144 148 156 C140 172 122 166 110 162 C98 166 80 172 72 156Z';
   return `<svg class="${extraClass}" width="${w}" height="${height}" viewBox="0 0 220 310" role="img" aria-label="Ronny Rakete" style="overflow:visible;flex:none">
     <defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs>
-    ${sack ? `<!-- Jackpot-Sack hinter dem Rücken -->
-      <g transform="rotate(-14 182 150)"><path d="M150 120 C130 150 136 214 182 218 C228 214 234 150 214 120 Z" fill="#7a5530" stroke="#d4af37" stroke-width="3"/>
-      <path d="M160 116 Q182 104 204 116 L200 126 Q182 118 164 126 Z" fill="#5a3d20" stroke="#d4af37" stroke-width="2"/>
-      <circle cx="182" cy="172" r="18" fill="#d4af37"/><circle cx="182" cy="172" r="11" fill="none" stroke="#7a5530" stroke-width="3" stroke-dasharray="4 3"/></g>` : ''}
+    ${sack ? `<!-- Jackpot-Geldsack über der Schulter: runder Bauch, Kordel, Schopf -->
+      <g transform="translate(150 96)">
+        <path d="M8 58 C-18 86 -12 138 34 140 C80 138 86 86 60 58 Z" fill="#8a6236" stroke="#d4af37" stroke-width="3"/>
+        <path d="M18 66 C4 90 8 120 26 130" stroke="#6b4a26" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M14 58 L4 34 L22 44 L34 26 L46 44 L64 34 L54 58 Z" fill="#8a6236" stroke="#d4af37" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="8" y="52" width="52" height="10" rx="5" fill="#d4af37"/>
+        <circle cx="36" cy="100" r="17" fill="#d4af37" stroke="#7a1f2b" stroke-width="3"/><circle cx="36" cy="100" r="9" fill="none" stroke="#7a1f2b" stroke-width="3" stroke-dasharray="4 3"/></g>` : ''}
     <g class="ronny-flame ${damage >= 2 ? 'sputter' : ''}" style="transform-origin:110px 268px">
       <path d="M86 266 C88 292 100 306 110 318 C120 306 132 292 134 266 Z" fill="#e8a33d"/>
       <path d="M98 266 C100 284 105 294 110 302 C115 294 120 284 122 266 Z" fill="#f5d76e"/></g>
     <path d="M80 266 L140 266 L134 280 L86 280 Z" fill="#5a5a60" stroke="#d4af37" stroke-width="2"/>
-    <path d="M64 188 L24 258 C24 266 36 268 66 254 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>
-    <path d="M156 188 L196 258 C196 266 184 268 154 254 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>
+    ${shop ? '' : `<path d="M64 188 L24 258 C24 266 36 268 66 254 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>
+    <path d="M156 188 L196 258 C196 266 184 268 154 254 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>`}
+    ${shop ? `<!-- Bauchladen: Flügel ausgebreitet, Jackett hängt offen, innen Miniaturen -->
+      <path d="M62 150 L-46 120 C-54 122 -54 132 -46 136 L60 176 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>
+      <path d="M158 150 L266 120 C274 122 274 132 266 136 L160 176 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>
+      <path d="M62 150 L-40 140 L-26 262 L62 262 Z" fill="#23232a" stroke="#d4af37" stroke-width="2"/>
+      <path d="M158 150 L260 140 L246 262 L158 262 Z" fill="#23232a" stroke="#d4af37" stroke-width="2"/>
+      <path d="M54 158 L-28 150 L-16 252 L54 252 Z" fill="#6c1b27"/><path d="M166 158 L248 150 L236 252 L166 252 Z" fill="#6c1b27"/>
+      ${[[-20, 166], [-16, 192], [-12, 218], [172, 166], [176, 192], [180, 218]].map(([x, y]) => `<g>
+        <rect x="${x}" y="${y}" width="60" height="20" rx="3" fill="#f5efe0" stroke="#d4af37" stroke-width="1.5"/>
+        <rect x="${x + 6}" y="${y + 6}" width="8" height="8" rx="2" fill="#7a1f2b"/><rect x="${x + 18}" y="${y + 8}" width="22" height="4" rx="2" fill="#151519" opacity=".7"/>
+        <rect x="${x + 46}" y="${y + 6}" width="9" height="8" rx="2" fill="#7a1f2b" opacity=".8"/></g>`).join('')}` : ''}
     <g clip-path="url(#${id})">
       <rect x="40" y="0" width="140" height="270" fill="#f5efe0"/>
       <rect x="40" y="0" width="140" height="78" fill="#7a1f2b"/>
@@ -335,3 +348,17 @@ export const ITEM_INFO = {
   scratch: { icon: '🎟️', label: 'Rubbellos', kind: 'Sabotage', text: 'Beim Ziel muss die nächste Frage freigerubbelt werden.', target: true },
   pickpocket: { icon: '🧤', label: 'Taschendieb', kind: 'Sabotage', text: 'Klaut sofort 10 % der Chips eines Teams.', target: true },
 };
+
+// Mörser: Rohr aus dunklem Metall mit Goldringen auf einem Holzbock, Teamband mit Chip-Wappen
+export function mortarSvg(t, size = 96) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100">
+    <path d="M14 96 L26 70 L74 70 L86 96 Z" fill="#5a3d20" stroke="#d4af37" stroke-width="2"/><rect x="10" y="92" width="80" height="6" rx="2" fill="#3a2612"/>
+    <g transform="rotate(-8 50 60)">
+      <path d="M32 74 L36 14 L64 14 L68 74 Z" fill="#2c2f38" stroke="#0b0b0d" stroke-width="2"/>
+      <path d="M38 18 L40 70" stroke="#4a4f5c" stroke-width="4"/>
+      <rect x="31" y="10" width="38" height="8" rx="3" fill="#d4af37"/><ellipse cx="50" cy="10" rx="17" ry="4" fill="#0b0b0d" stroke="#d4af37" stroke-width="2"/>
+      <rect x="33" y="34" width="34" height="16" fill="${t.color}" stroke="#d4af37" stroke-width="2"/>
+      <circle cx="50" cy="42" r="6" fill="#f5efe0" stroke="#d4af37" stroke-width="1.5"/>
+      <rect x="32" y="64" width="36" height="6" rx="2" fill="#d4af37"/></g></svg>`;
+}
+

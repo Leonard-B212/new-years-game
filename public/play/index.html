@@ -93,7 +93,7 @@
 <div id="rotate">📱 Bitte das Handy hochkant halten.</div>
 <script type="module">
 import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
-import { chip, ronny, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
+import { chip, ronny, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, mortarSvg, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
 const TOKEN_KEY = 'nyg_token';
 // Testmodus (/play?test): Jeder Tab merkt sich sein eigenes Team, ohne App-Pflicht
@@ -468,7 +468,7 @@ function finaleView(g) {
     const rockets = Math.min(8, Math.ceil(d.amount / Math.max(1, chips) * 8));
     const mortar = allIn ? '' : `<div style="display:flex;justify-content:center;align-items:flex-end;gap:2px;height:96px">
       <div style="display:flex;gap:2px;align-items:flex-end;margin-right:6px">${Array.from({ length: rockets }, (_, i) => `<svg width="16" height="${40 + (i % 2) * 10}" viewBox="0 0 40 60"><path d="M20 2 C28 8 32 20 30 40 L10 40 C8 20 12 8 20 2Z" fill="#f5efe0" stroke="#d4af37" stroke-width="3"/><path d="M14 42 L20 58 L26 42Z" fill="#e8a33d"/></svg>`).join('')}</div>
-      <svg width="70" height="70" viewBox="0 0 70 70"><path d="M14 66 L22 14 L48 14 L56 66 Z" fill="${me.team.color}" stroke="#d4af37" stroke-width="3"/><ellipse cx="35" cy="14" rx="13" ry="5" fill="#0b0b0d" stroke="#d4af37" stroke-width="2"/></svg></div>`;
+      ${mortarSvg(me.team, 90)}</div>`;
     return `${info(allIn ? 'All-In · Letzte Runde vor Mitternacht' : `Boss-Frage ${f.q} von ${f.qs}`)}${mortar}
       <div class="card"><h2 style="margin-top:0">${allIn ? 'Euer All-In-Einsatz' : 'Mörser laden'}</h2>
         <p class="muted" style="margin:-4px 0 8px">${allIn ? 'Richtig: Einsatz × 2. Falsch: weg.' : 'Richtig: Schaden in Höhe der Chips, Chips zurück. Falsch: weg.'}</p>

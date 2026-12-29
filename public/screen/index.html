@@ -165,15 +165,23 @@
   .clockstrike rect { animation: clockstrike 1.4s ease-out both; }
   @keyframes clockstrike { from { transform: rotate(var(--m)) } to { transform: rotate(0deg) } }
   .pad { position: absolute; bottom: 0; width: 280px; height: 60px; background: #2a2a30; border: 3px solid var(--gold); border-bottom: none; }
-  .liftoff { animation: liftoff 1.4s 3.4s ease-in both; }
-  @keyframes liftoff { 0% { transform: none } 100% { transform: translateY(-210px) } }
-  .countdown { position: absolute; left: 820px; width: 500px; top: 220px; text-align: center; font-family: var(--font-display); font-size: 220px; color: var(--gold); }
+  .liftoff { animation: liftoff 1.4s 5s ease-in-out both; }
+  @keyframes liftoff { 0% { transform: none } 100% { transform: translateY(-148px) } }
+  .wallcover { position: absolute; inset: 0; z-index: 7; background: #0f5132; border: 6px double var(--gold); animation: wallgone .01s 1.05s both; }
+  @keyframes wallgone { to { visibility: hidden } }
+  .wallrocket { position: absolute; z-index: 9; transform: rotate(60deg) scale(1.8); animation: wallrocket .75s .3s ease-in both; }
+  @keyframes wallrocket { 0% { transform: rotate(60deg) scale(1.8); opacity: 1 } 95% { opacity: 1 } 100% { transform: translate(var(--dx), var(--dy)) rotate(60deg) scale(1.8); opacity: 0 } }
+  .flash { position: absolute; inset: 0; z-index: 10; background: #fff; opacity: 0; animation: flash .6s 1.02s ease-out both; pointer-events: none; }
+  @keyframes flash { 0% { opacity: 0 } 15% { opacity: .95 } 100% { opacity: 0 } }
+  .delayfw .anim-burst { animation: burstlate 1.6s 1.05s ease-out both; } .delayfw2 .anim-burst { animation: burstlate 1.4s 1.4s ease-out both; }
+  @keyframes burstlate { 0% { transform: scale(.1); opacity: 0 } 1% { opacity: 1 } 70% { opacity: 1 } 100% { transform: scale(1.15); opacity: 0 } }
+  .countdown { position: absolute; left: 760px; width: 560px; top: 230px; z-index: 6; text-align: center; font-family: var(--font-display); font-size: 220px; color: var(--gold); }
   .countdown span { position: absolute; left: 0; right: 0; opacity: 0; animation: cd 1s ease-out both; }
   @keyframes cd { 0% { opacity: 0; transform: scale(1.6) } 20% { opacity: 1; transform: scale(1) } 80% { opacity: 1 } 100% { opacity: 0 } }
-  .shard { position: absolute; z-index: 8; background: #0f5132; border: 4px solid var(--gold); animation: shard 1.3s ease-in both; }
-  @keyframes shard { 0% { transform: none } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0 } }
-  .flicker { animation: flicker 1.6s steps(1) both; }
-  @keyframes flicker { 0%, 20%, 40% { filter: brightness(1) } 10%, 30% { filter: brightness(.35) } 50%, 100% { filter: brightness(.85) sepia(.4) hue-rotate(-20deg) } }
+  .shard { position: absolute; z-index: 6; background: #0f5132; border: 4px solid var(--gold); opacity: 0; animation: shard 1.5s ease-out both; }
+  @keyframes shard { 0% { transform: none; opacity: 1 } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0 } }
+  .lightflicker { animation: lightflicker 1.6s steps(1) both; }
+  @keyframes lightflicker { 0%, 20%, 40% { filter: brightness(1) } 10%, 30% { filter: brightness(.35) } 50%, 100% { filter: brightness(.85) sepia(.4) hue-rotate(-20deg) } }
   .flyoff { animation: flyoff 1.2s .3s ease-in both; }
   @keyframes flyoff { 0% { transform: none } 100% { transform: translate(-260px, -420px) rotate(-70deg); opacity: 0 } }
   .hold .morph-left, .hold .morph-right { animation: none !important; }
@@ -198,7 +206,7 @@
 </div>
 <script type="module">
 import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses } from '/shared/net.js';
-import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
+import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, mortarSvg, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
 const view = document.getElementById('view');
 let joinUrl = '';
@@ -316,9 +324,9 @@ function marketView(state, g) {
       <span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span>${timer}</span></div><div class="rule"></div>
     <div style="display:flex;align-items:center;gap:0;flex:1;min-height:0">
       <div class="coat left">${offer.slice(0, half).map(ware).join('')}</div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:330px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:400px">
         <div class="bubble" style="font-size:20px;text-align:center">„Psst. Ich bin Nicht-Ronny. Ich hab da was für euch …“</div>
-        ${ronny(330, 'ronny-bob', { dealer: true })}</div>
+        ${ronny(300, 'ronny-bob', { dealer: true, shop: offer.map((o) => (ITEM_INFO[o.item] || {}).icon || '◇').concat(['🎲', '💎']) })}</div>
       <div class="coat right">${offer.slice(half).map(ware).join('')}</div></div>
     <div class="small" style="text-align:center">Kaufen am Handy · jedes Teil nur einmal · wer zuerst kommt · höchstens 2 Käufe pro Team · niemand sieht, wer was hat</div>`;
 }
@@ -354,7 +362,7 @@ function nightSky(withFireworks = true, moonX = 640) {
     x += w + 4;
   }
   const fw = withFireworks ? [[0.62, 0.18, 0, '#c4485a'], [0.85, 0.3, 1.6, '#5b8fd6'], [0.06, 0.5, 3.1, '#d4af37']]
-    .map(([fx, fy, d, c]) => `<div class="bgfw" style="left:${fx * NW}px;top:${fy * NH}px;animation-delay:${d}s">${firework(120, [c, '#f5efe0'])}</div>`).join('') : '';
+    .map(([fx, fy, d, c]) => `<div class="bgfw" style="left:${fx * NW}px;top:${fy * NH}px;animation-delay:${(d - ((performance.now() / 1000) % 4.8)).toFixed(2)}s">${firework(120, [c, '#f5efe0'])}</div>`).join('') : '';
   return `<svg class="sky" width="${NW}" height="${NH}" viewBox="0 0 ${NW} ${NH}"><defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04060f"/><stop offset="1" stop-color="#16244f"/></linearGradient></defs>
     <rect width="${NW}" height="${NH}" fill="url(#skyg)"/>${stars}<circle cx="${moonX}" cy="122" r="34" fill="#f3ead2"/><circle cx="${moonX + 13}" cy="113" r="32" fill="#0b1124"/>${city}${windows}</svg>${fw}`;
 }
@@ -372,8 +380,7 @@ function mortarX(i, n) { return (NW * (i + 0.5)) / n; }
 
 function mortars(state, label) {
   const n = state.teams.length;
-  return state.teams.map((t, i) => `<div class="mortar" style="left:${mortarX(i, n) - 80}px;top:${MY}px">
-      <svg width="90" height="90" viewBox="0 0 70 70"><path d="M14 66 L22 14 L48 14 L56 66 Z" fill="${t.color}" stroke="#d4af37" stroke-width="3"/><ellipse cx="35" cy="14" rx="13" ry="5" fill="#0b0b0d" stroke="#d4af37" stroke-width="2"/></svg>
+  return state.teams.map((t, i) => `<div class="mortar" style="left:${mortarX(i, n) - 80}px;top:${MY}px">${mortarSvg(t, 96)}
       <div class="mlabel">${C(state, t, 30)}<span class="mn">${esc(t.name)}</span></div><div class="mval">${label(t)}</div></div>`).join('');
 }
 
@@ -410,20 +417,28 @@ function finaleView(state, g) {
           <div class="${once(`${key}/off`, 'flyoff')}" style="position:absolute;left:0;top:0">${ronny(460, '', { dealer: true, disguiseOnly: true })}</div>`
         : `<div class="${once(`${key}/shake`, 'anim-bossshake')}">${ronny(460, '', { morph: true, sack: true })}</div>`;
     const chipsFly = f.phase === 'cut3' && once(`${key}/chips`, 'x') ? Array.from({ length: 12 }, (_, i) => `<div class="flychip" style="animation-delay:${i * 0.12}s">${C(state, state.teams[i % state.teams.length], 40)}</div>`).join('') : '';
-    return table(`<div class="${f.phase === 'cut3' ? 'flicker' : ''}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:50px;position:relative">
+    return table(`<div class="${f.phase === 'cut3' ? 'lightflicker' : ''}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:50px;position:relative">
         <div class="bubble ${once(`${key}/b`, 'anim-fadeup')}" style="font-size:40px;max-width:560px">„${lines[f.phase]}“</div>
         <div style="position:relative">${fig}</div>${jack(false)}${chipsFly}</div>`);
   }
-  // ----- Wand fliegt weg, Ronny hebt ab -----
+  // ----- Ronny sprengt die Wand mit einer Rakete, dann Countdown und Abheben -----
+  // Er steht schon da, wo er später als Boss schwebt (links), damit er nicht springt.
   if (f.phase === 'cut4') {
-    const pieces = once(`${key}/wall`, 'x') ? Array.from({ length: 14 }, (_, i) => {
+    const play = !!once(`${key}/wall`, 'x');
+    const hitX = NW * 0.66, hitY = NH * 0.42;
+    const pieces = play ? Array.from({ length: 22 }, (_, i) => {
       const r = seeded(i + 3); const x = r() * NW, y = r() * NH;
-      return `<div class="shard" style="left:${x}px;top:${y}px;width:${120 + r() * 160}px;height:${90 + r() * 120}px;--dx:${(x - NW / 2) * 1.6}px;--dy:${(y - NH / 2) * 1.6}px;--rot:${(r() - 0.5) * 120}deg"></div>`;
+      return `<div class="shard" style="left:${x}px;top:${y}px;width:${110 + r() * 170}px;height:${80 + r() * 130}px;--dx:${(x - hitX) * 2.2}px;--dy:${(y - hitY) * 2.2}px;--rot:${(r() - 0.5) * 220}deg;animation-delay:1.05s"></div>`;
     }).join('') : '';
-    return night(`<div class="pad" style="left:${NW / 2 - 140}px"></div>
-      <div class="${once(`${key}/lift`, 'liftoff')}" style="position:absolute;left:${NW / 2 - 150}px;top:${NH - 560}px">${ronny(420, '', { boss: true, sack: true })}</div>
-      <div class="countdown">${once(`${key}/cd`, 'x') ? '<span style="animation-delay:.6s">3</span><span style="animation-delay:1.6s">2</span><span style="animation-delay:2.6s">1</span>' : ''}</div>
-      ${pieces}`, false);
+    const blast = play ? `<div class="wallcover"><div class="frame-in" style="height:100%"></div></div>
+      <div class="wallrocket" style="left:${RX + 60}px;top:${NH - 420}px;--dx:${hitX - RX - 60}px;--dy:${hitY - (NH - 420)}px">${ROCKET()}</div>
+      <div class="flash"></div>
+      <div style="position:absolute;left:${hitX}px;top:${hitY}px;z-index:9;animation-delay:1.05s" class="delayfw">${firework(640, ['#ffd76a', '#f5efe0', '#e8402a', '#d4af37'])}</div>
+      <div style="position:absolute;left:${hitX - 220}px;top:${hitY + 80}px;z-index:9" class="delayfw2">${firework(360, ['#e8402a', '#ffd76a'])}</div>` : '';
+    return night(`<div class="pad" style="left:${RX - 140}px"></div>
+      <div class="${play ? 'liftoff' : ''}" style="position:absolute;z-index:9;left:${RX - 150}px;top:${NH - 560}px;${play ? '' : 'transform:translateY(-148px)'}">${ronny(420, '', { boss: true, sack: true })}</div>
+      <div class="countdown">${play ? '<span style="animation-delay:2s">3</span><span style="animation-delay:3s">2</span><span style="animation-delay:4s">1</span>' : ''}</div>
+      ${pieces}${blast}`, false);
   }
 
   const hasBoss = ['intro', 'load', 'question', 'shot'].includes(f.phase);
@@ -432,9 +447,9 @@ function finaleView(state, g) {
   let mortarLabel = (t) => `<span class="chip-count">${fmt(t.chips)}</span>`;
 
   if (f.phase === 'intro') {
-    inner = boss() + panel(`<h1 class="title ${once('fin/intro', 'anim-fadeup')}" style="font-size:96px">Ronny hebt ab!</h1>
+    inner = boss() + panel(`<h1 class="title ${once('fin/intro', 'anim-fadeup')}" style="font-size:72px">Ronny hebt ab!</h1>
       <div class="list">${['Vor jeder Boss-Frage ladet ihr Chips in euren Mörser.', 'Richtig: Treffer! Schaden = eure Chips, die Chips kommen zurück. Das schnellste Team macht ×1,5.', 'Falsch: Ronny weicht aus und schnappt sich eure Chips.', 'Fällt Ronny, wird sein Schatz nach Schaden verteilt. Überlebt er, ist der Schatz weg.']
-        .map((t) => `<div class="item" style="font-size:22px">${esc(t)}</div>`).join('')}</div>`);
+        .map((t) => `<div class="item" style="font-size:19px;padding:8px 12px">${esc(t)}</div>`).join('')}</div>`);
   } else if (f.phase === 'load') {
     inner = boss() + plea + panel(`<h1 class="title" style="font-size:88px">Mörser laden!</h1><div class="subtitle">Boss-Frage ${f.q} von ${f.qs}. Wie viele Chips schickt ihr auf Ronny? Verdeckt am Handy.</div>`);
     mortarLabel = (t) => (sub.has(t.id) ? `<span class="${once(`${key}/${t.id}`, 'anim-drop')}" style="display:inline-block">${ROCKET()}</span> geladen` : '<span class="small">lädt …</span>');
@@ -472,12 +487,14 @@ function finaleView(state, g) {
         `<div class="rainchip" style="left:${mortarX(i, n) - 20 + (k % 3) * 12}px;animation-delay:${1.4 + k * 0.15}s">${C(state, t, 28)}</div>`).join('')).join('') : '';
       inner = `<div class="nboss ${once(`${key}/fall`, 'spinfall')}" style="left:${RX - 150}px;top:${RY - 210}px">${ronny(420, '', { boss: true, sack: true, damage: 2 })}</div>
         ${once(`${key}/crash`, 'x') ? `<div style="position:absolute;left:${RX}px;top:${NH - 120}px">${firework(520)}</div>` : ''}${rain}
-        ${panel(`<h1 class="title" style="font-size:84px">Ronny ist gefallen!</h1><div class="subtitle">Sein Schatz von ${fmt(r.treasure)} Chips regnet nach Schaden auf euch herab.</div>`)}`;
+        ${panel(`<h1 class="title" style="font-size:84px">Ronny ist gefallen!</h1><div class="subtitle">Sein Schatz von ${fmt(r.treasure)} Chips regnet nach Schaden auf euch herab.</div>
+          ${f.hasAllIn ? '<div class="subtitle" style="color:var(--gold)">Gleich: eine letzte Chance auf alles …</div>' : ''}`)}`;
       mortarLabel = (t) => `<b class="plus">+${fmt(r.payouts[t.id] || 0)}</b> <span class="small">(${fmt(r.damage[t.id] || 0)} Schaden)</span>`;
     } else {
       inner = `<div class="nboss ${once(`${key}/fly`, 'anim-bossfly')}" style="left:${RX - 150}px;top:${RY - 210}px">${ronny(420, '', { boss: true, sack: true })}</div>
         <div class="tschuess ${once(`${key}/ts`, 'tsin')}">TSCHÜSS!</div>
-        ${panel(`<h1 class="title" style="font-size:84px">Ronny ist abgehauen!</h1><div class="subtitle">Mit ${fmt(r.treasure)} Chips im Sack. Der Schatz ist weg.</div>`)}`;
+        ${panel(`<h1 class="title" style="font-size:84px">Ronny ist abgehauen!</h1><div class="subtitle">Mit ${fmt(r.treasure)} Chips im Sack. Der Schatz ist weg.</div>
+          ${f.hasAllIn ? '<div class="subtitle" style="color:var(--gold)">Aber es gibt noch eine letzte Chance …</div>' : ''}`)}`;
       mortarLabel = (t) => `<span class="small">${fmt(r.damage[t.id] || 0)} Schaden</span>`;
     }
   } else if (f.phase === 'allInBet' || f.phase === 'allInQuestion' || f.phase === 'allInReveal') {
@@ -486,7 +503,9 @@ function finaleView(state, g) {
     const fws = reveal && once(`${key}/fw`, 'x') ? [[0.2, 0.2], [0.5, 0.15], [0.75, 0.3], [0.35, 0.35], [0.9, 0.12]].map(([x, y], i) =>
       `<div style="position:absolute;left:${x * NW}px;top:${y * NH}px;animation-delay:${i * 0.25}s">${firework(260 + i * 30, ['#d4af37', '#f5efe0', '#c4485a', '#5b8fd6'])}</div>`).join('') : '';
     if (f.phase === 'allInBet') {
-      inner = clk + panel(`<div class="caps" style="color:var(--gold-soft);font-size:20px">Letzte Runde vor Mitternacht</div><h1 class="title ${once('fin/allin', 'anim-fadeup')}" style="font-size:130px">All-In!</h1>
+      const won = f.result && f.result.fallen;
+      inner = clk + panel(`<div class="caps" style="color:var(--gold-soft);font-size:20px">${won ? 'Der Boss ist besiegt!' : 'Ronny ist weg!'} Kurz vor Mitternacht …</div>
+        <h1 class="title ${once('fin/allin', 'anim-fadeup')}" style="font-size:84px">Eine letzte Chance: All-In!</h1>
         <div class="subtitle">Setzt verdeckt so viel ihr wollt: richtig verdoppelt den Einsatz, falsch ist er weg.</div>`);
       mortarLabel = (t) => (sub.has(t.id) ? `<span class="${once(`${key}/${t.id}`, 'anim-drop')}" style="display:inline-block">✓</span> gesetzt` : '<span class="small">überlegt …</span>');
     } else if (f.phase === 'allInQuestion') {

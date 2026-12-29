@@ -290,6 +290,8 @@ Das Finale soll sich deutlich vom normalen Spiel abheben.
 
 Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 
+**Nachgebessert:** Ronny sprengt die Wand mit einer Rakete (Blitz, große Explosion, Splitter) und steht dabei schon dort, wo er später als Boss schwebt. Nach dem letzten Abschuss und nach dem Ergebnis geht es von selbst weiter (`finaleAutoShotSeconds` 4,5 s, `finaleAutoEndSeconds` 9 s). Der Übergang zum All-In heißt „Der Boss ist besiegt! … Eine letzte Chance: All-In!“. Mörser aus Metall mit Holzbock und Teamband. Schwarzmarkt: Nicht-Ronny breitet die Flügel aus, das offene Jackett ist ein Bauchladen mit Miniaturen.
+
 **Umgesetzt:** Phasen `cut1`–`cut4` vor dem Intro (abschaltbar mit `"finaleCutscene": false`). Ab `cut4` eigene Nachtbühne ohne Spieltisch, Mörser mit Teamfarbe und Chip unten, Arcade-Lebensbalken oben, Fragen und Texte in einem Kasten rechts. Bei der Siegerehrung nach dem Finale: Nachthimmel mit Feuerwerk, Ronny mit Pflaster.
 
 ## 9. To-do
