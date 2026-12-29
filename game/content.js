@@ -29,6 +29,10 @@ function validateSlot(s, where) {
       check(Array.isArray(s.steps) && s.steps.length >= 1 && s.steps.every(card), where, 'steps braucht Einträge mit label und value');
       break;
     }
+    case 'fuse':
+      check(typeof s.category === 'string' && s.category, where, 'category fehlt (das ist das Thema)');
+      check(!s.minSeconds || !s.maxSeconds || s.minSeconds <= s.maxSeconds, where, 'minSeconds größer als maxSeconds');
+      break;
     case 'timeline':
       check(Number.isInteger(s.month) && s.month >= 1 && s.month <= 12, where, 'month muss 1–12 sein');
       break;

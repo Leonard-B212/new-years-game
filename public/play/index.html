@@ -68,7 +68,7 @@
 <div id="rotate">📱 Bitte das Handy hochkant halten.</div>
 <script type="module">
 import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown } from '/shared/net.js';
-import { chip, ronny, sparks, once, towerFor } from '/shared/ui.js';
+import { chip, ronny, sparks, once, towerFor, bomb } from '/shared/ui.js';
 
 const TOKEN_KEY = 'nyg_token';
 // Testmodus (/play?test): Jeder Tab merkt sich sein eigenes Team, ohne App-Pflicht
@@ -183,7 +183,8 @@ function draw() {
     case 'question': body = questionView(g); break;
     case 'raise': body = raiseView(g); break;
     case 'chain': body = chainView(g); break;
-    case 'reveal': body = g.type === 'chain' ? chainRevealView(g) : revealView(g); break;
+    case 'fuse': body = fuseView(g); break;
+    case 'reveal': body = g.type === 'chain' ? chainRevealView(g) : g.type === 'fuse' ? fuseRevealView(g) : revealView(g); break;
   }
   view.innerHTML = top(g) + err + body;
   bind(g);
@@ -274,6 +275,35 @@ function questionView(g) {
       <div class="grow"></div>${hint}${btn}`;
   }
   return head;
+}
+
+// ---------- Zündschnur ----------
+let fuseSent = null; // verhindert doppeltes Weitergeben bei schnellem Tippen
+function fuseView(g) {
+  const f = g.fuse;
+  const holder = state.teams.find((t) => t.id === f.holder);
+  const next = state.teams.find((t) => t.id === f.next);
+  if (f.holder === me.team.id) {
+    const busy = fuseSent === `${g.slot}/${f.passes}`;
+    return `<div class="center" style="gap:10px">${bomb(170)}
+      <div class="huge" style="font-size:40px;color:#e8a33d">Ihr habt die Bombe!</div>
+      <p class="big" style="margin:0">Nennt laut einen Begriff:</p>
+      <div class="huge" style="font-size:34px;color:var(--gold)">${esc(g.category)}</div></div>
+      <button class="btn full" id="fusePass" style="padding:26px;font-size:20px" ${busy ? 'disabled' : ''}>Gesagt · weiter an ${esc(next ? next.name : '?')}</button>`;
+  }
+  return `<div class="center" style="gap:10px"><p class="muted caps" style="margin:0">Kategorie</p>
+    <div class="huge" style="font-size:34px;color:var(--gold)">${esc(g.category)}</div>
+    ${holder ? C(holder, 80) : ''}<p class="big" style="margin:0">Die Bombe ist bei <b>${esc(holder ? holder.name : '?')}</b></p>
+    ${f.next === me.team.id ? '<p class="big" style="color:#e8a33d;margin:0">Ihr seid als Nächstes dran. Überlegt schon mal!</p>' : '<p class="muted">Haltet Begriffe bereit.</p>'}</div>`;
+}
+
+function fuseRevealView(g) {
+  const r = me.result;
+  if (!r) return `<div class="center card"><p class="muted">Auflösung auf dem Beamer.</p></div>`;
+  return r.detail.boom
+    ? `<div class="center"><div class="huge ${once(`fb/${g.round}/${g.slot}`, 'anim-boom')}" style="font-size:72px;color:#e8a33d">BUMM!</div>
+        <div class="huge minus" style="font-size:56px">${signed(r.delta)}</div><p class="muted">Bei euch ist sie hochgegangen. Ab in den Jackpot.</p></div>`
+    : `<div class="center"><div class="huge plus" style="font-size:44px">Glück gehabt!</div><p class="muted">Die Bombe ist woanders hochgegangen.</p></div>`;
 }
 
 // ---------- Höher oder tiefer ----------
@@ -401,6 +431,8 @@ function bind(g) {
   const est = document.getElementById('est');
   if (est) est.oninput = () => sendDraft({ t: 'select', value: est.value });
   $$('[data-raise]', (el) => net.send({ t: 'raise', choice: el.dataset.raise }));
+  const fp = document.getElementById('fusePass');
+  if (fp) fp.onclick = () => { error = ''; fuseSent = `${g.slot}/${g.fuse.passes}`; net.send({ t: 'fusePass' }); render(); };
   // Höher oder tiefer: auswählen (zählt bei Zeitablauf), einloggen, wieder lösen
   $$('[data-cpick]', (el) => { const c = chainSel(g); c.value = el.dataset.cpick; net.send({ t: 'chainSelect', value: c.value }); render(); });
   const cl = document.getElementById('chainLock');

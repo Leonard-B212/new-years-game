@@ -107,6 +107,12 @@
               "value": 21
             }
           ]
+        },
+        {
+          "type": "fuse",
+          "category": "Automarken",
+          "minSeconds": 30,
+          "maxSeconds": 60
         }
       ]
     },
@@ -212,6 +218,12 @@
               "value": 49
             }
           ]
+        },
+        {
+          "type": "fuse",
+          "category": "Biersorten",
+          "minSeconds": 30,
+          "maxSeconds": 60
         }
       ]
     }

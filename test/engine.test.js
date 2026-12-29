@@ -261,3 +261,50 @@ test('Höher oder tiefer: Bot-Teams spielen die Kette allein durch', async () =>
   assert.ok(total >= 300); // Töpfe kommen aus der Bank, nichts geht verloren
   e.clearTimers();
 });
+
+test('Zündschnur: weitergeben, zurückholen, Knall kostet den Halter', () => {
+  const fuseContent = {
+    title: 'Test', settings: {},
+    rounds: [{ slots: [{ type: 'fuse', category: 'Automarken', minSeconds: 60, maxSeconds: 60, penalty: 30 }] }],
+  };
+  const e = new Engine(store, fuseContent);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  const c = e.join('Gamma');
+  e.control('start');
+  e.control('next'); e.control('next'); // → announce → fuse
+  const f = () => e.state.game.cur.fuse;
+  assert.equal(e.state.game.step, 'fuse');
+  // Knall-Zeitpunkt ist nirgends öffentlich
+  assert.ok(!JSON.stringify(e.publicState()).includes(String(f().explodeAt)));
+  assert.equal(e.state.game.deadline, null);
+  const first = f().holder;
+  const other = [a, b, c].find((t) => t.id !== first);
+  assert.throws(() => e.fusePass(other.id), GameError);
+  e.fusePass(first);
+  const second = f().holder;
+  assert.notEqual(second, first);
+  e.control('fuseBack'); // ungültig → zurück
+  assert.equal(f().holder, first);
+  e.control('fusePass');
+  assert.equal(f().holder, second);
+  e.control('next'); // Knall (Moderator oder Timer)
+  assert.equal(e.state.game.step, 'reveal');
+  assert.equal(e.team(second).chips, 70);
+  assert.equal(e.state.game.jackpot, 30);
+  assert.equal(e.state.game.cur.result.teams[second].delta, -30);
+  e.clearTimers();
+});
+
+test('Zündschnur: Bots geben weiter, der Timer lässt es knallen', async () => {
+  const fuseContent = { title: 'Test', settings: {}, rounds: [{ slots: [{ type: 'fuse', category: 'X', minSeconds: 0.3, maxSeconds: 0.3 }] }] };
+  const e = new Engine(store, fuseContent, () => {}, { botDelay: [20, 40] });
+  e.control('addBot'); e.control('addBot');
+  e.control('start');
+  e.control('next'); e.control('next');
+  for (let i = 0; i < 50 && e.state.game.step === 'fuse'; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(e.state.game.step, 'reveal');
+  assert.ok(e.state.game.cur.fuse.passes > 0);
+  assert.equal(e.state.game.jackpot, 30);
+  e.clearTimers();
+});

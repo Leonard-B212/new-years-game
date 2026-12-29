@@ -136,8 +136,16 @@ Alle spielen **dieselbe Kette gleichzeitig**. Startwert wird gezeigt, dann je ei
 ### 6.6 Zündschnur (`fuse`)
 Party-Runde: Kategorie wird gezeigt, die Bombe liegt auf dem Handy eines Teams. Team nennt laut einen Begriff, Moderator bestätigt, Bombe wandert weiter. Lunte brennt zufällig 30–60 s. Wer sie hält, wenn es knallt, zahlt in den Jackpot.
 ```json
-{ "type": "fuse", "category": "Automarken", "minSeconds": 30, "maxSeconds": 60 }
+{ "type": "fuse", "category": "Automarken", "minSeconds": 30, "maxSeconds": 60, "penalty": 30 }
 ```
+**Umgesetzt:**
+- Startteam zufällig, weitergegeben wird in Teamreihenfolge im Kreis.
+- Weitergeben: Das Team mit der Bombe tippt „Gesagt · weiter“ am Handy, oder der Moderator drückt „Gültig · weitergeben“.
+- Ungültiger Begriff: Der Moderator holt die Bombe mit „Ungültig · Bombe zurück“ zum vorigen Team zurück.
+- Die Brenndauer kennt nur der Server. Weder Beamer noch Handys noch die Moderation zeigen einen Timer.
+- Knall: Das Team mit der Bombe zahlt `penalty` Chips (Standard 30, höchstens alles, was es hat) in den Jackpot.
+- Notfalls lässt der Moderator die Bombe mit „Sofort knallen lassen“ hochgehen.
+- Bots geben nach kurzer Zeit weiter.
 
 ## 7. Secret-Mechaniken
 
@@ -196,7 +204,7 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 
 **Stufe 2 – Specials**
 - [x] Höher oder tiefer (Kette)
-- [ ] Zündschnur
+- [x] Zündschnur
 - [ ] Raketen-Roulette (Pause) + Ronnys Rundenregel
 - [ ] Finale: Endgegner „Ronny hebt ab“ + All-In
 

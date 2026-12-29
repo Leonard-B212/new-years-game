@@ -93,6 +93,13 @@ button { font: inherit; }
 .tower .tfly0, .tower .tfly1, .tower .tfly2 { transform-box: fill-box; transform-origin: center; animation: .9s ease-in both; }
 .tower .tfly0 { animation-name: tfly0 } .tower .tfly1 { animation-name: tfly1 } .tower .tfly2 { animation-name: tfly2 }
 .tower.cashed { filter: drop-shadow(0 0 8px rgba(212,175,55,.8)); }
+/* Zündschnur: Bombe tickt, Funke flackert, Knall */
+@keyframes tick { 0%, 100% { transform: scale(1) rotate(-2deg) } 50% { transform: scale(1.05) rotate(2deg) } }
+.bomb-tick { animation: tick .7s ease-in-out infinite; transform-origin: 46% 60%; }
+@keyframes spark { 0%, 100% { opacity: 1; transform: scale(1) } 50% { opacity: .6; transform: scale(1.35) } }
+.fuse-spark { animation: spark .25s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes boom { 0% { transform: scale(.2); opacity: 0 } 40% { transform: scale(1.3); opacity: 1 } 100% { transform: scale(1) } }
+.anim-boom { animation: boom .7s ease-out both; }
 @keyframes fadeup { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
 .anim-drop { animation: drop .6s ease-out both; }
 .anim-pop { animation: pop .6s ease-out both; }

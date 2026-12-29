@@ -5,18 +5,20 @@
 // Ablauf: lobby → playing (Runde → Slot → Schritt) → end
 // Schritte: roundIntro → [Schritte des Fragetyps] → … → roundEnd
 //   Höher oder tiefer: announce → chain (Unterphasen in game/chain.js) → reveal
+//   Zündschnur: announce → fuse (game/fuse.js) → reveal
 //   Wett-Fragen: announce → bet → question → raise → reveal
 //   Speed-Trivia: question → reveal
 const crypto = require('crypto');
 const { TYPES } = require('./types');
 const { chainMethods } = require('./chain');
+const { fuseMethods } = require('./fuse');
 
 const MAX_TEAMS = 6;
 const START_CHIPS = 100;
 // Teamfarben = Pokerchip-Designs (siehe public/shared/ui.js)
 const TEAM_COLORS = ['#7a1f2b', '#1d4e89', '#0f5132', '#0b0b0d', '#f5efe0', '#4b2a6b'];
 const BOT_NAMES = ['Bot Böller', 'Bot Wunderkerze', 'Bot Bleigießer', 'Bot Sektkorken', 'Bot Knallfrosch', 'Bot Tischfeuerwerk'];
-const TIMED_STEPS = ['bet', 'question', 'raise', 'chain'];
+const TIMED_STEPS = ['bet', 'question', 'raise', 'chain', 'fuse'];
 
 function initialState() {
   return {
@@ -93,6 +95,7 @@ class Engine {
     if (g.step === 'raise') base.raiseInfo = { answers: this.anonymousAnswers(), betting: Object.keys(cur.lockedBets).filter((id) => cur.lockedBets[id] > 0).map(Number) };
     if (g.step === 'reveal') base.result = cur.result;
     if (q.type === 'chain') base.chain = this.chainPublic();
+    if (q.type === 'fuse') { base.fuse = this.fusePublic(); delete base.question; }
     return base;
   }
 
@@ -356,7 +359,8 @@ class Engine {
     if (step === 'question') g.deadline = Date.now() + (q.seconds || type.seconds) * 1000;
     if (step === 'raise') g.deadline = Date.now() + st.raiseSeconds * 1000;
     if (step === 'chain') this.chainStart();
-    if (step === 'reveal') { if (q.type === 'chain') this.chainResolve(); else this.resolve(); }
+    if (step === 'fuse') this.fuseStart();
+    if (step === 'reveal') { if (q.type === 'chain') this.chainResolve(); else if (q.type === 'fuse') this.fuseResolve(); else this.resolve(); }
     this.resumeTimers();
   }
 
@@ -488,11 +492,17 @@ class Engine {
     this.clearTimers();
     const g = this.state.game;
     if (this.state.phase !== 'playing' || !g || !TIMED_STEPS.includes(g.step)) return;
-    const keyOf = (h) => `${h.round}/${h.slot}/${h.step}` + (h.step === 'chain' && h.cur.chain ? `/${h.cur.chain.link}/${h.cur.chain.phase}` : '');
+    const keyOf = (h) => `${h.round}/${h.slot}/${h.step}`
+      + (h.step === 'chain' && h.cur.chain ? `/${h.cur.chain.link}/${h.cur.chain.phase}` : '')
+      + (h.step === 'fuse' && h.cur.fuse ? `/${h.cur.fuse.passes}` : '');
     const key = keyOf(g);
     const still = () => { const h = this.state.game; return h && keyOf(h) === key; };
-    if (g.deadline) {
-      this.deadlineTimer = setTimeout(() => { if (still()) this.advance(); }, Math.max(0, g.deadline - Date.now()));
+    // Bei der Zündschnur ist der Knall-Zeitpunkt geheim und steht nicht in g.deadline
+    const until = g.step === 'fuse' && g.cur.fuse ? g.cur.fuse.explodeAt : g.deadline;
+    if (until) {
+      // Zündschnur: Weitergeben ändert den Schlüssel, der Knall darf trotzdem nicht verloren gehen
+      const ok = g.step === 'fuse' ? () => { const h = this.state.game; return h && h.step === 'fuse'; } : still;
+      this.deadlineTimer = setTimeout(() => { if (ok()) this.advance(); }, Math.max(0, until - Date.now()));
     }
     for (const t of this.state.teams.filter((x) => x.isBot)) {
       const [lo, hi] = this.botDelay;
@@ -506,7 +516,9 @@ class Engine {
     if (!t) return;
     const q = this.slot();
     try {
-      if (g.step === 'chain') {
+      if (g.step === 'fuse') {
+        this.fuseBot(teamId);
+      } else if (g.step === 'chain') {
         this.chainBot(teamId);
       } else if (g.step === 'bet' && !g.cur.bets[teamId]) {
         const amount = Math.random() < 0.7 ? Math.floor(Math.random() * Math.min(30, t.chips)) : 0;
@@ -572,6 +584,10 @@ class Engine {
       case 'removeBots':
         s.teams = s.teams.filter((t) => !t.isBot);
         break;
+      case 'fusePass':
+        return this.fusePass(); // speichert selbst
+      case 'fuseBack':
+        return this.fuseBack();
       case 'setRequireApp':
         s.settings.requireApp = !!args.value;
         break;
@@ -582,6 +598,6 @@ class Engine {
   }
 }
 
-Object.assign(Engine.prototype, chainMethods);
+Object.assign(Engine.prototype, chainMethods, fuseMethods);
 
 module.exports = { Engine, GameError, MAX_TEAMS, START_CHIPS };
