@@ -1,0 +1,151 @@
+'use strict';
+// Raketen-Roulette: HTTP + WebSocket-Server.
+// Ansichten: /screen (Beamer), /play (Team-Handys), /control (Moderator, PIN-geschützt).
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { WebSocketServer } = require('ws');
+const QRCode = require('qrcode');
+const { Store } = require('./game/store');
+const { Engine, GameError } = require('./game/engine');
+
+const PORT = Number(process.env.PORT) || 3000;
+const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'state.json');
+const CONTROL_PIN = process.env.CONTROL_PIN || '1234';
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+if (!process.env.CONTROL_PIN) console.warn('[server] CONTROL_PIN nicht gesetzt, Standard-PIN ist 1234.');
+
+// ---------- Beitritts-URL ----------
+// PUBLIC_URL überschreibt alles (z. B. http://192.168.178.20:3000). Sonst die LAN-IP raten.
+function lanAddress() {
+  const all = Object.values(os.networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal);
+  const rank = (ip) => (ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : ip.startsWith('100.') ? 3 : 2);
+  all.sort((a, b) => rank(a.address) - rank(b.address));
+  return all[0] ? all[0].address : 'localhost';
+}
+const BASE_URL = (process.env.PUBLIC_URL || `http://${lanAddress()}:${PORT}`).replace(/\/$/, '');
+const JOIN_URL = `${BASE_URL}/play`;
+
+// ---------- Statische Dateien ----------
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
+  '.woff2': 'font/woff2',
+};
+const ROUTES = { '/screen': 'screen/index.html', '/play': 'play/index.html', '/control': 'control/index.html' };
+
+function sendFile(res, rel) {
+  const file = path.join(PUBLIC_DIR, rel);
+  if (!file.startsWith(PUBLIC_DIR + path.sep)) return notFound(res);
+  fs.readFile(file, (err, buf) => {
+    if (err) return notFound(res);
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    res.end(buf);
+  });
+}
+function notFound(res) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Nicht gefunden'); }
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname.replace(/\/$/, '') || '/';
+  if (p === '/') { res.writeHead(302, { Location: '/screen' }); return res.end(); }
+  if (ROUTES[p]) return sendFile(res, ROUTES[p]);
+  if (p === '/qr.svg') {
+    const svg = await QRCode.toString(JOIN_URL, { type: 'svg', margin: 1, color: { dark: '#0b0614', light: '#ffffff' } });
+    res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-cache' });
+    return res.end(svg);
+  }
+  if (p === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
+  return sendFile(res, decodeURIComponent(p.slice(1)));
+});
+
+// ---------- WebSocket ----------
+const clients = new Set(); // { ws, role, teamId, authed }
+const store = new Store(DATA_FILE);
+const engine = new Engine(store, () => broadcast());
+
+function send(c, msg) { if (c.ws.readyState === 1) c.ws.send(JSON.stringify(msg)); }
+
+function broadcast() {
+  const pub = engine.publicState();
+  for (const c of clients) {
+    if (c.role === 'control' && !c.authed) continue;
+    const msg = { t: 'state', state: pub };
+    if (c.role === 'play') {
+      if (c.teamId && !engine.team(c.teamId)) c.teamId = null; // gekickt oder zurückgesetzt
+      msg.me = c.teamId ? engine.privateState(c.teamId) : null;
+    }
+    if (c.role === 'control' || c.role === 'screen') msg.joinUrl = JOIN_URL;
+    send(c, msg);
+  }
+}
+
+const wss = new WebSocketServer({ server, path: '/ws' });
+wss.on('connection', (ws, req) => {
+  const role = new URL(req.url, 'http://x').searchParams.get('role');
+  if (!['screen', 'play', 'control'].includes(role)) return ws.close();
+  const c = { ws, role, teamId: null, authed: false };
+  clients.add(c);
+
+  const bindTeam = (team) => {
+    if (c.teamId) engine.setPresence(c.teamId, -1);
+    c.teamId = team.id;
+    engine.setPresence(team.id, +1);
+  };
+
+  ws.on('message', (raw) => {
+    let msg;
+    try { msg = JSON.parse(raw); } catch { return; }
+    try {
+      if (role === 'play') {
+        if (msg.t === 'hello') {
+          const team = engine.teamByToken(msg.token);
+          if (team) bindTeam(team);
+          send(c, { t: 'hello', known: !!team });
+          broadcast();
+        } else if (msg.t === 'join') {
+          const team = engine.join(msg.name);
+          bindTeam(team);
+          send(c, { t: 'joined', token: team.token });
+          broadcast();
+        }
+      } else if (role === 'control') {
+        if (msg.t === 'auth') {
+          c.authed = String(msg.pin) === CONTROL_PIN;
+          send(c, { t: 'auth', ok: c.authed });
+          if (c.authed) broadcast();
+        } else if (msg.t === 'action' && c.authed) {
+          engine.control(msg.action, msg.args);
+        }
+      } else if (role === 'screen' && msg.t === 'hello') {
+        broadcast();
+      }
+    } catch (err) {
+      if (err instanceof GameError) send(c, { t: 'error', message: err.message });
+      else { console.error(err); send(c, { t: 'error', message: 'Interner Fehler' }); }
+    }
+  });
+
+  ws.on('close', () => {
+    clients.delete(c);
+    if (c.teamId) engine.setPresence(c.teamId, -1);
+  });
+});
+
+// Verbindungen frisch halten (Handys im Standby werden so erkannt).
+setInterval(() => { for (const c of clients) if (c.ws.readyState === 1) c.ws.ping(); }, 15000);
+
+function shutdown() { store.flush(); process.exit(0); }
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
+
+server.listen(PORT, () => {
+  console.log(`[server] läuft auf Port ${PORT}`);
+  console.log(`[server] Beamer:     ${BASE_URL}/screen`);
+  console.log(`[server] Handys:     ${JOIN_URL}`);
+  console.log(`[server] Moderation: ${BASE_URL}/control`);
+});
+
+module.exports = { server, engine };

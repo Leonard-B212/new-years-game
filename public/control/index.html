@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raketen-Roulette · Moderation</title>
+<meta name="theme-color" content="#0b0614">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="stylesheet" href="/shared/theme.css">
+<style>
+  body { padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px); max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 12px; color: var(--accent); }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin: 22px 0 8px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row .btn { flex: 1; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .team { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .team:last-child { border-bottom: 0; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  .team .name { flex: 1; font-weight: 700; }
+  .x { background: none; border: 1px solid var(--line); color: var(--text-muted); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  .error { background: var(--bad); color: #fff; padding: 10px 12px; border-radius: var(--radius); margin-bottom: 10px; }
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .url { word-break: break-all; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="view"><p class="muted">Verbinde …</p></div>
+<script type="module">
+import { connect, esc } from '/shared/net.js';
+
+const PIN_KEY = 'nyg_control_pin';
+const view = document.getElementById('view');
+let authed = false, state = null, joinUrl = '', error = '';
+
+const act = (action, args) => net.send({ t: 'action', action, args });
+
+function render() {
+  const err = error ? `<div class="error">${esc(error)}</div>` : '';
+  if (!authed) {
+    view.innerHTML = `<h1>Moderation</h1>${err}
+      <div class="card"><p style="margin-top:0">PIN eingeben</p>
+      <input id="pin" class="input" type="password" inputmode="numeric" autocomplete="off">
+      <div style="height:10px"></div><button id="go" class="btn" style="width:100%">Entsperren</button></div>`;
+    const pin = document.getElementById('pin');
+    const go = () => { localStorage.setItem(PIN_KEY, pin.value); net.send({ t: 'auth', pin: pin.value }); };
+    document.getElementById('go').onclick = go;
+    pin.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+    return;
+  }
+  if (!state) { view.innerHTML = '<p class="muted">Lade …</p>'; return; }
+
+  const teams = state.teams.map((t) => `
+    <div class="team"><span class="swatch" style="background:${t.color}"></span>
+      <span class="name">${esc(t.name)}${t.isBot ? ' <span class="muted">(Bot)</span>' : ''}</span>
+      <span class="chip-count">${t.chips}</span><span class="dot ${t.connected ? 'on' : ''}"></span>
+      <button class="x" data-kick="${t.id}" aria-label="${esc(t.name)} entfernen">✕</button></div>`).join('')
+    || '<p class="muted" style="margin:0">Noch keine Teams.</p>';
+
+  view.innerHTML = `
+    <h1>Moderation</h1>${err}
+    <div class="card"><div class="muted">Phase</div><div style="font-size:20px;font-weight:700">${state.phase === 'lobby' ? 'Lobby (Beitritt offen)' : 'Spiel läuft'}</div>
+      <div class="muted" style="margin-top:8px">Beitritt</div><div class="url">${esc(joinUrl)}</div></div>
+
+    <h2>Spiel</h2>
+    <div class="row">
+      ${state.phase === 'lobby'
+        ? '<button class="btn" data-act="start">Spiel starten</button>'
+        : '<button class="btn secondary" data-act="backToLobby">Zurück zur Lobby</button>'}
+    </div>
+
+    <h2>Teams (${state.teams.length}/${state.maxTeams})</h2>
+    <div class="card">${teams}</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn secondary" data-act="addBot">+ Bot-Team</button>
+      <button class="btn secondary" data-act="removeBots">Bots entfernen</button>
+    </div>
+
+    <h2>Einstellungen</h2>
+    <div class="card toggle"><span>iPhones müssen die App installieren</span>
+      <button class="btn ${state.settings.requireApp ? '' : 'secondary'}" data-req="${state.settings.requireApp ? 0 : 1}">${state.settings.requireApp ? 'An' : 'Aus'}</button></div>
+
+    <h2>Zurücksetzen</h2>
+    <div class="row">
+      <button class="btn secondary" data-confirm="reset" data-msg="Chips und Phase zurücksetzen? Teams bleiben.">Spiel zurücksetzen</button>
+      <button class="btn danger" data-confirm="resetAll" data-msg="Wirklich ALLES löschen, inklusive aller Teams?">Alles löschen</button>
+    </div>`;
+
+  view.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => { error = ''; act(b.dataset.act); }; });
+  view.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => { if (confirm('Team entfernen?')) act('kick', { teamId: Number(b.dataset.kick) }); }; });
+  view.querySelectorAll('[data-confirm]').forEach((b) => { b.onclick = () => { if (confirm(b.dataset.msg)) act(b.dataset.confirm); }; });
+  view.querySelectorAll('[data-req]').forEach((b) => { b.onclick = () => act('setRequireApp', { value: b.dataset.req === '1' }); });
+}
+
+const net = connect('control', {
+  onOpen: () => { const pin = localStorage.getItem(PIN_KEY); if (pin) net.send({ t: 'auth', pin }); else render(); },
+  onMessage: (msg) => {
+    if (msg.t === 'auth') { authed = msg.ok; error = msg.ok ? '' : 'Falsche PIN.'; if (!msg.ok) localStorage.removeItem(PIN_KEY); render(); }
+    else if (msg.t === 'state') { state = msg.state; joinUrl = msg.joinUrl || joinUrl; render(); }
+    else if (msg.t === 'error') { error = msg.message; render(); }
+  },
+});
+</script>
+</body>
+</html>

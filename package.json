@@ -1,0 +1,19 @@
+{
+  "name": "new-years-game",
+  "version": "0.1.0",
+  "description": "Raketen-Roulette: Silvester-Partyspiel mit Ronny Rakete",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}
