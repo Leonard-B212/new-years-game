@@ -17,7 +17,7 @@
   html, body { height: 100%; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   body { padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; }
   #view { flex: 1; display: flex; flex-direction: column; gap: 14px; }
-  h1 { font-family: var(--font-display); font-weight: 400; font-size: 34px; margin: 0; color: var(--gold); }
+  h1 { font-family: var(--font-display); font-weight: 400; font-size: 34px; margin: 0; color: var(--ivory, inherit); font-size: 16px; }
   h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .22em; color: var(--gold-soft); margin: 0 0 8px; }
   .card { background: var(--surface); border: 1px solid var(--gold-dim); padding: 16px; }
   .steps { margin: 0; padding-left: 22px; line-height: 1.9; font-size: 18px; }
@@ -55,7 +55,7 @@
   .btn.full { width: 100%; padding: 17px; font-size: 16px; }
   .breakdown { width: 100%; margin-top: 14px; text-align: left; font-size: 14px; }
   .bdrow { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; }
-  .bdrow.total { border-top: 1px solid var(--gold); margin-top: 6px; padding-top: 9px; color: var(--gold); }
+  .bdrow.total { border-top: 1px solid var(--gold); margin-top: 6px; padding-top: 9px; font-size: 16px; }
   /* Eingeloggt: Knopf und Eingaben grau, ein Tipp auf den Knopf löst wieder */
   .btn.locked { background: transparent; color: var(--good); border: 1px solid var(--good); }
   .sbtn:disabled, .pchip:disabled, .choice:disabled, .input:disabled { opacity: .4; }
@@ -305,9 +305,8 @@ function revealView(g) {
     <div class="big">${esc(solText)}</div>
     <div class="huge ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''} ${once(key, 'anim-pop')}" style="margin-top:16px;font-size:64px">${signed(r.delta)}</div>
     ${r.delta > 0 && once(key + '/s', 'x') ? sparks(12, 100) : ''}
-    <p class="muted" style="margin:0">Gewinn nach Abzug eurer Einsätze</p>
-    ${bd.lines.length ? `<div class="card breakdown">${bd.lines.map((l) => `<div class="bdrow"><span>${esc(l.label)}</span><b class="${l.tone}">${l.value}</b></div>`).join('')}
-      ${bd.payout > 0 ? `<div class="bdrow total"><span>Jetzt aufs Konto</span><b>${fmt(bd.payout)} Chips</b></div>` : ''}</div>` : ''}</div>`;
+    ${bd.lines.length > 1 ? `<div class="card breakdown">${bd.lines.map((l) => `<div class="bdrow"><span>${esc(l.label)}</span><b class="${l.tone}">${l.text}</b></div>`).join('')}
+      <div class="bdrow total"><span>Gesamt</span><b class="${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''}">${signed(r.delta)}</b></div></div>` : ''}</div>`;
 }
 
 // ---------- Eingaben verdrahten ----------

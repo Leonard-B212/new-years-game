@@ -81,25 +81,19 @@ export function formatAnswer(game, value) {
   }
 }
 
-// Aufschlüsselung eines Ergebnisses: was gesetzt war, was zurückkam.
-// delta ist immer netto (Kontostand nachher minus vorher), payout ist das,
-// was bei der Auflösung aufs Konto fließt (Einsätze wurden vorher schon abgezogen).
+// Aufschlüsselung eines Ergebnisses als Plus/Minus-Zeilen.
+// Die Summe aller Zeilen ist delta (Kontostand nachher minus vorher).
 export function breakdown(r) {
   const lines = [];
-  if (r.base > 0) lines.push({ label: 'Antwort', value: `+${fmt(r.base)}`, tone: 'plus' });
-  if (r.folded) {
-    const back = Math.floor(r.folded / 2);
-    lines.push({ label: `Ausgestiegen: ${fmt(r.folded)} gesetzt, ${fmt(back)} zurück`, value: signed(back - r.folded), tone: 'minus' });
-  } else if (r.bet > 0) {
-    const net = r.returned - r.bet;
-    const label = r.returned > 0 ? `Einsatz ${fmt(r.bet)} → ${fmt(r.returned)} zurück` : `Einsatz ${fmt(r.bet)} verloren`;
-    lines.push({ label, value: signed(net), tone: net > 0 ? 'plus' : net < 0 ? 'minus' : '' });
-  }
+  const add = (label, value, short) => { if (value) lines.push({ label, short: short || label, value, text: signed(value), tone: value > 0 ? 'plus' : 'minus' }); };
+  add('Antwort', r.base || 0);
+  const stake = r.folded || r.bet || 0;
+  add('Einsatz', -stake);
+  if (r.folded) add('Ausgestiegen, Hälfte zurück', Math.floor(r.folded / 2), 'Ausgestiegen');
+  else add('Gewinn aus Wette', r.returned || 0, 'Gewinn');
   if (r.side) {
-    const net = r.side.payout - r.side.amount;
-    const label = r.side.win ? `Seitenwette ${fmt(r.side.amount)} → ${fmt(r.side.payout)} zurück` : `Seitenwette ${fmt(r.side.amount)} verloren`;
-    lines.push({ label, value: signed(net), tone: net > 0 ? 'plus' : 'minus' });
+    add('Seitenwette Einsatz', -r.side.amount, 'Seitenwette');
+    add('Seitenwette gewonnen', r.side.payout, 'Seitenwette Gewinn');
   }
-  const payout = (r.base || 0) + (r.folded ? 0 : r.returned || 0) + (r.side ? r.side.payout : 0);
-  return { lines, payout };
+  return { lines };
 }
