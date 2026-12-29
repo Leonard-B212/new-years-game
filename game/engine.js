@@ -187,6 +187,16 @@ class Engine {
     this.maybeAdvanceEarly();
   }
 
+  // Eingeloggten Einsatz wieder lösen: bleibt als Entwurf stehen und zählt bei Zeitablauf weiter
+  unbet(teamId) {
+    const g = this.requireStep('bet');
+    const b = g.cur.bets[teamId];
+    if (!b) return;
+    g.cur.betDrafts[teamId] = b;
+    delete g.cur.bets[teamId];
+    this.commit();
+  }
+
   // Entwurf: wird still gespeichert und gilt, falls die Zeit abläuft, bevor bestätigt wurde
   draftBet(teamId, input = {}) {
     const g = this.state.game;
@@ -221,6 +231,18 @@ class Engine {
     g.cur.answers[teamId] = { value, at: Date.now() };
     this.commit();
     this.maybeAdvanceEarly();
+  }
+
+  // Abgegebene Antwort wieder lösen (nicht bei Speed-Trivia): bleibt als Auswahl stehen
+  unanswer(teamId) {
+    const g = this.requireStep('question');
+    const q = this.slot();
+    if (TYPES[q.type].lockOnFirstAnswer) throw new GameError('Bei Speed-Trivia ist die Abgabe endgültig.');
+    const a = g.cur.answers[teamId];
+    if (!a) return;
+    g.cur.selections[teamId] = a.value;
+    delete g.cur.answers[teamId];
+    this.commit();
   }
 
   // Auswahl ohne Abgeben: zählt automatisch, wenn die Zeit abläuft

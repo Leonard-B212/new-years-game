@@ -95,7 +95,7 @@
   <div id="offline" class="offline">Verbindung zum Server verloren …</div>
 </div>
 <script type="module">
-import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer } from '/shared/net.js';
+import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown } from '/shared/net.js';
 import { chip, ronny, ronnyLine, sparks, once } from '/shared/ui.js';
 
 const view = document.getElementById('view');
@@ -190,12 +190,15 @@ function resultTable(state, g) {
     if (g.type === 'sort') info = `${r.detail.hits}/${r.detail.of} richtig`;
     else if (g.type === 'trivia') info = r.correct ? `Platz ${r.detail.place}` : 'falsch';
     else info = r.detail.rank ? `Platz ${r.detail.rank}` : 'keine Antwort';
-    const bet = r.folded ? `ausgestiegen (${r.folded})` : r.bet ? `Einsatz ${fmt(r.bet)}` : '';
+    // Plus/Minus-Zeilen wie auf dem Handy, Antwortpunkte stehen schon bei Platz
     const st = r.side ? teamOf(state, r.side.target) : null;
-    const side = r.side ? `Wette auf ${esc(st ? st.name : '?')} „${r.side.pick === 'right' ? 'richtig' : 'falsch'}“: ${r.side.win ? `gewonnen (+${fmt(r.side.payout)})` : 'verloren'}` : '';
+    const sideInfo = r.side ? `auf ${esc(st ? st.name : '?')} „${r.side.pick === 'right' ? 'richtig' : 'falsch'}“` : '';
+    const parts = breakdown(r).lines.filter((l) => l.label !== 'Antwort')
+      .map((l) => `${l.short === 'Seitenwette' ? `Seitenwette ${sideInfo}` : esc(l.short)} <span class="${l.tone}">${l.text}</span>`);
+    const bet = parts.join(' · ');
     return `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td>
       <td>${g.type === 'sort' ? '' : esc(formatAnswer(g, r.answer))}</td><td>${info}</td>
-      <td class="small">${[bet, side].filter(Boolean).join(' · ')}</td>
+      <td class="small">${bet}</td>
       <td class="num deco ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''}" style="font-size:28px">${signed(r.delta)}</td></tr>`;
   }).join('');
   return `<table class="res">${rows}</table>`;

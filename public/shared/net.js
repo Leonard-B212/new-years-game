@@ -80,3 +80,20 @@ export function formatAnswer(game, value) {
     default: return String(value);
   }
 }
+
+// Aufschlüsselung eines Ergebnisses als Plus/Minus-Zeilen.
+// Die Summe aller Zeilen ist delta (Kontostand nachher minus vorher).
+export function breakdown(r) {
+  const lines = [];
+  const add = (label, value, short) => { if (value) lines.push({ label, short: short || label, value, text: signed(value), tone: value > 0 ? 'plus' : 'minus' }); };
+  add('Antwort', r.base || 0);
+  const stake = r.folded || r.bet || 0;
+  add('Einsatz', -stake);
+  if (r.folded) add('Ausgestiegen, Hälfte zurück', Math.floor(r.folded / 2), 'Ausgestiegen');
+  else add('Gewinn aus Wette', r.returned || 0, 'Gewinn');
+  if (r.side) {
+    add('Seitenwette Einsatz', -r.side.amount, 'Seitenwette');
+    add('Seitenwette gewonnen', r.side.payout, 'Seitenwette Gewinn');
+  }
+  return { lines };
+}

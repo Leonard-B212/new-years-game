@@ -143,3 +143,26 @@ test('Wett-Entwurf gilt, wenn nicht bestätigt wurde', () => {
   assert.equal(e.team(a.id).chips, 85);
   e.clearTimers();
 });
+
+test('Einloggen und wieder lösen: Einsatz und Antwort', () => {
+  const { e, a, b, g } = setup();
+  e.control('next'); e.answer(a.id, 1);
+  assert.throws(() => e.unanswer(a.id), GameError); // Speed-Trivia bleibt endgültig
+  e.answer(b.id, 0);
+  e.control('next'); e.control('next'); // → bet
+  e.placeBet(a.id, { amount: 20 });
+  e.unbet(a.id); // gelöst, bleibt als Entwurf
+  assert.equal(g().cur.bets[a.id], undefined);
+  e.placeBet(b.id, { amount: 0 });
+  assert.equal(g().step, 'bet'); // Alpha hat nicht mehr eingeloggt
+  e.control('next'); // Zeit vorbei: Entwurf zählt
+  assert.equal(g().cur.lockedBets[a.id], 20);
+  e.answer(a.id, 900);
+  e.unanswer(a.id);
+  assert.equal(g().cur.selections[a.id], 900);
+  e.answer(b.id, 1000);
+  assert.equal(g().step, 'question'); // Alpha nicht abgegeben
+  e.control('next'); // Zeit vorbei: Auswahl zählt
+  assert.equal(g().cur.answers[a.id].value, 900);
+  e.clearTimers();
+});
