@@ -26,7 +26,6 @@
   .big { font-size: 22px; }
   .error { background: var(--bad); color: #fff; padding: 12px 14px; border-radius: var(--radius); }
   .status { position: fixed; top: calc(env(safe-area-inset-top) + 6px); right: 10px; font-size: 12px; }
-  .fsbtn { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 8px); right: 10px; font-size: 13px; padding: 8px 10px; }
 </style>
 </head>
 <body>
@@ -44,13 +43,6 @@ const isStandalone = navigator.standalone === true || matchMedia('(display-mode:
 let state = null;
 let me = null;
 let error = '';
-
-// Android & Co.: Vollbild über den Browser (braucht kein HTTPS, nur eine Nutzer-Geste)
-function goFullscreen() {
-  if (isIOS || isStandalone || document.fullscreenElement) return;
-  const el = document.documentElement;
-  (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el)?.catch?.(() => {});
-}
 
 function render() {
   // Eingabe nicht verlieren, wenn während des Tippens ein Update kommt
@@ -95,7 +87,7 @@ function draw() {
       <div class="grow"></div>
       <p class="muted">${state.teams.length} / ${state.maxTeams} Teams sind schon da.</p>`;
     const input = document.getElementById('name');
-    const submit = () => { error = ''; goFullscreen(); net.send({ t: 'join', name: input.value }); };
+    const submit = () => { error = ''; net.send({ t: 'join', name: input.value }); };
     document.getElementById('join').onclick = submit;
     input.onkeydown = (e) => { if (e.key === 'Enter') submit(); };
     return;
@@ -129,14 +121,6 @@ const net = connect('play', {
   },
 });
 
-// Vollbild-Knopf für Browser ohne App-Modus (v. a. Android über http)
-if (!isIOS && !isStandalone && document.documentElement.requestFullscreen) {
-  const b = document.createElement('button');
-  b.className = 'btn secondary fsbtn'; b.textContent = 'Vollbild';
-  b.onclick = goFullscreen;
-  document.body.appendChild(b);
-  document.addEventListener('fullscreenchange', () => { b.style.display = document.fullscreenElement ? 'none' : ''; });
-}
 </script>
 </body>
 </html>

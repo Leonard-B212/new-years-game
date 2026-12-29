@@ -3,13 +3,13 @@ services:
     build: .
     container_name: new-years-game
     restart: unless-stopped
-    ports:
-      - "3000:3000"
+    # Nutzt das Netzwerk des Servers direkt: Der Server erkennt so seine LAN-IP für den QR-Code selbst.
+    # Erreichbar auf Port 3000 des Servers.
+    network_mode: host
     environment:
-      # Adresse, unter der die Handys den Server erreichen (steht im QR-Code).
-      # Im Container kann der Server seine LAN-IP nicht selbst erkennen, deshalb hier eintragen.
-      - PUBLIC_URL=http://192.168.178.2:3000
-      # PIN für /control
+      # PIN für /control, bitte ändern
       - CONTROL_PIN=1234
+      # Optional, falls die erkannte Adresse im QR-Code nicht stimmt:
+      # - PUBLIC_URL=http://192.168.178.2:3000
     volumes:
       - ./data:/app/data

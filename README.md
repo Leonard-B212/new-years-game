@@ -14,8 +14,8 @@ Game Design: siehe [`GAME_DESIGN.md`](GAME_DESIGN.md).
 
 ## Starten mit Docker (Server)
 
-1. In `docker-compose.yml` `PUBLIC_URL` auf die LAN-Adresse des Servers setzen (z. B. `http://192.168.178.2:3000`) und eine eigene `CONTROL_PIN` wählen.
-2. Starten:
+1. In `docker-compose.yml` eine eigene `CONTROL_PIN` wählen. Der Container nutzt das Netzwerk des Servers und erkennt seine LAN-IP für den QR-Code selbst. Nur falls die Adresse im QR-Code nicht stimmt, `PUBLIC_URL` setzen.
+2. Starten (baut das Image automatisch aus dem Repo):
    ```
    git pull
    docker compose up -d --build
@@ -23,6 +23,14 @@ Game Design: siehe [`GAME_DESIGN.md`](GAME_DESIGN.md).
 3. Beamer öffnet `http://<server>:3000/screen`, Moderation `http://<server>:3000/control`.
 
 Der Spielstand liegt in `./data/state.json` und überlebt Neustarts.
+
+## Ohne Docker
+
+Geht genauso, wenn Node ≥ 20 installiert ist:
+```
+npm install
+CONTROL_PIN=1234 node server.js
+```
 
 ## Lokal entwickeln
 
@@ -36,6 +44,5 @@ Ohne `PUBLIC_URL` rät der Server seine LAN-IP. In der Moderation lassen sich Bo
 
 ## Handys
 
-- **iPhone:** Die Seite muss als App installiert werden (Teilen → „Zum Home-Bildschirm“), dann läuft sie im Vollbild. Wichtig: in der App beitreten, nicht in Safari. Die Pflicht lässt sich in der Moderation abschalten.
-- **Android:** Beim Beitreten schaltet die Seite in den Vollbildmodus des Browsers.
+- **Nur iPhone:** Die Seite muss als App installiert werden (Teilen → „Zum Home-Bildschirm“), dann läuft sie im Vollbild. Wichtig: in der App beitreten, nicht in Safari. Die Pflicht lässt sich in der Moderation abschalten.
 - Das Gast-WLAN sperrt oft den Zugriff aufs Heimnetz. Die Gäste müssen im normalen WLAN sein.
