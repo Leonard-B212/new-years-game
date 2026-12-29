@@ -72,15 +72,15 @@ const TYPES = {
     steps: BET_STEPS,
     withBets: true,
     seconds: 45,
-    publicQuestion: (q) => ({ text: q.text, unit: q.unit || '', min: q.min, max: q.max }),
+    publicQuestion: (q) => ({ text: q.text, unit: q.unit || '', min: q.min, max: q.max, year: !!q.year }),
     parseAnswer(q, raw) {
       const v = Number(String(raw).replace(/\./g, '').replace(',', '.'));
       if (!Number.isFinite(v)) invalid('Bitte eine Zahl eingeben.');
       return v;
     },
     score: (q, answers, slot, teamIds) => scoreByDistance(answers, q.answer, teamIds),
-    solution: (q) => ({ answer: q.answer, unit: q.unit || '' }),
-    botAnswer: (q) => Math.round(q.answer * (1 + (Math.random() - 0.5) * 0.8)),
+    solution: (q) => ({ answer: q.answer, unit: q.unit || '', year: !!q.year }),
+    botAnswer: (q) => (q.year ? q.answer + Math.round((Math.random() - 0.5) * 30) : Math.round(q.answer * (1 + (Math.random() - 0.5) * 0.8))),
   },
 
   sort: {

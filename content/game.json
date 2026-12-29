@@ -5,102 +5,103 @@
       "slots": [
         {
           "type": "trivia",
-          "category": "Test",
-          "text": "3 + 4 = ?",
+          "category": "Allgemeinwissen",
+          "text": "Wie viele Beine hat eine Spinne?",
           "options": [
             "6",
-            "7",
             "8",
-            "9"
+            "10",
+            "12"
           ],
           "correct": 1
         },
         {
           "type": "estimate",
-          "category": "Test",
-          "text": "6 × 7 = ?",
-          "answer": 42,
+          "category": "Geschichte",
+          "text": "In welchem Jahr fiel die Berliner Mauer?",
+          "answer": 1989,
           "unit": "",
-          "min": 0,
-          "max": 100
+          "min": 1900,
+          "max": 2030,
+          "year": true
         },
         {
           "type": "trivia",
-          "category": "Test",
-          "text": "10 − 6 = ?",
+          "category": "Allgemeinwissen",
+          "text": "Was ist die Hauptstadt von Italien?",
           "options": [
-            "2",
-            "3",
-            "4",
-            "5"
-          ],
-          "correct": 2
-        },
-        {
-          "type": "sort",
-          "category": "Test",
-          "text": "Sortiert aufsteigend, kleinste Zahl zuerst",
-          "items": [
-            "1 + 1",
-            "2 + 2",
-            "3 + 3",
-            "4 + 4"
-          ],
-          "labels": [
-            "2",
-            "4",
-            "6",
-            "8"
-          ]
-        },
-        {
-          "type": "timeline",
-          "category": "Test",
-          "text": "Welcher Monat ist 2 + 3?",
-          "month": 5,
-          "fact": "2 + 3 = 5 → Mai"
-        },
-        {
-          "type": "trivia",
-          "category": "Test",
-          "text": "5 × 5 = ?",
-          "options": [
-            "20",
-            "25",
-            "30",
-            "35"
+            "Mailand",
+            "Rom",
+            "Venedig",
+            "Neapel"
           ],
           "correct": 1
         },
         {
+          "type": "sort",
+          "category": "Weltall",
+          "text": "Sortiert die Planeten: der Sonne am nächsten zuerst",
+          "items": [
+            "Merkur",
+            "Venus",
+            "Erde",
+            "Mars"
+          ],
+          "labels": [
+            "1. Planet",
+            "2. Planet",
+            "3. Planet",
+            "4. Planet"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat fanden die Olympischen Winterspiele in Mailand und Cortina statt?",
+          "month": 2,
+          "fact": "6. bis 22. Februar 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Allgemeinwissen",
+          "text": "Welche Farbe entsteht, wenn man Blau und Gelb mischt?",
+          "options": [
+            "Grün",
+            "Lila",
+            "Orange",
+            "Braun"
+          ],
+          "correct": 0
+        },
+        {
           "type": "chain",
-          "category": "Test",
-          "text": "Ist das Ergebnis höher oder tiefer?",
-          "unit": "",
+          "category": "Einwohner",
+          "text": "Hat die Stadt mehr oder weniger Einwohner?",
+          "unit": "Einwohner",
           "start": {
-            "label": "2 × 5",
-            "value": 10
+            "label": "Berlin",
+            "value": 3700000
           },
           "steps": [
             {
-              "label": "3 × 4",
-              "value": 12
+              "label": "Bremen",
+              "value": 580000
             },
             {
-              "label": "20 − 11",
-              "value": 9
+              "label": "München",
+              "value": 1510000
             },
             {
-              "label": "4 × 4",
-              "value": 16
+              "label": "Köln",
+              "value": 1080000
             },
             {
-              "label": "50 : 5",
-              "value": 10
+              "label": "Hamburg",
+              "value": 1910000
             },
             {
-              "label": "7 × 3",
-              "value": 21
+              "label": "Dresden",
+              "value": 570000
             }
           ]
         },
@@ -116,108 +117,445 @@
       "slots": [
         {
           "type": "trivia",
-          "category": "Test",
-          "text": "9 + 9 = ?",
+          "category": "Essen",
+          "text": "Woraus macht man Guacamole?",
           "options": [
-            "16",
-            "17",
-            "18",
-            "19"
+            "Avocado",
+            "Gurke",
+            "Erbsen",
+            "Paprika"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "estimate",
+          "category": "Geschichte",
+          "text": "In welchem Jahr landeten die ersten Menschen auf dem Mond?",
+          "answer": 1969,
+          "unit": "",
+          "min": 1900,
+          "max": 2030,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Essen",
+          "text": "Aus welchem Land kommt die Pizza ursprünglich?",
+          "options": [
+            "Spanien",
+            "Griechenland",
+            "Italien",
+            "Frankreich"
           ],
           "correct": 2
         },
         {
-          "type": "estimate",
-          "category": "Test",
-          "text": "100 + 250 = ?",
-          "answer": 350,
-          "unit": "",
-          "min": 0,
-          "max": 1000
-        },
-        {
-          "type": "trivia",
-          "category": "Test",
-          "text": "20 : 4 = ?",
-          "options": [
-            "4",
-            "5",
-            "6",
-            "8"
-          ],
-          "correct": 1
-        },
-        {
           "type": "sort",
-          "category": "Test",
-          "text": "Sortiert absteigend, größte Zahl zuerst",
+          "category": "Tiere",
+          "text": "Sortiert nach Größe: das kleinste Tier zuerst",
           "items": [
-            "10 × 10",
-            "5 × 5",
-            "3 + 3",
-            "1 + 1"
+            "Maus",
+            "Katze",
+            "Pferd",
+            "Elefant"
           ],
           "labels": [
-            "100",
-            "25",
-            "6",
-            "2"
+            "winzig",
+            "klein",
+            "groß",
+            "riesig"
           ]
         },
         {
           "type": "timeline",
-          "category": "Test",
-          "text": "Welcher Monat ist 4 × 3?",
-          "month": 12,
-          "fact": "4 × 3 = 12 → Dezember"
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war das Finale des Eurovision Song Contest in Wien?",
+          "month": 5,
+          "fact": "16. Mai 2026, Bulgarien gewann mit „Bangaranga“"
         },
         {
           "type": "trivia",
-          "category": "Test",
-          "text": "2 × 8 = ?",
+          "category": "Essen",
+          "text": "Aus welchem Gemüse wird Sauerkraut gemacht?",
           "options": [
-            "14",
-            "16",
-            "18",
-            "20"
+            "Gurke",
+            "Weißkohl",
+            "Salat",
+            "Rote Bete"
           ],
           "correct": 1
         },
         {
           "type": "chain",
-          "category": "Test",
-          "text": "Ist das Ergebnis höher oder tiefer?",
-          "unit": "",
+          "category": "Bauwerke",
+          "text": "Ist das Bauwerk höher oder niedriger?",
+          "unit": "Meter",
           "start": {
-            "label": "6 × 10",
-            "value": 60
+            "label": "Kölner Dom",
+            "value": 157
           },
           "steps": [
             {
-              "label": "9 × 9",
-              "value": 81
+              "label": "Eiffelturm",
+              "value": 330
             },
             {
-              "label": "10 × 7",
-              "value": 70
+              "label": "Freiheitsstatue (mit Sockel)",
+              "value": 93
             },
             {
-              "label": "8 × 8",
-              "value": 64
+              "label": "Burj Khalifa",
+              "value": 828
             },
             {
-              "label": "5 × 20",
-              "value": 100
+              "label": "Brandenburger Tor",
+              "value": 26
             },
             {
-              "label": "99 − 50",
-              "value": 49
+              "label": "Berliner Fernsehturm",
+              "value": 368
             }
           ]
         },
         {
           "type": "fuse",
-          "category": "Biersorten",
+          "category": "Obst und Gemüse",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Jahresrückblick 2026",
+          "text": "Wer wurde 2026 Fußball-Weltmeister?",
+          "options": [
+            "Argentinien",
+            "Frankreich",
+            "Spanien",
+            "Deutschland"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "estimate",
+          "category": "Sport",
+          "text": "In welchem Jahr wurde Deutschland zuletzt Fußball-Weltmeister?",
+          "answer": 2014,
+          "unit": "",
+          "min": 1900,
+          "max": 2030,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Wie viele Spieler einer Fußballmannschaft stehen gleichzeitig auf dem Platz?",
+          "options": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "sort",
+          "category": "Sport",
+          "text": "Sortiert nach Spielern pro Team auf dem Feld: wenigste zuerst",
+          "items": [
+            "Tennis-Einzel",
+            "Beachvolleyball",
+            "Basketball",
+            "Fußball"
+          ],
+          "labels": [
+            "1",
+            "2",
+            "5",
+            "11"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war das Finale der Fußball-WM 2026?",
+          "month": 7,
+          "fact": "19. Juli 2026: Spanien schlägt Argentinien 1:0 nach Verlängerung"
+        },
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "In welcher Sportart gibt es einen Touchdown?",
+          "options": [
+            "Eishockey",
+            "American Football",
+            "Golf",
+            "Tennis"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Tiere",
+          "text": "Ist es schneller oder langsamer?",
+          "unit": "km/h",
+          "start": {
+            "label": "Gepard",
+            "value": 110
+          },
+          "steps": [
+            {
+              "label": "Schnecke",
+              "value": 0.05
+            },
+            {
+              "label": "Pferd",
+              "value": 70
+            },
+            {
+              "label": "Usain Bolt",
+              "value": 44
+            },
+            {
+              "label": "Wanderfalke im Sturzflug",
+              "value": 320
+            },
+            {
+              "label": "Hauskatze",
+              "value": 48
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Sportarten",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Popkultur",
+          "text": "Wo fand der Eurovision Song Contest 2026 statt?",
+          "options": [
+            "Wien",
+            "Berlin",
+            "Basel",
+            "London"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "estimate",
+          "category": "Film",
+          "text": "In welchem Jahr kam der erste Harry-Potter-Film ins Kino?",
+          "answer": 2001,
+          "unit": "",
+          "min": 1900,
+          "max": 2030,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Popkultur",
+          "text": "Welche Farbe hat Shrek?",
+          "options": [
+            "Blau",
+            "Grün",
+            "Gelb",
+            "Rot"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Film",
+          "text": "Sortiert nach Erscheinungsjahr: ältester Film zuerst",
+          "items": [
+            "Titanic",
+            "Avatar",
+            "Die Eiskönigin",
+            "Barbie"
+          ],
+          "labels": [
+            "1997",
+            "2009",
+            "2013",
+            "2023"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat wurde das Oktoberfest 2026 eröffnet?",
+          "month": 9,
+          "fact": "Anstich am 19. September 2026, Rekord mit 7,4 Millionen Besuchern"
+        },
+        {
+          "type": "trivia",
+          "category": "Popkultur",
+          "text": "Wie heißt der Zauberschüler mit der Blitznarbe?",
+          "options": [
+            "Ron Weasley",
+            "Harry Potter",
+            "Frodo",
+            "Gandalf"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Film",
+          "text": "Ist der Film länger oder kürzer?",
+          "unit": "Minuten",
+          "start": {
+            "label": "Titanic",
+            "value": 194
+          },
+          "steps": [
+            {
+              "label": "Toy Story",
+              "value": 81
+            },
+            {
+              "label": "Avengers: Endgame",
+              "value": 181
+            },
+            {
+              "label": "Der König der Löwen (1994)",
+              "value": 88
+            },
+            {
+              "label": "Der Herr der Ringe: Die Rückkehr des Königs",
+              "value": 201
+            },
+            {
+              "label": "Shrek",
+              "value": 90
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Disney- und Pixar-Filme",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Silvester",
+          "text": "Was ruft man in Deutschland traditionell um Mitternacht an Silvester?",
+          "options": [
+            "Frohes Fest!",
+            "Prosit Neujahr!",
+            "Gesundheit!",
+            "Mahlzeit!"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Geschichte",
+          "text": "In welchem Jahr wurde der Euro als Bargeld eingeführt?",
+          "answer": 2002,
+          "unit": "",
+          "min": 1900,
+          "max": 2030,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Silvester",
+          "text": "Welcher Sketch läuft jedes Jahr an Silvester im Fernsehen?",
+          "options": [
+            "Dinner for One",
+            "Loriots Weihnachten",
+            "Kevin allein zu Haus",
+            "Der kleine Lord"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "sort",
+          "category": "Silvester",
+          "text": "Wer feiert zuerst Neujahr? Früheste Stadt zuerst",
+          "items": [
+            "Sydney",
+            "Tokio",
+            "Berlin",
+            "New York"
+          ],
+          "labels": [
+            "UTC+11",
+            "UTC+9",
+            "UTC+1",
+            "UTC−5"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat erschien das Videospiel GTA VI?",
+          "month": 11,
+          "fact": "19. November 2026, 3,79 Milliarden Dollar Umsatz am ersten Tag"
+        },
+        {
+          "type": "trivia",
+          "category": "Silvester",
+          "text": "Bei welchem Silvesterbrauch sagen gegossene Figuren die Zukunft voraus?",
+          "options": [
+            "Bleigießen",
+            "Eier suchen",
+            "Adventskranz",
+            "Maibaum"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "chain",
+          "category": "Länder",
+          "text": "Hat das Land mehr oder weniger Einwohner?",
+          "unit": "Mio. Einwohner",
+          "start": {
+            "label": "Deutschland",
+            "value": 84
+          },
+          "steps": [
+            {
+              "label": "Österreich",
+              "value": 9.2
+            },
+            {
+              "label": "USA",
+              "value": 335
+            },
+            {
+              "label": "Schweiz",
+              "value": 8.9
+            },
+            {
+              "label": "China",
+              "value": 1410
+            },
+            {
+              "label": "Luxemburg",
+              "value": 0.67
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Cocktails und Longdrinks",
           "minSeconds": 30,
           "maxSeconds": 60
         }
@@ -229,48 +567,48 @@
       {
         "type": "trivia",
         "category": "Finale",
-        "text": "7 × 8 = ?",
+        "text": "Welches ist das größte Landtier der Welt?",
         "options": [
-          "54",
-          "56",
-          "58",
-          "64"
+          "Giraffe",
+          "Afrikanischer Elefant",
+          "Nashorn",
+          "Eisbär"
         ],
         "correct": 1
       },
       {
         "type": "trivia",
         "category": "Finale",
-        "text": "100 − 37 = ?",
+        "text": "In welcher Stadt steht das Brandenburger Tor?",
         "options": [
-          "63",
-          "67",
-          "73",
-          "53"
-        ],
-        "correct": 0
-      },
-      {
-        "type": "trivia",
-        "category": "Finale",
-        "text": "12 × 12 = ?",
-        "options": [
-          "124",
-          "142",
-          "144",
-          "148"
+          "Hamburg",
+          "München",
+          "Berlin",
+          "Potsdam"
         ],
         "correct": 2
       },
       {
         "type": "trivia",
         "category": "Finale",
-        "text": "81 : 9 = ?",
+        "text": "Wie lautet die chemische Formel von Wasser?",
         "options": [
-          "7",
-          "8",
-          "9",
-          "11"
+          "CO2",
+          "H2O",
+          "O2",
+          "NaCl"
+        ],
+        "correct": 1
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Welche Stadt richtete die Winterspiele 2026 zusammen mit Cortina d’Ampezzo aus?",
+        "options": [
+          "Rom",
+          "Turin",
+          "Mailand",
+          "Innsbruck"
         ],
         "correct": 2
       }
@@ -278,14 +616,14 @@
     "allIn": {
       "type": "trivia",
       "category": "Finale",
-      "text": "2 hoch 10 = ?",
+      "text": "An welchem Datum ist Silvester?",
       "options": [
-        "512",
-        "1000",
-        "1024",
-        "2048"
+        "30. Dezember",
+        "31. Dezember",
+        "1. Januar",
+        "24. Dezember"
       ],
-      "correct": 2
+      "correct": 1
     }
   }
 }

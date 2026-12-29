@@ -291,7 +291,7 @@
   document.addEventListener('mousemove', wake);
   wake();
 }
-import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
+import { connect, esc, syncClock, secondsLeft, fmt, fmtNum, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
 import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, mortarSvg, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
 const view = document.getElementById('view');
@@ -349,7 +349,7 @@ function questionBody(state, g, reveal) {
     return `<div class="options">${q.options.map((o, i) => `<div class="opt ${sol ? (i === sol.correct ? 'right' : 'dim') : ''}">
       <span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></div>`).join('')}</div>`;
   }
-  if (g.type === 'estimate') return `<div class="subtitle">Antwort${q.unit ? ` in <b style="color:var(--gold)">${esc(q.unit)}</b>` : ' als Zahl'}</div>`;
+  if (g.type === 'estimate') return `<div class="subtitle">Antwort${q.unit ? ` in <b style="color:var(--gold)">${esc(q.unit)}</b>` : q.year ? ' als Jahreszahl' : ' als Zahl'}</div>`;
   if (g.type === 'sort') {
     if (sol) return `<div class="list">${sol.items.map((it, i) => `<div class="item"><span><span class="deco" style="color:var(--gold)">${i + 1}.</span> ${esc(it)}</span><span class="muted">${esc(sol.labels[i] || '')}</span></div>`).join('')}</div>`;
     return `<div class="list">${q.items.map((it) => `<div class="item"><span>${esc(it.label)}</span></div>`).join('')}</div>`;
@@ -367,7 +367,7 @@ function estimateLine(state, g) {
   const x = (v) => ((v - lo) / (hi - lo)) * 100;
   const pins = Object.entries(g.result.teams).filter(([, r]) => r.answer !== null).map(([id, r]) => {
     const t = teamOf(state, id);
-    return t ? `<div class="pin" style="left:${x(r.answer)}%"><span>${esc(t.name)}</span>${C(state, t, 44)}<span class="v">${fmt(r.answer)}</span></div>` : '';
+    return t ? `<div class="pin" style="left:${x(r.answer)}%"><span>${esc(t.name)}</span>${C(state, t, 44)}<span class="v">${fmtNum(r.answer, sol.year)}</span></div>` : '';
   }).join('');
   return `<div class="line"><div class="axis"></div>${pins}<div class="target" style="left:${x(sol.answer)}%"><div class="stem"></div></div></div>`;
 }
@@ -1024,7 +1024,7 @@ function render(state) {
       }
       const sol = g.result.solution;
       let vis = '', cardText = '', cardSub = '';
-      if (g.type === 'estimate') { vis = estimateLine(state, g); cardText = `${fmt(sol.answer)} ${sol.unit}`.trim(); }
+      if (g.type === 'estimate') { vis = estimateLine(state, g); cardText = `${fmtNum(sol.answer, sol.year)} ${sol.unit}`.trim(); }
       else if (g.type === 'timeline') { vis = timelineReveal(state, g); cardText = sol.monthName; cardSub = sol.fact; }
       else if (g.type === 'trivia') { vis = questionBody(state, g, true); cardText = `${LETTERS[sol.correct]}`; }
       else vis = questionBody(state, g, true);

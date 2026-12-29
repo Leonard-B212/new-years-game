@@ -99,6 +99,8 @@ export function updateFuses(root = document) {
 
 // ---------- Formatierung ----------
 export const fmt = (n) => Number(n).toLocaleString('de-DE');
+// Jahreszahlen ohne Tausenderpunkt (2014 statt 2.014)
+export const fmtNum = (n, year) => (year ? String(n) : fmt(n));
 export const signed = (n) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : '±0');
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -108,7 +110,7 @@ export function formatAnswer(game, value) {
   const q = game.question || {};
   switch (game.type) {
     case 'trivia': return `${LETTERS[value]}: ${q.options ? q.options[value] : ''}`;
-    case 'estimate': return `${fmt(value)} ${q.unit || ''}`.trim();
+    case 'estimate': return `${fmtNum(value, q.year)} ${q.unit || ''}`.trim();
     case 'timeline': return q.months ? q.months[value - 1] : value;
     case 'sort': {
       const sol = game.result && game.result.solution;

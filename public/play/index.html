@@ -154,7 +154,7 @@
 <span class="status"><span id="dot" class="dot"></span></span>
 <div id="rotate">📱 Bitte das Handy hochkant halten.</div>
 <script type="module">
-import { connect, esc, syncClock, secondsLeft, fmt, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
+import { connect, esc, syncClock, secondsLeft, fmt, fmtNum, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
 import { chip, ronny, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, mortarSvg, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
 
 const TOKEN_KEY = 'nyg_token';
@@ -575,7 +575,7 @@ function questionView(g) {
   const btn = `<button class="btn full ${answered ? 'locked' : ''}" id="sendAns">${answered ? '✓ Abgegeben · zum Ändern tippen' : 'Abgeben'}</button>`;
   const hint = '';
   if (g.type === 'estimate') {
-    return wrap(`${head}<input id="est" class="input" inputmode="decimal" ${dis} ${answered ? `value="${esc(me.answer)}"` : ''} placeholder="Zahl${q.unit ? ` in ${esc(q.unit)}` : ''}" style="font-size:28px;text-align:center">`)
+    return wrap(`${head}<input id="est" class="input" inputmode="decimal" ${dis} ${answered ? `value="${esc(me.answer)}"` : ''} placeholder="${q.year ? 'Jahr' : 'Zahl'}${q.unit ? ` in ${esc(q.unit)}` : ''}" style="font-size:28px;text-align:center">`)
       + `${hint}${btn}`;
   }
   if (g.type === 'timeline') {
@@ -822,7 +822,7 @@ function revealView(g) {
   const sol = g.result.solution;
   let solText = '';
   if (g.type === 'trivia') solText = `${LETTERS[sol.correct]}: ${g.question.options[sol.correct]}`;
-  if (g.type === 'estimate') solText = `${fmt(sol.answer)} ${sol.unit}`;
+  if (g.type === 'estimate') solText = `${fmtNum(sol.answer, sol.year)} ${sol.unit}`;
   if (g.type === 'timeline') solText = sol.monthName;
   if (g.type === 'sort') solText = `${r.detail.hits} von ${r.detail.of} richtig`;
   const key = `rev/${g.round}/${g.slot}`;
