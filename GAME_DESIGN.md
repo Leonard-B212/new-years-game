@@ -337,5 +337,7 @@ Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 - [ ] Spielanleitung (Beamer-Kurzfassung + Druckversion), u. a.: Seitenwette beim Sortieren zählt nur bei 4/4 als richtig
 - [ ] Fragenkatalog `content/game.json` inkl. Jahresrückblick-Recherche
 - [ ] Testabend mit echten Handys
+- [ ] Sortieren am Handy verbessern: statt ▲/▼-Pfeilen Karten per Ziehen und Ablegen (Drag & Drop) umsortieren, mit Haptik (Vibration beim Anheben und Einrasten, Karten weichen sichtbar aus)
+- [ ] Nice to have zum Schluss: mehr Ronny-Animationen bei besonderen Momenten (z. B. Looping bei großem Gewinn, Jubeln, Zittern beim Jackpot-Leck)
 - [ ] Optional: andere Fragetypen im Finale (z. B. Zahlenstrahl als Boss-Frage, Treffer = Platz 1)
 - [ ] Vor Silvester: Entwickler-Werkzeuge (Springen, +100 Chips) in der Moderation ausschalten
