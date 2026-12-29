@@ -45,7 +45,7 @@ const NEXT_LABEL = {
 };
 const STEP_NAME = {
   roundIntro: 'Rundenstart', announce: 'Ansage', bet: 'Wetten', question: 'Frage', raise: 'Nachlegen oder aussteigen',
-  reveal: 'Auflösung', roundEnd: 'Zwischenstand',
+  reveal: 'Auflösung', roundEnd: 'Zwischenstand', fuse: 'Zündschnur brennt',
 };
 
 // Spielsteuerung. Zeigt bewusst KEINE Lösungen vor der Auflösung, der Moderator spielt mit.
@@ -64,6 +64,9 @@ function gameCard() {
   if (g.step === 'reveal' && g.slot === g.slots) label = 'Zum Zwischenstand';
   if (g.step === 'roundEnd') label = g.round === g.rounds ? 'Spiel beenden' : 'Nächste Runde';
   if (g.step === 'announce' && g.type === 'chain') label = 'Kette starten';
+  if (g.step === 'announce' && g.type === 'fuse') label = 'Lunte zünden';
+  const fz = g.step === 'fuse' ? g.fuse : null;
+  if (fz) label = 'Sofort knallen lassen';
   if (ch) label = ch.phase === 'guess' ? 'Aufdecken' : ch.phase === 'flip' ? (ch.final ? 'Zur Auflösung' : 'Kassieren oder weiter') : 'Nächste Karte';
   const stepName = ch ? `Höher oder tiefer · Glied ${ch.link}/${ch.links} · ${ch.phase === 'guess' ? 'Tippen' : ch.phase === 'flip' ? 'Aufgedeckt' : 'Kassieren oder weiter'}` : STEP_NAME[g.step] || g.step;
   return `<div class="card">
@@ -74,7 +77,11 @@ function gameCard() {
     ${g.question && g.step !== 'reveal' ? `<div style="margin:6px 0">${esc(g.question.text)}</div>` : ''}
     ${timed ? `<div class="muted">${waiting.length ? `Warten auf: ${waiting.join(', ')}` : 'Alle fertig'}</div>` : ''}
     <div class="muted">Jackpot: <span class="chip-count">${g.jackpot}</span></div>
-    <button class="btn" data-act="next" style="width:100%;margin-top:12px;padding:18px;font-size:20px">${label}</button></div>`;
+    ${fz ? `<div style="margin:8px 0">Kategorie: <b>${esc(g.category)}</b> · Bombe bei <b>${esc((state.teams.find((t) => t.id === fz.holder) || {}).name || '?')}</b></div>
+      <button class="btn" data-act="fusePass" style="width:100%;margin-top:6px;padding:18px;font-size:20px">Gültig · weitergeben</button>
+      <button class="btn secondary" data-act="fuseBack" style="width:100%;margin-top:8px" ${fz.canBack ? '' : 'disabled'}>Ungültig · Bombe zurück</button>
+      <button class="btn secondary" data-act="next" style="width:100%;margin-top:8px">${label}</button></div>`
+    : `<button class="btn" data-act="next" style="width:100%;margin-top:12px;padding:18px;font-size:20px">${label}</button></div>`}`;
 }
 
 function render() {

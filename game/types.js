@@ -132,6 +132,15 @@ const TYPES = {
     publicQuestion: (q) => ({ text: q.text, unit: q.unit || '' }),
   },
 
+  // Ablauf steht in game/fuse.js
+  fuse: {
+    label: 'Zündschnur',
+    hint: 'Wer die Bombe hat, nennt laut einen Begriff zur Kategorie und gibt weiter. Wer sie hält, wenn es knallt, zahlt.',
+    steps: ['announce', 'fuse', 'reveal'],
+    withBets: false,
+    publicQuestion: () => ({}),
+  },
+
   timeline: {
     label: 'Zeitstrahl 2026',
     hint: 'In welchem Monat ist das passiert? Wer am nächsten dran ist, gewinnt.',

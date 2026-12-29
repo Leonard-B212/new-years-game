@@ -135,3 +135,14 @@ export function chipTower(team, pot, { width = 48, disc = 7, grown = 0, cls = ''
   if (!n) g = `<ellipse cx="${width / 2}" cy="${H - ry - 1}" rx="${width / 2}" ry="${ry}" fill="none" stroke="${s.stripe}" stroke-opacity=".4" stroke-dasharray="3 3"/>`;
   return `<svg class="tower ${cls}" width="${width}" height="${H}" viewBox="0 0 ${width} ${H}" style="overflow:visible;flex:none" aria-hidden="true">${g}</svg>`;
 }
+
+// Bombe für die Zündschnur, Lunte mit Funken
+export function bomb(size = 220, extraClass = 'bomb-tick') {
+  return `<svg class="${extraClass}" width="${size}" height="${size}" viewBox="0 0 200 200" role="img" aria-label="Bombe" style="overflow:visible;flex:none">
+    <path d="M128 52 Q150 20 176 26" fill="none" stroke="#c9b48a" stroke-width="6" stroke-linecap="round"/>
+    <g class="fuse-spark"><circle cx="178" cy="25" r="9" fill="#f5c542"/><circle cx="178" cy="25" r="4" fill="#fff"/>
+      <path d="M178 6 L180 18 M196 24 L186 25 M190 40 L183 31 M164 12 L172 19" stroke="#f5c542" stroke-width="3" stroke-linecap="round"/></g>
+    <rect x="104" y="44" width="34" height="24" rx="4" transform="rotate(35 121 56)" fill="#3a3a40" stroke="#d4af37" stroke-width="2"/>
+    <circle cx="92" cy="118" r="70" fill="#151519" stroke="#d4af37" stroke-width="3"/>
+    <ellipse cx="66" cy="90" rx="18" ry="11" transform="rotate(-35 66 90)" fill="#f5efe0" opacity=".18"/></svg>`;
+}
