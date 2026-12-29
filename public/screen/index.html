@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raketen-Roulette · Beamer</title>
+<link rel="stylesheet" href="/shared/theme.css">
+<style>
+  html, body { height: 100%; overflow: hidden; background: #000; }
+  /* Feste Bühne 1600×900, wird auf jede Beamer-Auflösung skaliert */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center;
+    background: var(--bg); padding: 60px 80px; display: flex; flex-direction: column; }
+  .title { font-family: var(--font-display); font-size: 84px; font-weight: 800; line-height: 1; margin: 0; color: var(--accent); }
+  .subtitle { font-size: 28px; color: var(--text-muted); margin-top: 12px; }
+  .lobby { flex: 1; display: grid; grid-template-columns: 460px 1fr; gap: 80px; align-items: center; }
+  .qr { background: #fff; border-radius: 16px; padding: 18px; width: 420px; height: 420px; }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .url { font-size: 26px; margin-top: 18px; color: var(--text-muted); word-break: break-all; }
+  .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .team { background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 28px; min-height: 140px;
+    display: flex; flex-direction: column; justify-content: space-between; }
+  .team.empty { border-style: dashed; color: var(--text-muted); justify-content: center; align-items: center; font-size: 24px; }
+  .team .name { font-size: 40px; font-weight: 800; }
+  .team .meta { display: flex; justify-content: space-between; font-size: 22px; color: var(--text-muted); }
+  .bar { height: 10px; border-radius: 5px; margin-bottom: 14px; }
+  .footer { display: flex; justify-content: space-between; font-size: 20px; color: var(--text-muted); }
+  .center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .offline { position: absolute; right: 24px; top: 20px; font-size: 18px; color: var(--bad); display: none; }
+  .offline.on { display: block; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="view"></div>
+  <div id="offline" class="offline">Verbindung zum Server verloren …</div>
+</div>
+<script type="module">
+import { connect, esc } from '/shared/net.js';
+
+const view = document.getElementById('view');
+let joinUrl = '';
+
+function fit() {
+  const s = Math.min(innerWidth / 1600, innerHeight / 900);
+  document.getElementById('stage').style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+function teamCard(t) {
+  return `<div class="team">
+    <div><div class="bar" style="background:${t.color}"></div><div class="name">${esc(t.name)}</div></div>
+    <div class="meta"><span><span class="dot ${t.connected ? 'on' : ''}"></span> ${t.isBot ? 'Bot' : t.connected ? 'verbunden' : 'getrennt'}</span>
+    <span class="chip-count">${t.chips} Chips</span></div></div>`;
+}
+
+function render(state) {
+  view.style.cssText = 'display:flex;flex-direction:column;height:100%';
+  if (state.phase === 'lobby') {
+    const slots = Math.max(4, state.teams.length);
+    const cards = state.teams.map(teamCard).concat(
+      Array.from({ length: slots - state.teams.length }, () => '<div class="team empty">Freier Platz</div>'));
+    view.innerHTML = `
+      <div><h1 class="title">RAKETEN-ROULETTE</h1><div class="subtitle">Ronny Rakete bittet zu Tisch. Scannt den Code und gründet ein Team.</div></div>
+      <div class="lobby">
+        <div><div class="qr"><img src="/qr.svg?${Date.now() >> 16}" alt="QR-Code zum Beitreten"></div><div class="url">${esc(joinUrl)}</div></div>
+        <div class="teams">${cards.join('')}</div>
+      </div>
+      <div class="footer"><span>${state.teams.length} / ${state.maxTeams} Teams</span><span>Ein Handy pro Team</span></div>`;
+  } else {
+    view.innerHTML = `<div class="center"><h1 class="title">LOS GEHT'S</h1>
+      <div class="subtitle">Die Runden kommen im nächsten Bauschritt.</div>
+      <div class="teams" style="margin-top:60px;width:1100px">${state.teams.map(teamCard).join('')}</div></div>`;
+  }
+}
+
+const net = connect('screen', {
+  onOpen: () => net.send({ t: 'hello' }),
+  onStatus: (ok) => document.getElementById('offline').classList.toggle('on', !ok),
+  onMessage: (msg) => {
+    if (msg.t === 'state') { joinUrl = msg.joinUrl || joinUrl; render(msg.state); }
+  },
+});
+</script>
+</body>
+</html>

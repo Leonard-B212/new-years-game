@@ -1,0 +1,15 @@
+services:
+  game:
+    build: .
+    container_name: new-years-game
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Adresse, unter der die Handys den Server erreichen (steht im QR-Code).
+      # Im Container kann der Server seine LAN-IP nicht selbst erkennen, deshalb hier eintragen.
+      - PUBLIC_URL=http://192.168.178.2:3000
+      # PIN für /control
+      - CONTROL_PIN=1234
+    volumes:
+      - ./data:/app/data

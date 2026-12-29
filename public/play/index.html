@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Raketen-Roulette</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b0614">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Raketen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/shared/theme.css">
+<style>
+  html, body { height: 100%; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); display: flex; flex-direction: column; }
+  #view { flex: 1; display: flex; flex-direction: column; gap: var(--gap); }
+  h1 { font-family: var(--font-display); font-size: 30px; margin: 0; color: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .steps { margin: 0; padding-left: 22px; line-height: 1.9; font-size: 18px; }
+  .grow { flex: 1; }
+  .teamhead { border-left: 8px solid; padding-left: 14px; }
+  .teamhead .name { font-size: 28px; font-weight: 800; }
+  .big { font-size: 22px; }
+  .error { background: var(--bad); color: #fff; padding: 12px 14px; border-radius: var(--radius); }
+  .status { position: fixed; top: calc(env(safe-area-inset-top) + 6px); right: 10px; font-size: 12px; }
+  .fsbtn { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 8px); right: 10px; font-size: 13px; padding: 8px 10px; }
+</style>
+</head>
+<body>
+<div id="view"><p class="muted">Verbinde …</p></div>
+<span class="status"><span id="dot" class="dot"></span></span>
+<script type="module">
+import { connect, esc } from '/shared/net.js';
+
+const TOKEN_KEY = 'nyg_token';
+const view = document.getElementById('view');
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+
+let state = null;
+let me = null;
+let error = '';
+
+// Android & Co.: Vollbild über den Browser (braucht kein HTTPS, nur eine Nutzer-Geste)
+function goFullscreen() {
+  if (isIOS || isStandalone || document.fullscreenElement) return;
+  const el = document.documentElement;
+  (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el)?.catch?.(() => {});
+}
+
+function render() {
+  // Eingabe nicht verlieren, wenn während des Tippens ein Update kommt
+  const prev = document.getElementById('name');
+  const draft = prev ? prev.value : '';
+  const hadFocus = prev && prev === document.activeElement;
+  draw();
+  const next = document.getElementById('name');
+  if (next && draft) next.value = draft;
+  if (next && hadFocus) next.focus();
+}
+
+function draw() {
+  if (!state) { view.innerHTML = '<p class="muted">Verbinde …</p>'; return; }
+  const err = error ? `<div class="error">${esc(error)}</div>` : '';
+
+  if (!me) {
+    // iPhone: App-Pflicht (abschaltbar in der Moderation)
+    if (isIOS && !isStandalone && state.settings.requireApp) {
+      view.innerHTML = `
+        <h1>Erst installieren</h1>
+        <div class="card"><p class="big" style="margin-top:0">Das Spiel läuft als App im Vollbild. So geht's:</p>
+          <ol class="steps"><li>Unten in Safari auf <b>Teilen</b> tippen (Quadrat mit Pfeil)</li>
+          <li><b>„Zum Home-Bildschirm“</b> wählen</li><li>Die App <b>„Raketen“</b> öffnen und dort beitreten</li></ol></div>
+        <p class="muted">Wichtig: In der App beitreten, nicht hier im Browser.</p>`;
+      return;
+    }
+    if (state.phase !== 'lobby') {
+      view.innerHTML = `<h1>Spiel läuft schon</h1><p class="muted">Frag den Moderator, ob er dich noch reinlässt.</p>`;
+      return;
+    }
+    if (state.teams.length >= state.maxTeams) {
+      view.innerHTML = `<h1>Alle Plätze belegt</h1><p class="muted">Es sind schon ${state.maxTeams} Teams im Spiel.</p>`;
+      return;
+    }
+    view.innerHTML = `
+      <h1>Raketen-Roulette</h1>
+      <p class="muted" style="margin:0">Ein Handy pro Team. Wie heißt ihr?</p>
+      ${err}
+      <input id="name" class="input" maxlength="20" placeholder="Teamname" autocomplete="off">
+      <button id="join" class="btn">Beitreten</button>
+      <div class="grow"></div>
+      <p class="muted">${state.teams.length} / ${state.maxTeams} Teams sind schon da.</p>`;
+    const input = document.getElementById('name');
+    const submit = () => { error = ''; goFullscreen(); net.send({ t: 'join', name: input.value }); };
+    document.getElementById('join').onclick = submit;
+    input.onkeydown = (e) => { if (e.key === 'Enter') submit(); };
+    return;
+  }
+
+  const t = me.team;
+  view.innerHTML = `
+    <div class="teamhead" style="border-color:${t.color}"><div class="name">${esc(t.name)}</div>
+      <div class="chip-count big">${t.chips} Chips</div></div>
+    ${err}
+    <div class="card grow" style="display:flex;align-items:center;justify-content:center;text-align:center">
+      <div>${state.phase === 'lobby'
+        ? '<p class="big">Ihr seid drin!</p><p class="muted">Wartet, bis der Moderator das Spiel startet.</p>'
+        : '<p class="big">Das Spiel läuft.</p><p class="muted">Fragen kommen im nächsten Bauschritt.</p>'}</div></div>`;
+}
+
+const net = connect('play', {
+  onOpen: () => net.send({ t: 'hello', token: localStorage.getItem(TOKEN_KEY) }),
+  onStatus: (ok) => document.getElementById('dot').classList.toggle('on', ok),
+  onMessage: (msg) => {
+    if (msg.t === 'joined') { localStorage.setItem(TOKEN_KEY, msg.token); }
+    else if (msg.t === 'hello' && !msg.known) { localStorage.removeItem(TOKEN_KEY); }
+    else if (msg.t === 'error') { error = msg.message; render(); }
+    else if (msg.t === 'state') {
+      state = msg.state;
+      if (me && !msg.me) localStorage.removeItem(TOKEN_KEY); // gekickt oder zurückgesetzt
+      me = msg.me;
+      if (me) error = '';
+      render();
+    }
+  },
+});
+
+// Vollbild-Knopf für Browser ohne App-Modus (v. a. Android über http)
+if (!isIOS && !isStandalone && document.documentElement.requestFullscreen) {
+  const b = document.createElement('button');
+  b.className = 'btn secondary fsbtn'; b.textContent = 'Vollbild';
+  b.onclick = goFullscreen;
+  document.body.appendChild(b);
+  document.addEventListener('fullscreenchange', () => { b.style.display = document.fullscreenElement ? 'none' : ''; });
+}
+</script>
+</body>
+</html>

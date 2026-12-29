@@ -1,0 +1,45 @@
+/* Design-Fundament. Alle Farben, Schriften und Abstände kommen von hier.
+   Der eigentliche Look (Ronny, Animationen, Effekte) wird später separat geplant
+   und soll nur diese Datei und die Ansichten-Styles austauschen, nicht die Struktur. */
+:root {
+  --bg: #0b0614;
+  --surface: #1a1026;
+  --surface-2: #261737;
+  --line: #3a2752;
+  --text: #f5efff;
+  --text-muted: #a99bc2;
+  --accent: #ffd35c;      /* Gold: Chips, Highlights */
+  --accent-2: #ff4fd8;    /* Pink: Ronny, Casino-Neon */
+  --good: #b6ff5c;
+  --bad: #ff3b4f;
+
+  --font-display: system-ui, sans-serif; /* wird beim Design-Schritt ersetzt */
+  --font-body: system-ui, sans-serif;
+
+  --radius: 10px;
+  --gap: 16px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+button { font: inherit; }
+.muted { color: var(--text-muted); }
+
+.btn {
+  border: 0; border-radius: var(--radius); padding: 14px 18px; cursor: pointer;
+  background: var(--accent); color: var(--bg); font-weight: 700;
+}
+.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
+.btn.danger { background: var(--bad); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+.input {
+  width: 100%; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--line);
+  background: var(--surface); color: var(--text); font-size: 18px; outline: none;
+}
+.input:focus { border-color: var(--accent); }
+
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--bad); }
+.dot.on { background: var(--good); }
+
+.chip-count { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
