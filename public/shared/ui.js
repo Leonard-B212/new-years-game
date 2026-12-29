@@ -42,7 +42,7 @@ export function chip(team, teams, size = 48, extraClass = '') {
 // Ronny Rakete als Croupier. Spitze, Kragen und Smoking sind auf die Rumpfform zugeschnitten,
 // die goldene Kontur hält ihn auf dem grünen Filz sichtbar.
 let ronnyId = 0;
-export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false } = {}) {
+export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, dealer = false } = {}) {
   const w = Math.round(height * 220 / 310);
   const id = `ronnybody${++ronnyId}`;
   const body = 'M110 16 C150 50 166 110 162 196 L158 262 L62 262 L58 196 C54 110 70 50 110 16Z';
@@ -66,9 +66,14 @@ export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false } =
     ${boss ? `<circle cx="93" cy="126" r="4" fill="#e8402a"/><circle cx="127" cy="126" r="4" fill="#e8402a"/>
       <path d="M78 104 L104 114" stroke="#0b0b0d" stroke-width="6" stroke-linecap="round"/><path d="M142 104 L116 114" stroke="#0b0b0d" stroke-width="6" stroke-linecap="round"/>`
       : '<circle cx="95" cy="120" r="3" fill="#fff"/><circle cx="131" cy="120" r="3" fill="#fff"/>'}
-    <path d="M90 148 Q110 136 130 148 Q118 156 110 148 Q102 156 90 148Z" fill="#4a2c17"/>
+    ${dealer ? '' : '<path d="M90 148 Q110 136 130 148 Q118 156 110 148 Q102 156 90 148Z" fill="#4a2c17"/>'}
     <path d="M94 172 L110 182 L126 172 L126 192 L110 182 L94 192Z" fill="#7a1f2b"/>
-    <circle cx="110" cy="206" r="3" fill="#d4af37"/><circle cx="110" cy="219" r="3" fill="#d4af37"/></svg>`;
+    <circle cx="110" cy="206" r="3" fill="#d4af37"/><circle cx="110" cy="219" r="3" fill="#d4af37"/>
+    ${dealer ? `<!-- Verkleidung: Hut, Scherzbrille mit Nase, Riesenschnauzer -->
+      <path d="M58 64 L162 64 L150 40 C140 24 80 24 70 40 Z" fill="#2a2a30" stroke="#d4af37" stroke-width="2"/><rect x="40" y="60" width="140" height="10" rx="5" fill="#2a2a30" stroke="#d4af37" stroke-width="2"/>
+      <circle cx="92" cy="124" r="17" fill="none" stroke="#0b0b0d" stroke-width="6"/><circle cx="128" cy="124" r="17" fill="none" stroke="#0b0b0d" stroke-width="6"/>
+      <path d="M109 124 L111 124" stroke="#0b0b0d" stroke-width="6"/><path d="M110 128 C102 146 104 150 112 150 C118 150 118 146 110 128Z" fill="#e0a98a" stroke="#8a5a40" stroke-width="2"/>
+      <path d="M72 156 C84 144 100 150 110 156 C120 150 136 144 148 156 C140 172 122 166 110 162 C98 166 80 172 72 156Z" fill="#3a2210"/>` : ''}</svg>`;
 }
 
 // Ronnys Sprüche je Moment. Jeder Anlass (key) bekommt einen festen Spruch, der beim Neuzeichnen nicht springt.
@@ -286,3 +291,18 @@ export function rouletteWheel(size, angle, { spin = false, seconds = 7 } = {}) {
       <path d="M20 58 L8 30 C6 16 12 6 20 2 C28 6 34 16 32 30 Z" fill="#f5efe0" stroke="#d4af37" stroke-width="2"/>
       <path d="M20 2 C25 6 28 10 29 15 L11 15 C12 10 15 6 20 2Z" fill="#7a1f2b"/><circle cx="20" cy="26" r="4" fill="#1d4e89"/></svg></div>`;
 }
+
+// ---------- Schwarzmarkt ----------
+export const ITEM_INFO = {
+  spy: { icon: '🕵️', label: 'Spion', kind: 'Info', text: 'Seht die eingeloggte Antwort oder den Einsatz eines Teams.', target: true },
+  fifty: { icon: '½', label: '50:50', kind: 'Hilfe', text: 'Zwei falsche Antworten verschwinden.' },
+  plus: { icon: '⏱️', label: 'Zeitplus', kind: 'Hilfe', text: '+10 Sekunden für euch.' },
+  second: { icon: '🔁', label: 'Zweite Chance', kind: 'Hilfe', text: 'Speed-Trivia-Antwort nach der Abgabe nochmal ändern.' },
+  angel: { icon: '😇', label: 'Schutzengel', kind: 'Abwehr', text: 'Der nächste verlorene Einsatz kommt zurück.', passive: true },
+  mirror: { icon: '🪞', label: 'Spiegel', kind: 'Abwehr', text: 'Die nächste Sabotage gegen euch trifft den Absender.', passive: true },
+  timeThief: { icon: '⌛', label: 'Zeitdieb', kind: 'Sabotage', text: 'Ziel hat bei der nächsten Frage 10 s weniger.', target: true },
+  fog: { icon: '💨', label: 'Nebelbombe', kind: 'Sabotage', text: 'Beim Ziel ist die nächste Frage 5 s verschwommen.', target: true },
+  jelly: { icon: '🍮', label: 'Wackelpudding', kind: 'Sabotage', text: 'Beim Ziel springen die Antwortknöpfe herum.', target: true },
+  scratch: { icon: '🎟️', label: 'Rubbellos', kind: 'Sabotage', text: 'Beim Ziel muss die nächste Frage freigerubbelt werden.', target: true },
+  pickpocket: { icon: '🧤', label: 'Taschendieb', kind: 'Sabotage', text: 'Klaut sofort 10 % der Chips eines Teams.', target: true },
+};

@@ -153,21 +153,30 @@ Party-Runde: Kategorie wird gezeigt, der Böller liegt auf dem Handy eines Teams
 ### 7.1 Geheimaufträge
 Jedes Team bekommt zu Beginn eine geheime Mission aufs Handy (Partyaufgabe, z. B. „Bring jemanden dazu, ‚Prost Neujahr‘ zu sagen“). Team meldet Erfüllung, Moderator bestätigt → Chips. **[TODO]** Auftragsliste, Belohnung, ggf. neue Aufträge pro Runde.
 
-### 7.2 Schwarzmarkt
-Öffnet fest in jeder Pause (vor dem Roulette), 60 s, zufällige Auswahl aus dem Item-Pool.
+### 7.2 Schwarzmarkt (umgesetzt)
+Der Dealer „auf-keinen-Fall-Ronny“ (Ronny mit Hut, Scherzbrille, Nase und Riesenschnauzer) öffnet in jeder Pause **vor dem Roulette** sein Jackett. Abschaltbar mit `"market": false` in `settings`, Dauer `marketSeconds` (Standard 60 s).
 
-**Idee Dealer (von Leo):** Der Dealer ist Ronny mit Scherzbrille und großem Schnauzer. Er hält sein Jackett auf und gibt sich als jemand ganz anderes aus („Ich bin auf-keinen-Fall-Ronny“). Der Shop ist das offene Jackett, die Items hängen innen drin. **[TODO]** Preise, Pool-Größe, ob zusätzlich selten spontan nach einer Frage.
+- 6 Items aus dem Pool, jedes nur **einmal** (wer zuerst kauft). Käufe sind **geheim**: Beamer und Moderation zeigen nur „verkauft“, nicht an wen. Im Markt sind die Kontostände auf dem Beamer verdeckt.
+- Höchstens **2 Käufe pro Team und Pause**, höchstens **3 Items** in den Taschen.
+- Preise steigen pro Runde um **20 %**. Die Chips gehen an den Dealer, nicht in den Jackpot.
+- Handy: Shop im Jackett, „Taschen“-Knopf oben zum Einsetzen. Sabotagen wählen ein Ziel.
+- Sabotagen kündigt der Dealer auf dem Beamer an („Nebelbombe auf Beta!“), ohne Absender. Prallt eine am **Spiegel** ab, trifft sie den Absender, und der wird genannt.
 
-Item-Ideen:
-| Item | Art | Wirkung |
-|---|---|---|
-| Spion | Info | Antwort eines Teams sehen, bevor aufgelöst wird |
-| 50:50 | Hilfe | Zwei falsche Antworten weg |
-| Schutzengel | Abwehr | Nächster verlorener Einsatz kommt zurück |
-| Spiegel | Abwehr | Nächste Sabotage wird zurückgeworfen |
-| Zeitdieb | Sabotage | Ziel hat 10 s weniger |
-| Nebelbombe | Sabotage | Frage auf dem Ziel-Handy 5 s verschwommen |
-| Taschendieb | Sabotage | 10 % der Chips eines Teams klauen |
+| Item | Art | Wirkung | Grundpreis |
+|---|---|---|---|
+| Spion | Info | Eingeloggte Antwort bzw. Einsatz eines Teams sehen (während Wetten/Frage/Nachlegen) | 25 |
+| 50:50 | Hilfe | Zwei falsche Antworten weg (Multiple Choice) | 30 |
+| Zeitplus | Hilfe | +10 s für euch (während einer Frage) | 20 |
+| Zweite Chance | Hilfe | Speed-Trivia-Antwort nach der Abgabe neu abgeben (zählt mit neuer Zeit) | 30 |
+| Schutzengel | Abwehr, passiv | Nächster verlorener Einsatz kommt zurück | 35 |
+| Spiegel | Abwehr, passiv | Nächste Sabotage trifft den Absender, der wird enttarnt | 35 |
+| Zeitdieb | Sabotage | Ziel hat bei der nächsten Frage 10 s weniger (eigene Frist, Beamer zeigt die normale) | 35 |
+| Nebelbombe | Sabotage | Nächste Frage beim Ziel 5 s verschwommen | 35 |
+| Wackelpudding | Sabotage | Antwortknöpfe springen herum (nächste Frage mit Knöpfen: Multiple Choice, Zeitstrahl) | 30 |
+| Rubbellos | Sabotage | Nächste Frage beim Ziel zugedeckt, muss freigerubbelt werden | 30 |
+| Taschendieb | Sabotage | Sofort 10 % der Chips eines Teams klauen | 50 |
+
+Verworfen: Extra-Rakete fürs Finale (würde das Finale verraten).
 
 ### 7.3 Ronnys Rundenregel (Rundenstart)
 Ronny zieht eine Regel für die Runde, z. B.: „Doppelte Einsätze“, „Seitenwetten zahlen dreifach“, „Steuerrunde: Führender zahlt 10 % in den Jackpot“, „Kein Aussteigen erlaubt“.
@@ -258,6 +267,27 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 - Danach Siegerehrung mit Podest.
 - Rundenregeln gelten im Finale nicht.
 
+## 8b. Finale-Inszenierung (Konzept, noch nicht umgesetzt)
+Das Finale soll sich deutlich vom normalen Spiel abheben.
+
+**Zwischensequenz „Ich muss euch was gestehen“** (nach dem letzten Zwischenstand, jeder Schritt per Knopfdruck):
+1. Der Dealer taucht am Casino-Tisch auf: „Ich muss euch was gestehen …“
+2. Er reißt die Brille ab, darunter ist Ronny: „Ich war es. Die ganze Zeit. Und der Jackpot … gehört MIR.“
+3. Der Schnauzer rutscht nach oben und wird zu bösen Augenbrauen (Idee von Leo). Die Augen werden rot, das Licht flackert, die Chips fliegen aus der Jackpot-Anzeige in einen Sack auf seinem Rücken.
+4. Der goldene Rahmen des Spieltischs bekommt Risse und zerspringt. Dahinter Nachthimmel, Ronny auf einer Startrampe: „3 … 2 … 1“, er hebt ab.
+
+**Eigene Bühne:**
+- Nachthimmel mit Sternen, Stadt-Silhouette, Feuerwerk in der Ferne, Rauch unten.
+- Arcade-Lebensbalken über die ganze Breite: „RONNY RAKETE – DER BOSS“.
+- Teams als Mörser in Teamfarbe unten, die Raketen steigen von dort auf.
+- Treffer: Explosion, Schadenszahl, Chips fallen aus dem Sack. Daneben: Ronny weicht aus und fängt die Chips.
+- Ronny geht kaputt: unter 60 % Rauch und schiefe Fliege, unter 30 % Schweiß, stotternde Flamme, „Okay, okay, wir können reden!“.
+- Absturz: Er trudelt runter, der Sack platzt, die Chips regnen in die Mörser. Abhauen: Er schießt nach oben, am Himmel steht „TSCHÜSS“ als Feuerwerk.
+- All-In als „Letzte Runde vor Mitternacht“ mit großer Uhr. Bei der Auflösung schlägt es 12, der Himmel explodiert. Ronny kommt mit Pflaster zur Siegerehrung.
+- Handys im Nachthimmel-Look, beim Laden füllt sich der eigene Mörser.
+
+Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
+
 ## 9. To-do
 
 **Stufe 1 – Kernspiel**
@@ -276,7 +306,8 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 - [x] Finale: Endgegner „Ronny hebt ab“ + All-In
 
 **Stufe 3 – Secret-Mechaniken** (jede einzeln ausarbeiten)
-- [ ] Schwarzmarkt (Items, Preise, Sabotage/Abwehr-Balance)
+- [x] Schwarzmarkt (Items, Preise, Sabotage/Abwehr-Balance)
+- [ ] Finale-Inszenierung: Zwischensequenz mit Dealer-Twist und eigene Bühne (8b)
 - [ ] Zufallsereignisse
 - [ ] Geheimaufträge
 - [ ] Hinterzimmer-Angebote vom Dealer (7.4b, optional)
