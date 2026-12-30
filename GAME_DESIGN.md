@@ -358,6 +358,6 @@ Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (
 - [ ] Testabend mit echten Handys
 - [ ] Tutorialrunde vor Runde 1: kurze Proberunde ohne echte Chips, in der alle Bedienelemente einmal vorkommen (Wetten, Antworten, Akte)
 - [x] Sortieren am Handy per Ziehen: Karte folgt dem Finger, die anderen rutschen auf den freien Platz
-- [ ] Nice to have zum Schluss: mehr Ronny-Animationen bei besonderen Momenten (z. B. Looping bei großem Gewinn, Jubeln, Zittern beim Jackpot-Leck)
+- [x] Ronny lebt (Beamer): blinzelt und schaut sich zufällig um; Looping, wenn alle eine Frage richtig haben, bei einem Roulette-Volltreffer und bei der Siegerehrung; erschrickt beim Böller-Knall und beim Jackpot-Leck
 - [ ] Optional: andere Fragetypen im Finale (z. B. Zahlenstrahl als Boss-Frage, Treffer = Platz 1)
 - [ ] Vor Silvester: Entwickler-Werkzeuge (Springen, +100 Chips) in der Moderation ausschalten

@@ -102,9 +102,10 @@ export function ronny(height = 240, extraClass = 'ronny-bob', { boss = false, de
       ${damage >= 1 ? '<path d="M120 30 L132 52 L124 60 L138 80" stroke="#3a2a20" stroke-width="3" fill="none"/><path d="M70 200 L84 214 L78 222" stroke="#3a2a20" stroke-width="3" fill="none"/>' : ''}
     </g>
     <path d="${body}" fill="none" stroke="#d4af37" stroke-width="3"/>
+    <g class="${red || dealer ? '' : 'reyes'}"><!-- Augen: blinzeln und umschauen (Lebenszeichen auf dem Beamer) -->
     <ellipse cx="92" cy="124" rx="9" ry="11" fill="#0b0b0d"/><ellipse cx="128" cy="124" rx="9" ry="11" fill="#0b0b0d"/>
     ${red ? `<circle class="${morph ? 'morph-eyes' : ''}" cx="93" cy="126" r="4" fill="#e8402a"/><circle class="${morph ? 'morph-eyes' : ''}" cx="127" cy="126" r="4" fill="#e8402a"/>`
-      : '<circle cx="95" cy="120" r="3" fill="#fff"/><circle cx="131" cy="120" r="3" fill="#fff"/>'}
+      : '<circle class="rglint" cx="95" cy="120" r="3" fill="#fff"/><circle class="rglint" cx="131" cy="120" r="3" fill="#fff"/>'}</g>
     ${boss && !morph ? `<!-- Böse Augenbrauen = der hochgewanderte Schnauzer (gleiche Form wie am Ende der Verwandlung) -->
       <g style="transform-origin:91px 156px;transform:translate(8px, -44px) rotate(24deg) scale(.95, .7)"><path d="M72 156 C84 144 100 150 110 156 C100 164 84 168 72 156Z" fill="#1a0f08"/></g>
       <g style="transform-origin:129px 156px;transform:translate(-8px, -44px) rotate(-24deg) scale(.95, .7)"><path d="M110 156 C120 150 136 144 148 156 C136 168 120 164 110 156Z" fill="#1a0f08"/></g>` : ''}

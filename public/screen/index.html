@@ -474,7 +474,8 @@ function eventView(state, g) {
     body = `<div style="display:flex;gap:50px;align-items:center;flex:1">${extra}
       <div style="flex:1;display:flex;flex-direction:column;gap:16px"><h1 class="title ${once(`${key}/res`, 'anim-fadeup')}" style="font-size:60px">${esc(r.text)}</h1>
         ${['luck', 'leak', 'challenge'].includes(e.id) && Object.keys(r.deltas).length ? '' : `<table class="res">${rows}</table>`}
-        ${['luck', 'leak', 'challenge'].includes(e.id) && Object.keys(r.deltas).length && once(`${key}/sp`, 'x') ? `<div style="position:relative;height:10px">${sparks(16, 140)}</div>` : ''}</div></div>`;
+        ${['luck', 'leak', 'challenge'].includes(e.id) && Object.keys(r.deltas).length && once(`${key}/sp`, 'x') ? `<div style="position:relative;height:10px">${sparks(16, 140)}</div>` : ''}</div>
+      ${e.id === 'leak' ? ronny(220) : ''}</div>`;
   }
   return head + body;
 }
@@ -512,6 +513,69 @@ function showAnnounce(g) {
   el.innerHTML = `${ronny(70, '', { dealer: true })}<span>${esc(a.text)}</span>`;
   view.parentNode.appendChild(el);
   setTimeout(() => el.remove(), 7000);
+}
+
+// ---------- Ronny lebt ----------
+// Lebenszeichen: alle 6–12 s blinzelt er oder schaut sich kurz um (nur der normale Ronny, nicht Boss/Dealer).
+const liveRonnys = () => [...view.querySelectorAll('svg.ronny-bob')].filter((s) => s.querySelector('.reyes'));
+function play(el, cls, ms) {
+  el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), ms);
+}
+(function idle() {
+  setTimeout(() => {
+    if (!document.body.classList.contains('paused')) {
+      liveRonnys().forEach((r) => {
+        const x = Math.random();
+        if (x < 0.45) play(r, 'rblink', 400);
+        else if (x < 0.65) play(r, 'rblink2', 750);
+        else play(r, Math.random() < 0.5 ? 'rlookl' : 'rlookr', 2000);
+      });
+    }
+    idle();
+  }, 6000 + Math.random() * 6000);
+})();
+
+// Besondere Momente: Looping (alle richtig, Roulette-Volltreffer, Siegerehrung), Erschrecken (Böller, Jackpot-Leck).
+// Jeder Moment genau einmal, auch nach Neuladen nicht nochmal.
+const momentsSeen = new Set((() => { try { return JSON.parse(sessionStorage.getItem('ronnyMoments') || '[]'); } catch { return []; } })());
+function moment(kind, key) {
+  if (momentsSeen.has(key)) return;
+  momentsSeen.add(key);
+  try { sessionStorage.setItem('ronnyMoments', JSON.stringify([...momentsSeen].slice(-200))); } catch {}
+  setTimeout(() => {
+    view.querySelectorAll('svg.ronny-bob').forEach((r) => {
+      if (kind === 'loop') { play(r, 'rloop', 1700); return; }
+      play(r, 'rscare', 1000);
+      const box = r.getBoundingClientRect(), st = view.parentNode.getBoundingClientRect();
+      const scale = st.width / 1600;
+      const puff = document.createElement('div');
+      puff.className = 'rpuff';
+      puff.style.left = `${(box.left + box.width / 2 - st.left) / scale}px`;
+      puff.style.top = `${(box.top - st.top) / scale}px`;
+      view.parentNode.appendChild(puff);
+      setTimeout(() => puff.remove(), 1500);
+    });
+  }, kind === 'loop' ? 900 : 300);
+}
+window.ronnyMoment = moment; // zum Ausprobieren in der Konsole: ronnyMoment('loop', 'test1')
+function checkMoments(state) {
+  if (state.phase === 'end') { moment('loop', `end/${state.teams.map((t) => t.id).join(',')}`); return; }
+  const g = state.game;
+  if (state.phase !== 'playing' || !g) return;
+  const k = `${g.epoch || 0}/${g.round}/${g.slot}`;
+  if (g.step === 'reveal' && g.result && g.result.teams && g.type !== 'fuse' && g.type !== 'chain') {
+    const rs = Object.values(g.result.teams);
+    if (rs.length >= 2 && rs.every((r) => r.correct)) moment('loop', `all/${k}`);
+  }
+  if (g.step === 'reveal' && g.type === 'fuse') moment('scare', `fuse/${k}`);
+  if (g.step === 'event' && g.event && g.event.id === 'leak' && g.event.phase === 'result') moment('scare', `leak/${k}`);
+  const rl = g.roulette;
+  if (g.step === 'roulette' && rl && rl.phase === 'result' && rl.result) {
+    // Volltreffer: jemand hat auf genau die gefallene Zahl gesetzt (×36)
+    const hit = Object.values(rl.bets || {}).some((b) => b && b[`n:${rl.result.number}`] > 0);
+    if (hit) moment('loop', `roul/${k}/${rl.spin}`);
+  }
 }
 
 // Pause: Schild über allem, solange der Moderator pausiert
@@ -851,13 +915,14 @@ function fuseView(state, g) {
 function fuseReveal(state, g) {
   const sol = g.result.solution;
   const t = teamOf(state, sol.holder);
-  return `<div class="center" style="align-items:center;text-align:center;gap:16px">
+  return `<div class="center" style="align-items:center;text-align:center;gap:16px;position:relative">
       <div style="position:relative"><h1 class="title ${once(`boom/${g.round}/${g.slot}`, 'anim-boom')}" style="font-size:180px;color:#e8a33d;position:relative;z-index:1">BUMM!</h1>
         ${once(`boomfw/${g.round}/${g.slot}`, 'x') ? firework(520) + `<div style="position:absolute;left:12%;top:-10%">${firework(220, ['#5b8fd6', '#f5efe0', '#3fae6f'])}</div><div style="position:absolute;right:8%;top:20%">${firework(260, ['#9b6fd0', '#d4af37', '#c4485a'])}</div>` : ''}</div>
       <div style="position:relative;display:flex;align-items:center;gap:22px">${once(`boomsp/${g.round}/${g.slot}`, 'x') ? sparks(20, 200) : ''}
         ${t ? C(state, t, 110) : ''}<div style="text-align:left"><div style="font-size:48px;font-weight:700">${t ? esc(t.name) : ''}</div>
         <div class="subtitle">zahlt <span class="minus">${fmt(sol.penalty)}</span> Chips in den Jackpot</div></div></div>
-      <div class="subtitle">${sol.passes} ${sol.passes === 1 ? 'Begriff' : 'Begriffe'} zu „${esc(g.category)}“</div></div>`;
+      <div class="subtitle">${sol.passes} ${sol.passes === 1 ? 'Begriff' : 'Begriffe'} zu „${esc(g.category)}“</div>
+      <div style="position:absolute;right:40px;bottom:30px">${ronny(200)}</div></div>`;
 }
 
 // ---------- Höher oder tiefer ----------
@@ -1073,6 +1138,7 @@ const net = connect('screen', {
       showAnnounce(msg.state.game);
       showMission(msg.state);
       showPause(msg.state);
+      checkMoments(msg.state);
       updateFuses(); // Lunte sofort auf den richtigen Stand, nicht erst beim nächsten Tick
     }
   },
