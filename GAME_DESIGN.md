@@ -354,6 +354,7 @@ Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (
 - [ ] Spielanleitung (Beamer-Kurzfassung + Druckversion), u. a.: Seitenwette beim Sortieren zählt nur bei 4/4 als richtig
 - [x] Fragenkatalog v1 (sehr einfach, zum Testen): 5 Runden × 8 + Finale, gemischt mit Jahresrückblick 2026
 - [ ] Fragenkatalog v2: Schwierigkeit nach dem Test anpassen
+- [x] Kompletter Testlauf mit Bots (5 Runden + Finale, alle Ereignisarten, Markt, Roulette): läuft ohne Absturz durch
 - [ ] Testabend mit echten Handys
 - [ ] Tutorialrunde vor Runde 1: kurze Proberunde ohne echte Chips, in der alle Bedienelemente einmal vorkommen (Wetten, Antworten, Akte)
 - [x] Sortieren am Handy per Ziehen: Karte folgt dem Finger, die anderen rutschen auf den freien Platz
