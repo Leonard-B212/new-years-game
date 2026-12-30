@@ -868,3 +868,25 @@ test('Geheimaufträge: erst zum Spielstart, Zurücksetzen lost neu', () => {
   e.control('start');
   assert.equal(e.privateState(a.id).mission.seen, false, 'neues Spiel, neue Akte');
 });
+
+test('Proberunde: Handy-Tipps pro Team gemerkt, nur in der Proberunde, Zurücksetzen leert', () => {
+  const e = new Engine(store, { ...content, settings: { ...content.settings, tutorial: true } });
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  e.control('start');
+  assert.deepEqual(e.privateState(a.id).tips, []);
+  e.tipSeen(a.id, 'bet');
+  e.tipSeen(a.id, 'bet');
+  e.tipSeen(a.id, '<script>');
+  assert.deepEqual(e.privateState(a.id).tips, ['bet']);
+  assert.deepEqual(e.privateState(b.id).tips, [], 'anderes Team unberührt');
+  assert.ok(!JSON.stringify(e.publicState()).includes('"tips"'), 'nicht im öffentlichen Zustand');
+  e.control('reset');
+  e.control('start');
+  assert.deepEqual(e.privateState(a.id).tips, []);
+  e.clearTimers();
+
+  const { e: e2, a: a2 } = setup();
+  assert.equal(e2.privateState(a2.id).tips, undefined, 'im echten Spiel keine Tipps');
+  e2.clearTimers();
+});
