@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raketen-Roulette · Töne anhören</title>
+<link rel="stylesheet" href="/shared/theme.css">
+<style>
+  body { padding: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; max-width: 900px; }
+  .grid .btn { padding: 16px; }
+</style>
+</head>
+<body>
+<h1 class="title" style="font-size:40px">Töne anhören</h1>
+<p class="muted">Alle Töne, die der Beamer spielt. Nur zum Ausprobieren, im Spiel nicht nötig.</p>
+<div class="grid" id="grid"></div>
+<script type="module">
+import { sfx, hiss, unlock } from '/shared/sound.js';
+const names = {
+  gong: 'Neue Runde', chip: 'Team loggt ein', reveal: 'Auflösung', boom: 'Böller', beep: 'Countdown', spin: 'Roulette',
+  flip: 'Karte umdrehen', event: 'Ereignis', kaching: 'Schwarzmarkt verkauft', stamp: 'Stempel', win: 'Gewinn / Looping',
+  wahwah: 'Enttarnt', boing: 'Ronny erschrickt', shot: 'Mörser', fanfare: 'Siegerehrung',
+};
+const grid = document.getElementById('grid');
+for (const [k, label] of Object.entries(names)) {
+  const b = document.createElement('button');
+  b.className = 'btn secondary'; b.textContent = label;
+  b.onclick = () => { unlock(); setTimeout(() => sfx[k](), 30); };
+  grid.appendChild(b);
+}
+let on = false;
+const h = document.createElement('button');
+h.className = 'btn secondary'; h.textContent = 'Lunte zischt (an/aus)';
+h.onclick = () => { unlock(); on = !on; setTimeout(() => hiss(on), 30); };
+grid.appendChild(h);
+</script>
+</body>
+</html>

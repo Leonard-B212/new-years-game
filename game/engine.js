@@ -733,6 +733,9 @@ class Engine {
         break;
       case 'next':
         return this.advance(); // advance() speichert selbst
+      case 'volume':
+        s.settings.volume = Math.max(0, Math.min(1, Number(args.value) || 0));
+        break;
       case 'betUi':
         s.settings.betUi = args.mode === 'classic' ? 'classic' : 'box';
         break;

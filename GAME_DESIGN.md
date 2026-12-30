@@ -350,7 +350,7 @@ Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (
 - [x] Design: Glamour-Casino, Team-Pokerchips, Ronny als Croupier, Animationen
 - [x] Einloggen per Knopf: Einsatz und Antworten (außer Speed-Trivia) lassen sich bis Ablauf wieder lösen und neu einloggen
 - [x] Siegerehrung aufwerten: Podest für die ersten drei
-- [ ] Kleine Sounds (Chip-Einwurf, Auflösung, Gewinn), keine Musik
+- [x] Töne vom Beamer (im Browser erzeugt, keine Dateien): Rundengong, Chip-Klack beim Einloggen, Tusch bei der Auflösung, Böller-Knall, Zischen der Lunte, Ereignis-Ding und Kartenumdrehen, Countdown-Piepen (letzte 5 s), Roulette-Ticken, Kassenklingeln beim Schwarzmarkt, Stempel + Jingle/Wah-wah beim Geheimauftrag, Mörserschuss, Looping-Jingle, Boing beim Erschrecken, Fanfare zur Siegerehrung. Lautstärke in der Moderation, Stummschalter am Beamer
 - [ ] Spielanleitung (Beamer-Kurzfassung + Druckversion), u. a.: Seitenwette beim Sortieren zählt nur bei 4/4 als richtig
 - [x] Fragenkatalog v1 (sehr einfach, zum Testen): 5 Runden × 8 + Finale, gemischt mit Jahresrückblick 2026
 - [ ] Fragenkatalog v2: Schwierigkeit nach dem Test anpassen
