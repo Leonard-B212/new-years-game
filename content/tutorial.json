@@ -1,0 +1,27 @@
+{
+  "title": "Raketen-Roulette (Proberunde)",
+  "settings": {
+    "tutorial": true,
+    "rules": false,
+    "events": false,
+    "market": false,
+    "roulette": false,
+    "betSeconds": 90,
+    "raiseSeconds": 45,
+    "chainGuessSeconds": 60,
+    "chainDecideSeconds": 40
+  },
+  "rounds": [
+    {
+      "slots": [
+        { "type": "trivia", "category": "Proberunde", "text": "7 + 5 = ?", "options": ["10", "11", "12", "13"], "correct": 2, "seconds": 60 },
+        { "type": "estimate", "category": "Proberunde", "text": "Wie viel ist 999 × 999?", "answer": 998001, "unit": "", "min": 0, "max": 2000000, "seconds": 90 },
+        { "type": "sort", "category": "Proberunde", "text": "Sortiert nach Ergebnis: kleinstes zuerst", "items": ["2 + 1", "4 + 4", "6 + 5", "9 + 9"], "labels": ["3", "8", "11", "18"], "seconds": 90 },
+        { "type": "timeline", "category": "Proberunde", "text": "In welchem Monat ist Silvester?", "month": 12, "fact": "31. Dezember", "seconds": 60 },
+        { "type": "chain", "category": "Proberunde", "text": "Ist das Ergebnis höher oder tiefer?", "unit": "", "start": { "label": "3 + 4", "value": 7 },
+          "steps": [ { "label": "6 + 6", "value": 12 }, { "label": "1 + 2", "value": 3 }, { "label": "8 + 7", "value": 15 }, { "label": "4 + 5", "value": 9 }, { "label": "10 + 10", "value": 20 } ] },
+        { "type": "fuse", "category": "Zahlen von 1 bis 100", "minSeconds": 40, "maxSeconds": 70 }
+      ]
+    }
+  ]
+}

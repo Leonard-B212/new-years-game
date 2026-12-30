@@ -140,6 +140,17 @@
   table.odds { width: auto; min-width: 820px; }
   table.odds th { font-weight: 700; color: var(--gold-soft); padding-bottom: 6px; letter-spacing: .15em; }
   table.odds .oc { text-align: center; width: 200px; }
+  /* Proberunde: Erklärkarte */
+  .guide { width: 560px; flex: none; background: var(--ivory); color: #1a1410; border: 4px solid var(--gold); border-radius: 18px; padding: 26px 30px; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+  .guide .k { font-size: 16px; letter-spacing: .22em; text-transform: uppercase; color: var(--burgundy); font-weight: 800; }
+  .guide .t { font-family: var(--font-display); font-size: 54px; color: var(--burgundy); line-height: 1.05; margin: 6px 0 14px; }
+  .guide .r { display: flex; flex-direction: column; padding: 8px 0; border-top: 1px solid rgba(122,31,43,.25); font-size: 24px; line-height: 1.3; }
+  .guide .r b { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: #8a6d1f; }
+  .guide.items { width: 640px; padding: 20px 24px; }
+  .guide .ig { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-top: 10px; }
+  .guide .it { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.25; }
+  .guide .it .ic { font-size: 24px; width: 30px; text-align: center; }
+  .guide .it b { display: block; font-size: 15px; }
   .pauseveil { position: absolute; inset: 0; z-index: 40; background: rgba(5,5,8,.55); display: flex; align-items: center; justify-content: center; }
   /* Geheimauftrag aufgedeckt */
   .mreveal { position: absolute; inset: 0; z-index: 30; background: rgba(5,5,8,.82); display: flex; align-items: center; justify-content: center; animation: mreveal 9s linear both; }
@@ -524,7 +535,7 @@ function soundCheck(prev, s) {
   const g = s.game, pg = prev && prev.game;
   hiss(!!(s.phase === 'playing' && g && g.step === 'fuse' && !g.paused));
   if (!prev) return;
-  if (s.phase === 'end' && prev.phase !== 'end') { sfx.fanfare(); return; }
+  if (s.phase === 'end' && prev.phase !== 'end') { if (!(g && g.tutorial)) sfx.fanfare(); return; }
   if (s.phase !== 'playing' || !g) return;
   const stepChanged = !pg || pg.step !== g.step || pg.slot !== g.slot || pg.round !== g.round;
   if (stepChanged) {
@@ -612,7 +623,7 @@ function moment(kind, key) {
 }
 window.ronnyMoment = moment; // zum Ausprobieren in der Konsole: ronnyMoment('loop', 'test1')
 function checkMoments(state) {
-  if (state.phase === 'end') { moment('loop', `end/${state.teams.map((t) => t.id).join(',')}`); return; }
+  if (state.phase === 'end') { if (!(state.game && state.game.tutorial)) moment('loop', `end/${state.teams.map((t) => t.id).join(',')}`); return; }
   const g = state.game;
   if (state.phase !== 'playing' || !g) return;
   const k = `${g.epoch || 0}/${g.round}/${g.slot}`;
@@ -867,6 +878,13 @@ function finaleView(state, g) {
 
 // Siegerehrung: Podest für die ersten drei, darunter der Rest
 function ceremony(state) {
+  if (state.game && state.game.tutorial) {
+    // Ende der Proberunde: keine Siegerehrung, nur der Übergang ins echte Spiel
+    return table(`<div class="center" style="flex-direction:row;align-items:center;justify-content:space-between">
+      <div><h1 class="title ${once('tut/end', 'anim-fadeup')}" style="font-size:110px">Probe geschafft!</h1>
+        <div class="subtitle" style="font-size:34px">Gleich geht's richtig los. Alle starten wieder mit 100 Chips.</div></div>
+      ${ronnyBox('Jetzt wird es ernst. Also, so ernst wie ein Silvesterabend eben sein kann.', 300)}</div>`);
+  }
   const sorted = state.teams.slice().sort((a, b) => b.chips - a.chips);
   const rank = (t) => 1 + sorted.filter((o) => o.chips > t.chips).length;
   const podium = [sorted[1], sorted[0], sorted[2]].map((t, i) => {
@@ -1051,6 +1069,29 @@ function ranking(state, size = 36) {
     <td class="num deco" style="color:var(--gold)">${fmt(t.chips)}</td></tr>`).join('')}</table>`;
 }
 
+// ---------- Proberunde: Erklärkarten statt Ronny ----------
+// Gleicher Platz wie Ronnys Sprechblase, damit sich am Aufbau nichts ändert. Überschrift + höchstens drei Zeilen.
+const GUIDE = {
+  akte: ['Geheimauftrag', [['Am Handy', 'Akte öffnen, niemandem zeigen'], ['Geschafft?', 'Laut „Mission erfüllt!“ rufen: +60'], ['Erraten', 'Fremden Auftrag erraten: +30']]],
+  bet: ['Wetten', [['Selbstwette', 'Chips aus dem Fach auf eure Zeile ziehen'], ['Seitenwette', 'Chips auf ein anderes Team: liegt es richtig oder falsch?'], ['Danach', 'Nachlegen, bleiben oder aussteigen']]],
+  trivia: ['Speed-Trivia', [['Am Handy', 'Antwort antippen, abgeben'], ['Gewinnt', 'Wer richtig liegt, die Schnellsten am meisten'], ['Achtung', 'Abgegeben ist abgegeben']]],
+  estimate: ['Zahlenstrahl', [['Am Handy', 'Zahl eintippen, abgeben'], ['Gewinnt', 'Wer am nächsten dran ist'], ['Tipp', 'Genau treffen muss niemand']]],
+  sort: ['Sortieren', [['Am Handy', 'Karten hoch und runter ziehen'], ['Gewinnt', 'Jede richtige Position zählt']]],
+  timeline: ['Zeitstrahl', [['Am Handy', 'Monat antippen, abgeben'], ['Gewinnt', 'Wer am nächsten am richtigen Monat liegt']]],
+  chain: ['Höher oder tiefer', [['Am Handy', 'Höher oder tiefer tippen'], ['Richtig', 'Euer Topf wächst'], ['Dann', 'Kassieren oder weiter. Falsch: Topf weg']]],
+  fuse: ['Zündschnur', [['Reihum', 'Wer den Böller hat, nennt laut einen Begriff'], ['Croupier', 'Gibt den Böller weiter'], ['Knall', 'Wer ihn hält, zahlt in den Jackpot']]],
+};
+function guideCard(kind) {
+  const [title, rows] = GUIDE[kind] || GUIDE.bet;
+  return `<div class="guide ${once(`guide/${kind}`, 'anim-pop')}"><div class="k">So geht's</div><div class="t">${esc(title)}</div>
+    ${rows.map(([a, b]) => `<div class="r"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>`;
+}
+// Items: was sie tun, aber nicht, woher man sie bekommt
+function itemsCard() {
+  return `<div class="guide items ${once('guide/items', 'anim-pop')}"><div class="k">Diese Dinge könnten euch heute begegnen</div>
+    <div class="ig">${Object.values(ITEM_INFO).map((i) => `<div class="it"><span class="ic">${i.icon}</span><div><b>${esc(i.label)}</b><span>${esc(i.text)}</span></div></div>`).join('')}</div></div>`;
+}
+
 function ronnyBox(text, h = 260) {
   return `<div class="ronnybox"><div class="bubble">„${esc(text)}“</div>${ronny(h)}</div>`;
 }
@@ -1092,19 +1133,19 @@ function render(state) {
         ${g.rule && g.rule.id ? `<div style="display:flex;align-items:flex-end;gap:10px">
             <div class="cardwrap"><div class="rulecard ${once(`rc/${g.round}`, 'anim-pop')}"><div class="k">Ronnys Rundenregel</div>
               <div class="t">${esc(g.rule.label)}</div><div class="x">${esc(g.rule.text)}</div></div></div>${ronny(230)}</div>`
-          : ronnyBox(ronnyLine('roundIntro', seed), 300)}</div>`;
+          : g.tutorial ? guideCard('akte') : ronnyBox(ronnyLine('roundIntro', seed), 300)}</div>`;
       break;
     case 'roundEnd':
       body = `<div class="center" style="flex-direction:row;gap:60px;align-items:center">
         <div style="flex:1"><h1 class="title" style="font-size:64px;margin-bottom:20px">Zwischenstand</h1>${ranking(state, 34)}</div>
-        ${ronnyBox(g.rule && g.rule.effects ? `${g.rule.label}! ${g.rule.effects.text}` : ronnyLine('roundEnd', seed), 260)}</div>`;
+        ${g.tutorial ? itemsCard() : ronnyBox(g.rule && g.rule.effects ? `${g.rule.label}! ${g.rule.effects.text}` : ronnyLine('roundEnd', seed), 260)}</div>`;
       break;
     case 'announce':
       body = `<div class="center" style="flex-direction:row;align-items:center;justify-content:space-between">
         <div><div class="caps" style="color:var(--gold-soft);font-size:22px">${esc(g.category)}</div>
           <h1 class="title ${once(`an/${seed}`, 'anim-fadeup')}" style="font-size:110px">${esc(g.typeLabel)}</h1>
           <div class="subtitle" style="max-width:820px">${esc(g.typeHint)}</div></div>
-        ${ronnyBox(ronnyLine('announce', seed), 260)}</div>`;
+        ${g.tutorial ? guideCard(g.type) : ronnyBox(ronnyLine('announce', seed), 260)}</div>`;
       break;
     case 'bet': {
       // Quoten als saubere Tabelle: eigene Spalten für „richtig“ und „falsch“, Zahlen zentriert
@@ -1118,7 +1159,7 @@ function render(state) {
           <h1 class="title" style="font-size:76px">Machen Sie Ihre Einsätze!</h1>
           <div class="subtitle" style="margin:8px 0 18px">Auf sich selbst setzen und optional auf ein anderes Team wetten.</div>
           <table class="res odds"><tr><th class="caps small" style="text-align:left">Seitenwette auf …</th><th class="caps small oc">liegt richtig</th><th class="caps small oc">liegt falsch</th></tr>${odds}</table></div>
-        ${ronnyBox(ronnyLine('bet', seed), 240)}</div>`;
+        ${g.tutorial ? guideCard('bet') : ronnyBox(ronnyLine('bet', seed), 240)}</div>`;
       break;
     }
     case 'chain':
