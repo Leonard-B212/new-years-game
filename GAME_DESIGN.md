@@ -96,6 +96,7 @@ Jedes Team tippt eine Zahl. Alle Tipps fliegen animiert auf einen Strahl. Am nä
 ```json
 { "type": "estimate", "category": "Geographie", "text": "Wie lang ist der Rhein?", "answer": 1233, "unit": "km", "min": 0, "max": 3000 }
 ```
+Jahreszahlen („Wann war das?“): `"year": true` zeigt sie ohne Tausenderpunkt (2014 statt 2.014).
 
 ### 6.3 Sortieren (`sort`)
 4 Elemente am Handy in die richtige Reihenfolge ziehen. Auflösung schiebt sie animiert an ihren Platz. **Prozentuale Wertung:** Auszahlung = Einsatz × 2 × Trefferquote (4/4 = 100 %, 3/4 = 75 % …). Bei 2/4 gibt es den Einsatz genau zurück, darunter geht der Rest in den Jackpot.
@@ -345,7 +346,8 @@ Das Handy ist Fernbedienung, der Beamer erklärt. Auf dem Handy nur, was man zum
 - [x] Siegerehrung aufwerten: Podest für die ersten drei
 - [ ] Kleine Sounds (Chip-Einwurf, Auflösung, Gewinn), keine Musik
 - [ ] Spielanleitung (Beamer-Kurzfassung + Druckversion), u. a.: Seitenwette beim Sortieren zählt nur bei 4/4 als richtig
-- [ ] Fragenkatalog `content/game.json` inkl. Jahresrückblick-Recherche
+- [x] Fragenkatalog v1 (sehr einfach, zum Testen): 5 Runden × 8 + Finale, gemischt mit Jahresrückblick 2026
+- [ ] Fragenkatalog v2: Schwierigkeit nach dem Test anpassen
 - [ ] Testabend mit echten Handys
 - [ ] Tutorialrunde vor Runde 1: kurze Proberunde ohne echte Chips, in der alle Bedienelemente einmal vorkommen (Wetten, Antworten, Akte)
 - [ ] Sortieren am Handy verbessern: statt ▲/▼-Pfeilen Karten per Ziehen und Ablegen (Drag & Drop) umsortieren, mit Haptik im Sinne von Gefühl: Karte hebt sich an, folgt dem Finger, andere Karten weichen sichtbar aus, rastet ein (keine Vibration nötig)
