@@ -92,7 +92,7 @@ function missionCard() {
         <b>${esc(t.name)}</b> ${status}<span style="margin-left:auto">${right}</span></div>
       ${m.text ? `<div class="muted" style="margin-top:4px">${esc(m.text)}</div>` : ''}</div>`;
   }).join('');
-  return `<h2>Geheimaufträge</h2><div class="card"><div class="muted" style="margin-bottom:6px">Ruft ein Team laut „Mission erfüllt!“, tippe Erfüllt. Hat ein Team einen fremden Auftrag richtig erraten und das andere gibt es zu, tippe Enttarnt.</div>${rows}</div>`;
+  return `<h2>Geheimaufträge</h2><div class="card">${rows}</div>`;
 }
 
 // Spielsteuerung. Zeigt bewusst KEINE Lösungen vor der Auflösung, der Moderator spielt mit.
@@ -136,6 +136,8 @@ function gameCard() {
       ${g.deadline ? '<span class="timer" style="font-size:28px" data-deadline="' + g.deadline + '">' + secondsLeft(g.deadline) + '</span>' : ''}</div>
     ${g.question && g.step !== 'reveal' ? `<div style="margin:6px 0">${esc(g.question.text)}</div>` : ''}
     ${fi && fi.question && ['question', 'allInQuestion'].includes(fi.phase) ? `<div style="margin:6px 0">${esc(fi.question.text)}</div>` : ''}
+    ${g.step === 'roundIntro' && g.round === 1 && state.missions ? (() => { const open = state.missions.teams.filter((m) => !m.seen).map((m) => esc((state.teams.find((t) => t.id === m.team) || {}).name || '?'));
+      return `<div class="muted">${open.length ? `Akte noch nicht geöffnet: ${open.join(', ')}` : 'Alle haben ihre Akte gelesen.'}</div>`; })() : ''}
     ${timed ? `<div class="muted">${waiting.length ? `Warten auf: ${waiting.join(', ')}` : 'Alle fertig'}</div>` : ''}
     <div class="muted">Jackpot: <span class="chip-count">${g.jackpot}</span>${g.rule && g.rule.id ? ` · Regel: <b>${esc(g.rule.label)}</b>` : ''}</div>
     ${ev ? `<div style="margin:6px 0"><b>${esc(ev.label)}</b>${ev.task ? ` · ${esc(ev.task)}` : ''}</div>` : ''}

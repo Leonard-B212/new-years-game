@@ -1,5 +1,5 @@
 'use strict';
-// Geheimaufträge: Jedes Team bekommt beim Beitritt (spätestens zum Spielstart) einen Partyauftrag für den ganzen Abend.
+// Geheimaufträge: Jedes Team bekommt zum Spielstart einen Partyauftrag für den ganzen Abend.
 // Erledigt wird in echt. Das Team ruft laut „Mission erfüllt!“, der Moderator tippt „Erfüllt“ → +60.
 // Errät ein anderes Team den Auftrag laut und das Team gibt es zu, tippt der Moderator „Enttarnt“
 // und wählt die Enttarner → +30 für sie, der Auftrag ist verbrannt. Falsch raten kostet nichts.
@@ -30,8 +30,8 @@ const missionMethods = {
     return this.content.settings.missions !== false;
   },
 
-  // Aufträge werden schon beim Beitritt zugelost, damit die Teams sie in der Lobby in Ruhe lesen.
-  // Beim Spielstart bekommen alle, die noch keinen haben (z. B. Bots), einen. Jeder Text möglichst nur einmal.
+  // Aufträge werden beim Spielstart zugelost (nicht beim Beitritt, in der Lobby kommen und gehen Teams noch).
+  // Zurück zur Lobby und neu starten behält sie, „Spiel zurücksetzen“ lost neu. Jeder Text möglichst nur einmal.
   dealMission(teamId) {
     const s = this.state;
     if (!this.missionsOn()) return;
@@ -53,10 +53,9 @@ const missionMethods = {
     if (s.game) s.game.missionReveal = null;
   },
 
-  // Neues Spiel (Zurücksetzen): neue Aufträge für alle
+  // Neues Spiel (Zurücksetzen): beim nächsten Start neue Aufträge für alle
   redealMissions() {
     this.state.missions = null;
-    this.state.teams.forEach((t) => this.dealMission(t.id));
   },
 
   mission(teamId) {
@@ -115,7 +114,7 @@ const missionMethods = {
     return {
       reward: REWARD_DONE, bustReward: REWARD_BUST,
       teams: Object.entries(ms).filter(([id]) => this.team(Number(id))).map(([id, m]) => ({
-        team: Number(id), status: m.status, by: m.by,
+        team: Number(id), status: m.status, by: m.by, seen: !!m.seen,
         text: m.status !== 'open' || end ? m.text : null,
       })),
       reveal: g.missionReveal || null,

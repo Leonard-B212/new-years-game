@@ -152,7 +152,7 @@ Party-Runde: Kategorie wird gezeigt, der Böller liegt auf dem Handy eines Teams
 ## 7. Secret-Mechaniken
 
 ### 7.1 Geheimaufträge (umgesetzt)
-Jedes Team bekommt schon beim Beitritt in der Lobby (Bots beim Hinzufügen, spätestens zum Spielstart) **einen Partyauftrag für den ganzen Abend** als versiegelte Akte aufs Handy. So lässt sich der Auftrag in Ruhe lesen, bevor es losgeht. „Spiel zurücksetzen“ lost neu aus (Siegel antippen zum Öffnen, danach jederzeit über „Akte“ oben). Erledigt wird in echt, es reicht, wenn einer aus dem Team es schafft. Aufträge sind in Ihr-Form formuliert („Bringt jemanden aus einem anderen Team dazu, …“).
+Jedes Team bekommt **zum Spielstart einen Partyauftrag für den ganzen Abend** als versiegelte Akte aufs Handy. Sie öffnet sich beim ersten Rundenstart (und bei jeder ruhigen Phase, solange sie zu ist); die Moderation zeigt beim ersten Rundenstart, wer seine Akte noch nicht geöffnet hat. „Spiel zurücksetzen“ lost neu aus (Siegel antippen zum Öffnen, danach jederzeit über „Akte“ oben). Erledigt wird in echt, es reicht, wenn einer aus dem Team es schafft. Aufträge sind in Ihr-Form formuliert („Bringt jemanden aus einem anderen Team dazu, …“).
 
 - **Erfüllt:** Das Team ruft laut „Mission erfüllt!“, der Moderator tippt „Erfüllt“ → Beamer zeigt die Akte mit Stempel „Mission erfüllt“, +60.
 - **Enttarnt:** Ein Team sagt laut, was es für den Auftrag eines anderen Teams hält. Stimmt es und gibt das Team es zu, tippt der Moderator „Enttarnt“ und wählt die Enttarner → Stempel „Enttarnt“, +30 für sie, der Auftrag ist verbrannt. Falsch raten kostet nichts. Kein Ersatzauftrag.
@@ -312,6 +312,9 @@ Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 
 **Umgesetzt:** Phasen `cut1`–`cut4` vor dem Intro (abschaltbar mit `"finaleCutscene": false`). Ab `cut4` eigene Nachtbühne ohne Spieltisch, Mörser mit Teamfarbe und Chip unten, Arcade-Lebensbalken oben, Fragen und Texte in einem Kasten rechts. Bei der Siegerehrung nach dem Finale: Nachthimmel mit Feuerwerk, Ronny mit Pflaster.
 
+## 8c. Handy-Menüs: Grundsatz
+Das Handy ist Fernbedienung, der Beamer erklärt. Auf dem Handy nur, was man zum Handeln braucht: Überschrift in einem Wort („Selbstwette“, „Seitenwette“), große Zahl, Chips, ein Knopf, der sagt, was passiert („15 Chips einloggen“). Keine Kategorien, keine Erklärsätze, keine Regelhinweise in der Kopfzeile. Kopfzeile: Team, Chips, Akte/Taschen, Uhr.
+
 ## 9. To-do
 
 **Stufe 1 – Kernspiel**
@@ -344,6 +347,7 @@ Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 - [ ] Spielanleitung (Beamer-Kurzfassung + Druckversion), u. a.: Seitenwette beim Sortieren zählt nur bei 4/4 als richtig
 - [ ] Fragenkatalog `content/game.json` inkl. Jahresrückblick-Recherche
 - [ ] Testabend mit echten Handys
+- [ ] Tutorialrunde vor Runde 1: kurze Proberunde ohne echte Chips, in der alle Bedienelemente einmal vorkommen (Wetten, Antworten, Akte)
 - [ ] Sortieren am Handy verbessern: statt ▲/▼-Pfeilen Karten per Ziehen und Ablegen (Drag & Drop) umsortieren, mit Haptik im Sinne von Gefühl: Karte hebt sich an, folgt dem Finger, andere Karten weichen sichtbar aus, rastet ein (keine Vibration nötig)
 - [ ] Nice to have zum Schluss: mehr Ronny-Animationen bei besonderen Momenten (z. B. Looping bei großem Gewinn, Jubeln, Zittern beim Jackpot-Leck)
 - [ ] Optional: andere Fragetypen im Finale (z. B. Zahlenstrahl als Boss-Frage, Treffer = Platz 1)

@@ -35,7 +35,7 @@
   .tools .bag { margin: 0; padding: 5px 12px; font-size: 14px; white-space: nowrap; }
   .rulechip { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .top .name { font-size: 19px; font-weight: 700; }
-  .top .ring { margin-left: auto; width: 54px; height: 54px; font-size: 24px; }
+  .top .ring { width: 54px; height: 54px; font-size: 24px; flex: none; }
 
   /* Bedienelemente */
   .stepper { display: flex; align-items: center; gap: 8px; }
@@ -45,7 +45,9 @@
   .pchip { width: 60px; height: 60px; border-radius: 50%; font-weight: 700; font-size: 14px; box-shadow: 0 3px 0 #000; }
   .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   /* Wetten: nur Chips */
-  .bethead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 18px; }
+  .bettitle { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--gold-dim); font-weight: 800; font-size: 18px; letter-spacing: .04em; }
+  .bettitle .reset { width: 44px; height: 36px; font-size: 18px; }
+  .betval { text-align: center; font-family: var(--font-display); font-size: 64px; color: var(--gold); line-height: 1; margin-top: 14px; }
   .betrow { display: flex; align-items: center; gap: 10px; }
   .betrow .val { flex: 1; text-align: center; font-family: var(--font-display); font-size: 56px; color: var(--gold); line-height: 1; }
   .betrow .caps { width: 70px; font-size: 12px; }
@@ -65,6 +67,16 @@
   .ans.on { background: var(--ivory); color: var(--bg); border-color: var(--gold); }
   .ans.on .l { color: var(--burgundy); }
   .months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .months .choice { padding: 18px 6px; font-size: 18px; }
+  .qtext { flex: 1; min-height: 110px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 30px; font-weight: 700; line-height: 1.25; padding: 8px 4px; }
+  .agrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .agrid .ans { flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 118px; padding: 12px 8px; gap: 6px; position: relative; }
+  .agrid .ans .l { position: absolute; left: 10px; top: 8px; width: auto; font-size: 18px; }
+  .agrid .ans .t { font-size: 28px; line-height: 1.2; }
+  .alist { display: flex; flex-direction: column; gap: 10px; }
+  .alist .ans { min-height: 64px; }
+  .sorthint { color: var(--text-muted); font-size: 13px; letter-spacing: .1em; }
+  .sortrow { min-height: 58px; }
   .sortrow { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--gold-dim); padding: 8px 8px 8px 14px; font-size: 18px; }
   .sortrow .lbl { flex: 1; }
   .sortrow .sbtn { min-width: 46px; padding: 8px 0; }
@@ -205,11 +217,9 @@ function top(g) {
   const bag = g && (inv.length || g.step === 'market') ? `<button class="bag" id="bagBtn">Taschen ${inv.length}</button>` : '';
   const mi = me.mission;
   const akte = mi ? `<button class="bag akte ${mi.seen ? '' : 'new'}" id="akteBtn">Akte${mi.status !== 'open' ? ' ✓' : ''}</button>` : '';
-  const rule = g && g.rule && g.rule.id && g.step !== 'roundIntro' ? `<span class="rulechip">Regel: ${esc(g.rule.label)}</span>` : '';
-  // Zeile 1: Team, Chips, Uhr. Zeile 2 (nur wenn nötig): Regel, Akte, Taschen
-  const tools = rule || akte || bag ? `<div class="tools">${rule}<span style="flex:1"></span>${akte}${bag}</div>` : '';
-  return `<div class="top"><div class="toprow">${C(t, 42)}<div style="min-width:0"><div class="name">${esc(t.name)}</div>
-    <div class="chip-count">${fmt(me.team.chips)} Chips</div></div>${timer}</div>${tools}</div>`;
+  // Team, Chips, Akte/Taschen, Uhr in einer Zeile
+  return `<div class="top"><div class="toprow">${C(t, 42)}<div style="min-width:0;flex:1"><div class="name">${esc(t.name)}</div>
+    <div class="chip-count">${fmt(me.team.chips)} Chips</div></div><div class="tools">${akte}${bag}</div>${timer}</div></div>`;
 }
 
 function draw() {
@@ -245,11 +255,8 @@ function draw() {
 
   const g = state.game;
   if (state.phase === 'lobby' || !g) {
-    // Der Geheimauftrag kommt schon in der Lobby: Zeit zum Lesen, bevor es losgeht
-    const lobbyAkte = me.mission && (akteOpen || !me.mission.seen) ? aktePanel() : '';
     view.innerHTML = `${top(null)}${err}<div class="center">${C(state.teams.find((x) => x.id === me.team.id) || me.team, 120, once('joinchip', 'anim-drop'))}
-      <p class="huge" style="font-size:34px;margin:16px 0 0">Ihr seid am Tisch!</p><p class="muted">Das ist euer Chip. Wartet, bis der Croupier das Spiel startet.</p></div>${lobbyAkte}`;
-    bindAkte();
+      <p class="huge" style="font-size:34px;margin:16px 0 0">Ihr seid am Tisch!</p><p class="muted">Gleich geht's los.</p></div>`;
     return;
   }
   if (state.phase === 'end') {
@@ -274,7 +281,7 @@ function draw() {
     }
     case 'announce':
       body = `<div class="center"><p class="muted caps">${esc(g.category)}</p><div class="huge" style="font-size:38px;color:var(--gold)">${esc(g.typeLabel)}</div>
-        <p>${esc(g.typeHint)}</p><p class="muted">Gleich wird gesetzt, überlegt euch euren Einsatz.</p></div>`; break;
+        <p>${esc(g.typeHint)}</p></div>`; break;
     case 'bet': body = betView(g); break;
     case 'question': body = questionView(g); break;
     case 'raise': body = raiseView(g); break;
@@ -300,16 +307,15 @@ function aktePanel() {
     return `<div class="invpanel akpanel">
       <p class="muted caps" style="margin:0">Nur für eure Augen</p>
       <button class="folder ${once('akte/in', 'anim-pop')}" id="akteSeal" aria-label="Akte öffnen"><span class="stamp">Streng geheim</span><span class="seal">R</span></button>
-      <p class="big" style="margin:0">Euer Geheimauftrag</p><p class="muted" style="margin:0">Siegel antippen. Niemanden mitlesen lassen.</p></div>`;
+      <p class="big" style="margin:0">Siegel antippen</p></div>`;
   }
   const stamp = m.status === 'done' ? '<div class="mstamp ok">Erfüllt</div>' : m.status === 'busted' ? `<div class="mstamp bad">Enttarnt</div>` : '';
   const note = m.status === 'busted' ? `${esc(teamName(m.by))} hat euch durchschaut.`
     : m.status === 'done' ? `Erledigt: +${m.reward}`
-      : `Geschafft? Laut <b>„Mission erfüllt!“</b> rufen: <b class="plus">+${m.reward}</b>`;
+      : `Geschafft? <b>„Mission erfüllt!“</b> rufen: <b class="plus">+${m.reward}</b>`;
   return `<div class="invpanel akpanel">
     <div class="dossier ${stamp ? 'stamped' : ''} ${once('akte/open', 'anim-pop')}"><div class="k">Geheimauftrag · ${esc(me.team.name)}</div><div class="t">${esc(m.text)}</div>${stamp}</div>
     <p class="big" style="margin:0;text-align:center">${note}</p>
-    ${m.status === 'open' ? '<p class="muted" style="margin:0;text-align:center">Errät ein anderes Team ihn, kassiert es.</p>' : ''}
     <button class="btn secondary full" id="akteClose">Schließen</button></div>`;
 }
 
@@ -341,7 +347,7 @@ function eventView(g) {
     evDraft.amount = Math.min(evDraft.amount, max);
     return `${cardHtml}<div style="display:flex;gap:10px"><button class="choice ${evDraft.side === 'heads' ? 'on' : ''}" data-coin="heads" style="flex:1;justify-content:center;font-size:22px">Kopf</button>
         <button class="choice ${evDraft.side === 'tails' ? 'on' : ''}" data-coin="tails" style="flex:1;justify-content:center;font-size:22px">Zahl</button></div>
-      <div class="card betcard" style="margin:0">${amountPicker({ value: evDraft.amount, add: 'camt', reset: 'creset', max, steps: [1, 5, 10] })}</div><p class="muted" style="margin:0;text-align:center">höchstens ${fmt(max)}</p>
+      <div class="card betcard" style="margin:0">${amountPicker({ value: evDraft.amount, add: 'camt', reset: 'creset', max, steps: [1, 5, 10] })}</div>
       <div class="grow"></div><button class="btn full" id="evSend" ${evDraft.side ? '' : 'disabled'}>Setzen</button>`;
   }
   if (e.id === 'number') {
@@ -394,7 +400,6 @@ function shopView(g) {
       return `<button class="tile ${o.sold ? 'sold' : ''} ${shopPick === o.id ? 'on' : ''}" data-shoppick="${o.id}" ${o.sold ? 'disabled' : ''} style="${off && !o.sold ? 'opacity:.5' : ''}">
         <span class="ic">${i.icon}</span><span class="lb">${esc(i.label)}</span><span class="pr">${o.sold ? 'weg' : fmt(o.price)}</span></button>`;
     }).join('')}</div>
-    <p class="muted" style="margin:0;text-align:center">Was die Teile können, steht auf dem Beamer.</p>
     <div class="grow"></div>
     ${full ? `<button class="btn full" disabled>${m.buysLeft <= 0 ? 'Keine Käufe mehr' : 'Taschen voll'}</button>`
       : `<button class="btn full" id="shopBuy" ${can ? '' : 'disabled'}>${pick ? `${esc(ITEM_INFO[pick.item].label)} für ${fmt(pick.price)} kaufen` : 'Teil antippen'}</button>`}`;
@@ -413,7 +418,7 @@ function invPanel(g) {
       <button class="btn secondary" id="bagClose" style="padding:8px 14px">Schließen</button></div>
     ${error ? `<div class="error">${esc(error)}</div>` : ''}
     ${rows || '<p class="muted">Noch leer. Der Dealer verkauft in jeder Pause.</p>'}
-    <p class="muted" style="margin:0">Sabotagen wirken bei der nächsten Frage des Ziels. Hat das Ziel einen Spiegel, trifft es euch, und alle sehen es.</p></div>`;
+</div>`;
 }
 
 function spyCard(s) {
@@ -492,9 +497,9 @@ function addScratch(qw) {
 let sideOpen = false; // Seitenwette aufgeklappt (nur Anzeige)
 // Einsätze überall gleich: Betrag groß, ↺ zum Zurücksetzen, Chips zum Drauflegen
 const CHIP_STYLES = ['background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b', 'background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0', 'background:#0f5132;color:#f5efe0;border:5px dashed #f5efe0'];
-function amountPicker({ value, add, reset, max, steps = [5, 10, 25], dis = '', label = 'Einsatz', size = 56 }) {
-  return `<div class="betrow"><span class="caps muted">${label}</span><span class="val" style="font-size:${size}px">${fmt(value)}</span>
-      <button class="reset" data-${reset} ${dis} aria-label="Zurücksetzen">↺</button></div>
+function amountPicker({ value, add, reset, max, steps = [5, 10, 25], dis = '', label = 'Einsatz' }) {
+  return `<div class="bettitle"><span>${label}</span><button class="reset" data-${reset} ${dis} aria-label="Zurücksetzen">↺</button></div>
+    <div class="betval">${fmt(value)}</div>
     <div class="quick">${steps.map((s, i) => `<button class="pchip" data-${add}="${s}" ${dis} style="${CHIP_STYLES[i]}">+${s}</button>`).join('')}
       <button class="pchip" data-${add}="${max}" ${dis} style="background:#0b0b0d;color:#d4af37;border:5px dashed #d4af37;font-size:12px">ALLES</button></div>`;
 }
@@ -518,39 +523,37 @@ function betView(g) {
   }
   const dis = locked ? 'disabled' : '';
   const showSide = sideOpen || !!d.sideTarget;
-  // Einsatz nur über Chips: antippen legt drauf, ↺ setzt zurück
-  const chipRow = (attr, max) => `<div class="quick">
-      <button class="pchip" data-${attr}="5" ${dis} style="background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b">+5</button>
-      <button class="pchip" data-${attr}="10" ${dis} style="background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0">+10</button>
-      <button class="pchip" data-${attr}="25" ${dis} style="background:#0f5132;color:#f5efe0;border:5px dashed #f5efe0">+25</button>
+  const chipRow = (attr, max) => `<div class="quick">${[5, 10, 25].map((s, i) => `<button class="pchip" data-${attr}="${s}" ${dis} style="${CHIP_STYLES[i]}">+${s}</button>`).join('')}
       <button class="pchip" data-${attr}="${max}" ${dis} style="background:#0b0b0d;color:#d4af37;border:5px dashed #d4af37;font-size:12px">ALLES</button></div>`;
+  const total = d.bet + (sideOn ? d.sideAmount : 0);
   return `
-    <p class="muted" style="margin:0">${esc(g.category)} · ${esc(g.typeLabel)}</p>
     <div class="card betcard">
-      <div class="bethead">${C(state.teams.find((x) => x.id === me.team.id) || me.team, 34)}<div><b>Auf euch selbst</b><div class="muted" style="font-size:13px">Liegt ihr richtig, gewinnt ihr.</div></div></div>
-      <div class="betrow"><span class="caps muted">Einsatz</span><span class="val">${fmt(d.bet)}</span>
-        <button class="reset" data-breset ${dis} aria-label="Einsatz zurücksetzen">↺</button></div>
+      <div class="bettitle"><span>Selbstwette</span><button class="reset" data-breset ${dis} aria-label="Zurücksetzen">↺</button></div>
+      <div class="betval">${fmt(d.bet)}</div>
       ${chipRow('badd', chips)}
-      ${minBet ? `<p class="muted" style="margin:8px 0 0;text-align:center">Pflichteinsatz: mindestens ${fmt(minBet)}</p>` : ''}
     </div>
-    ${!showSide ? `<button class="sideopen" id="sideOpen" ${dis}>+ Zusätzlich auf ein anderes Team wetten</button>` : `
-    <div class="card sidecard">
-      <div style="display:flex;justify-content:space-between;align-items:center"><div><b>Auf ein anderes Team</b><div class="muted" style="font-size:13px">Seitenwette: liegt es richtig oder falsch?</div></div>
-        <button class="reset" data-sideoff ${dis} aria-label="Seitenwette entfernen">✕</button></div>
+    ${!showSide ? `<button class="sideopen" id="sideOpen" ${dis}>+ Seitenwette</button>` : `
+    <div class="card betcard sidecard">
+      <div class="bettitle"><span>Seitenwette</span><button class="reset" data-sideoff ${dis} aria-label="Seitenwette entfernen">✕</button></div>
       <div class="sideteams">${others.map((t) => `<button class="steam ${d.sideTarget === t.id ? 'on' : ''}" data-target="${t.id}" ${dis}>${C(t, 40)}<span>${esc(t.name)}</span></button>`).join('')}</div>
       ${target ? `
         <div class="pick" style="margin-top:10px"><button class="choice ${d.sidePick === 'right' ? 'on' : ''}" data-pickside="right" ${dis}>richtig ${odds ? oddsTxt(odds.right) : ''}</button>
           <button class="choice ${d.sidePick === 'wrong' ? 'on' : ''}" data-pickside="wrong" ${dis}>falsch ${odds ? oddsTxt(odds.wrong) : ''}</button></div>
-        <div class="betrow" style="margin-top:10px"><span class="caps">Einsatz</span><span class="val" style="font-size:38px">${fmt(d.sideAmount)}</span>
-          <button class="reset" data-sreset ${dis} aria-label="Seitenwette zurücksetzen">↺</button></div>
-        ${chipRow('sadd', chips - d.bet)}` : '<p class="muted" style="margin:10px 0 0">Auf welches Team wettet ihr?</p>'}
+        <div class="betval" style="font-size:44px;margin-top:12px">${fmt(d.sideAmount)}</div>
+        ${chipRow('sadd', chips - d.bet)}` : ''}
     </div>`}
     <div class="grow"></div>
-    <p style="margin:0;text-align:center">Gesamt: <b class="chip-count">${fmt(d.bet + (sideOn ? d.sideAmount : 0))}</b> von ${fmt(chips)} Chips</p>
-    <button class="btn full ${locked ? 'locked' : ''}" id="sendBet">${locked ? '✓ Eingeloggt · zum Ändern tippen' : 'Einsatz einloggen'}</button>`;
+    <button class="btn full ${locked ? 'locked' : ''}" id="sendBet">${locked ? `✓ ${fmt(total)} eingeloggt` : `${fmt(total)} Chips einloggen`}</button>`;
 }
 
 // ---------- Fragen ----------
+// Antworten: kurze als 2×2-Kacheln, lange untereinander
+function answerGrid(options, order, sel, attr, disabled, gone = []) {
+  const tiles = options.length <= 4 && options.every((o) => String(o).length <= 22);
+  return `<div class="${tiles ? 'agrid' : 'alist'}">${order.map((i) => `<button class="choice ans ${sel === i ? 'on' : ''} ${gone.includes(i) ? 'gone' : ''}" data-${attr}="${i}" ${disabled(i) ? 'disabled' : ''}>
+      <span class="l">${LETTERS[i]}</span><span class="t">${esc(options[i])}</span></button>`).join('')}</div>`;
+}
+
 function questionView(g) {
   const q = g.question;
   const d = draftFor(g);
@@ -558,38 +561,36 @@ function questionView(g) {
   const fx = (me.market && me.market.fx) || {};
   const fogged = fx.fogUntil && serverNow() < fx.fogUntil;
   const wrap = (html) => `<div class="qwrap ${fogged ? 'fog' : ''}" id="qwrap">${html}</div>`;
-  const head = `<p class="muted" style="margin:0">${esc(g.category)}</p><div class="big" style="font-weight:700">${esc(q.text)}</div>`;
+  // Frage mittig im oberen Bereich, Antworten unten im Daumenbereich
+  const head = `<div class="qtext">${esc(q.text)}</div>`;
   if (g.type === 'trivia') {
     const sel = answered ? me.answer : d.opt;
     const gone = (me.market && me.market.fifty) || [];
     const order = fx.jelly && !answered ? jellyOrder(q.options.length) : q.options.map((_, i) => i);
-    return wrap(head + order.map((i) => [q.options[i], i]).map(([o, i]) => `<button class="choice ans ${sel === i ? 'on' : ''} ${gone.includes(i) ? 'gone' : ''}" data-opt="${i}" ${answered || gone.includes(i) ? 'disabled' : ''}>
-      <span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join(''))
-      + '<div class="grow"></div>'
-      + (answered ? '<p class="muted" style="margin:0">Bei Speed-Trivia ist die Abgabe endgültig.</p><button class="btn full locked" disabled>✓ Abgegeben</button>'
-        : `<p class="muted" style="margin:0">Schnell abgeben bringt mehr Chips. Ausgewählt, aber nicht abgegeben, zählt bei Zeitablauf als langsamste Antwort.</p>
-           <button class="btn full" id="sendAns" ${sel === null || sel === undefined ? 'disabled' : ''}>Abgeben</button>`);
+    return wrap(head + answerGrid(q.options, order, sel, 'opt', (i) => answered || gone.includes(i), gone))
+      + (answered ? '<button class="btn full locked" disabled>✓ Abgegeben</button>'
+        : `           <button class="btn full" id="sendAns" ${sel === null || sel === undefined ? 'disabled' : ''}>Abgeben</button>`);
   }
   const dis = answered ? 'disabled' : '';
   const btn = `<button class="btn full ${answered ? 'locked' : ''}" id="sendAns">${answered ? '✓ Abgegeben · zum Ändern tippen' : 'Abgeben'}</button>`;
-  const hint = answered ? '' : '<p class="muted" style="margin:0">Nicht abgegeben? Bei Zeitablauf zählt, was hier ausgewählt ist.</p>';
+  const hint = '';
   if (g.type === 'estimate') {
     return wrap(`${head}<input id="est" class="input" inputmode="decimal" ${dis} ${answered ? `value="${esc(me.answer)}"` : ''} placeholder="Zahl${q.unit ? ` in ${esc(q.unit)}` : ''}" style="font-size:28px;text-align:center">`)
-      + `<div class="grow"></div>${hint}${btn}`;
+      + `${hint}${btn}`;
   }
   if (g.type === 'timeline') {
     const m = answered ? me.answer : d.month;
     const order = fx.jelly && !answered ? jellyOrder(q.months.length) : q.months.map((_, i) => i);
     return wrap(`${head}<div class="months">${order.map((i) => `<button class="choice ${m === i + 1 ? 'on' : ''}" data-month="${i + 1}" ${dis}>${esc(q.months[i].slice(0, 3))}</button>`).join('')}</div>`)
-      + `<div class="grow"></div>${hint}${btn}`;
+      + `${hint}${btn}`;
   }
   if (g.type === 'sort') {
     if (answered) d.sort = me.answer.slice();
     if (!d.sort) d.sort = Array.isArray(me.selection) ? me.selection.slice() : q.items.map((it) => it.id);
     const label = (id) => q.items.find((it) => it.id === id).label;
-    return wrap(`${head}<p class="muted" style="margin:0">Oben = zuerst</p>${d.sort.map((id, i) => `<div class="sortrow"><span class="lbl">${i + 1}. ${esc(label(id))}</span>
+    return wrap(`${head}<div class="sorthint">↑ zuerst</div>${d.sort.map((id, i) => `<div class="sortrow"><span class="lbl">${i + 1}. ${esc(label(id))}</span>
       <button class="sbtn" data-up="${i}" ${i === 0 || answered ? 'disabled' : ''}>▲</button><button class="sbtn" data-down="${i}" ${i === d.sort.length - 1 || answered ? 'disabled' : ''}>▼</button></div>`).join('')}`)
-      + `<div class="grow"></div>${hint}${btn}`;
+      + `${hint}${btn}`;
   }
   return head;
 }
@@ -632,9 +633,7 @@ function finaleView(g) {
       <div style="display:flex;gap:2px;align-items:flex-end;margin-right:6px">${Array.from({ length: rockets }, (_, i) => `<svg width="16" height="${40 + (i % 2) * 10}" viewBox="0 0 40 60"><path d="M20 2 C28 8 32 20 30 40 L10 40 C8 20 12 8 20 2Z" fill="#f5efe0" stroke="#d4af37" stroke-width="3"/><path d="M14 42 L20 58 L26 42Z" fill="#e8a33d"/></svg>`).join('')}</div>
       ${mortarSvg(me.team, 90)}</div>`;
     return `${info(allIn ? 'All-In · Letzte Runde vor Mitternacht' : `Boss-Frage ${f.q} von ${f.qs}`)}${mortar}
-      <div class="card"><h2 style="margin-top:0">${allIn ? 'Euer All-In-Einsatz' : 'Mörser laden'}</h2>
-        <p class="muted" style="margin:-4px 0 8px">${allIn ? 'Richtig: Einsatz × 2. Falsch: weg.' : 'Richtig: Schaden in Höhe der Chips, Chips zurück. Falsch: weg.'}</p>
-        <div class="betcard">${amountPicker({ value: d.amount, add: 'fin', reset: 'finreset', max: chips, steps: [10, 25, 50], dis, label: allIn ? 'All-In' : 'Raketen' })}</div></div>
+      <div class="card betcard">${amountPicker({ value: d.amount, add: 'fin', reset: 'finreset', max: chips, steps: [10, 25, 50], dis, label: allIn ? 'All-In' : 'Mörser laden' })}</div>
       <div class="grow"></div>
       <button class="btn full ${locked ? 'locked' : ''}" id="finLock">${locked ? '✓ Eingeloggt · zum Ändern tippen' : allIn ? 'All-In einloggen' : 'Raketen einloggen'}</button>`;
   }
@@ -643,10 +642,10 @@ function finaleView(g) {
     const answered = mine.answer !== null && mine.answer !== undefined;
     const sel = answered ? mine.answer : d.opt;
     const stake = (f.phase === 'question' ? f.stakes : f.allInStakes || {})[id] || 0;
-    return `${info(f.phase === 'question' ? `${fmt(stake)} Chips geladen` : `${fmt(stake)} Chips gesetzt`)}<div class="big" style="font-weight:700">${esc(q.text)}</div>
-      ${q.options.map((o, i) => `<button class="choice ans ${sel === i ? 'on' : ''}" data-fopt="${i}" ${answered ? 'disabled' : ''}><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}
-      <div class="grow"></div>${answered ? '<button class="btn full locked" disabled>✓ Abgegeben</button>'
-        : `<p class="muted" style="margin:0">${f.phase === 'question' ? 'Schnellstes richtiges Team macht ×1,5 Schaden.' : 'Ausgewählt, aber nicht abgegeben, zählt bei Zeitablauf.'}</p>
+    return `${info(f.phase === 'question' ? `${fmt(stake)} Chips geladen` : `${fmt(stake)} Chips gesetzt`)}<div class="qtext">${esc(q.text)}</div>
+      ${answerGrid(q.options, q.options.map((_, i) => i), sel, 'fopt', () => answered)}
+      ${answered ? '<button class="btn full locked" disabled>✓ Abgegeben</button>'
+        : `
            <button class="btn full" id="finAns" ${sel === null || sel === undefined ? 'disabled' : ''}>Abgeben</button>`}`;
   }
   if (f.phase === 'shot') {
@@ -696,15 +695,14 @@ function rouletteView(g) {
   const outs = ['red', 'black', 'even', 'odd', 'low', 'high', 'd1', 'd2', 'd3'];
   const style = (k) => (k === 'red' ? `background:${R_FILL.red}` : k === 'black' ? `background:${R_FILL.black}` : '');
   const nums = Array.from({ length: 36 }, (_, i) => i + 1);
-  return `<p class="muted" style="margin:0">Pause · Raketen-Roulette · freiwillig</p>
+  return `
     <div class="rchips">${[5, 10, 25, 50].map((v) => `<button data-rchip="${v}" class="${rChip === v ? 'on' : ''}">${v}</button>`).join('')}</div>
-    <p class="muted" style="margin:0;text-align:center">Chip wählen, dann aufs Feld tippen. Mehrmals tippen legt mehr drauf.</p>
     <div class="rout">${outs.map((k) => `<button class="rf" data-rfield="${k}" style="${style(k)}">${esc(rLabel(k))}${amt(k)}</button>`).join('')}</div>
     <button class="rf" data-rfield="n:0" style="background:${R_FILL.green}">0${amt('n:0')}</button>
     <div class="rnums">${nums.map((n) => `<button class="rf" data-rfield="n:${n}" style="background:${R_FILL[rColor(n)]}">${n}${amt(`n:${n}`)}</button>`).join('')}</div>
     <div style="display:flex;justify-content:space-between;align-items:center"><span>Gesetzt: <b class="chip-count">${fmt(staked)}</b> von ${fmt(me.team.chips)}</span>
       <button class="btn secondary" id="rClear" ${staked ? '' : 'disabled'} style="padding:10px 14px">Zurücknehmen</button></div>
-    <p class="muted" style="margin:0">Zahl ×36 · Dutzend ×3 · sonst ×2. Bei Null gewinnt nur die 0.</p>`;
+`;
 }
 
 // ---------- Zündschnur ----------
@@ -756,15 +754,15 @@ function chainView(g) {
   const tower = (o = {}) => towerFor(meT, ch, `${g.round}/${g.slot}`, { width: 84, disc: 9, ...o });
   const potBox = (label) => `<div class="card" style="display:flex;align-items:flex-end;justify-content:center;gap:22px">${tower()}
     <div style="padding-bottom:6px"><p class="muted caps" style="margin:0">${label}</p><div class="huge" style="color:var(--gold)">${fmt(pot)}</div></div></div>`;
-  const info = `<p class="muted" style="margin:0">${esc(g.category)} · Glied ${ch.link} von ${ch.links}</p>`;
+  const info = `<p class="muted" style="margin:0">Karte ${ch.link} von ${ch.links}</p>`;
   if (s === 'cashed') {
     const p = ch.payouts[id];
     return `${info}<div class="center">${tower()}<p class="muted caps">Kassiert</p><div class="huge plus ${once(`cc/${g.slot}`, 'anim-pop')}">+${fmt(p.amount)}</div>
-      <p class="muted">Schaut zu, wie weit die anderen sich trauen.</p></div>`;
+</div>`;
   }
   if (s === 'lost') {
     return `${info}<div class="center">${tower()}<p class="muted caps">Raus</p><div class="huge minus"><s>${fmt(pot)}</s></div>
-      <p class="muted">Der Topf ist im Jackpot. Schaut zu, wie es weitergeht.</p></div>`;
+</div>`;
   }
   if (ch.phase === 'flip') {
     const ok = ch.last && ch.last.correct[id];
@@ -782,15 +780,14 @@ function chainView(g) {
       <p class="big" style="margin:0;text-align:center"><b>${esc(ch.next.label)}</b> ist …</p>
       <button class="choice ${d.value === 'higher' ? 'on' : ''}" data-cpick="higher" ${dis} style="font-size:22px;justify-content:center">▲ Höher</button>
       <button class="choice ${d.value === 'lower' ? 'on' : ''}" data-cpick="lower" ${dis} style="font-size:22px;justify-content:center">▼ Tiefer</button>
-      <div class="grow"></div>${locked ? '' : '<p class="muted" style="margin:0">Nicht eingeloggt? Bei Zeitablauf zählt die Auswahl. Ohne Tipp seid ihr raus.</p>'}${btn}`;
+      <div class="grow"></div>${btn}`;
   }
   // decide
   const more = Math.round(pot * 1.5);
   return `${info}${potBox('Euer Topf')}
     <button class="choice ${d.value === 'cash' ? 'on' : ''}" data-cpick="cash" ${dis} style="font-size:20px;justify-content:center">Kassieren (+${fmt(pot)})</button>
     <button class="choice ${d.value === 'go' ? 'on' : ''}" data-cpick="go" ${dis} style="font-size:20px;justify-content:center">Weiter (richtig: ${fmt(more)})</button>
-    <p class="muted" style="margin:0">Weiter heißt: Bei der nächsten Karte falsch, und der ganze Topf ist weg.</p>
-    <div class="grow"></div>${locked ? '' : '<p class="muted" style="margin:0">Ohne Entscheidung wird kassiert.</p>'}${btn}`;
+    <div class="grow"></div>${btn}`;
 }
 
 function chainRevealView(g) {
@@ -810,10 +807,10 @@ function raiseView(g) {
   const can = me.team.chips >= stake;
   const c = me.raise;
   return `<div class="card"><h2>Euer Einsatz</h2><div class="huge" style="color:var(--gold)">${fmt(stake)}</div>
-    <p class="muted">Auf dem Beamer seht ihr, wie die anderen geantwortet haben.</p></div>
+</div>
     <button class="choice ${c === 'double' ? 'on' : ''}" data-raise="double" ${can ? '' : 'disabled'}>Verdoppeln (−${fmt(stake)})</button>
     <button class="choice ${c === 'stay' ? 'on' : ''}" data-raise="stay">Bleiben</button>
-    ${g.rule && g.rule.id === 'noFold' ? '<p class="muted" style="margin:0">Rundenregel „Kein Zurück“: Aussteigen ist verboten.</p>'
+    ${g.rule && g.rule.id === 'noFold' ? '<p class="muted" style="margin:0">Kein Zurück: Aussteigen verboten.</p>'
       : `<button class="choice ${c === 'fold' ? 'on' : ''}" data-raise="fold">Aussteigen (+${fmt(Math.floor(stake / 2))} zurück)</button>`}
     ${c ? '<p class="done">✓ Entschieden. Ändern geht bis zum Ablauf.</p>' : ''}`;
 }
