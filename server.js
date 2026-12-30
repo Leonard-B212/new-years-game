@@ -66,11 +66,32 @@ const server = http.createServer(async (req, res) => {
 // ---------- WebSocket ----------
 const clients = new Set(); // { ws, role, teamId, authed }
 const store = new Store(DATA_FILE);
-const content = loadContent(CONTENT_FILE);
-console.log(`[server] Fragen geladen: ${content.rounds.length} Runden aus ${CONTENT_FILE}`);
-// Für automatische Tests: keine Zufallsereignisse
-if (process.env.NO_EVENTS) content.settings.events = false;
-const engine = new Engine(store, content, () => broadcast());
+// Fragen-Dateien: alle .json im Ordner der Startdatei. In der Lobby umschaltbar (z. B. game.json ↔ test.json).
+const CONTENT_DIR = path.dirname(CONTENT_FILE);
+const contentFiles = () => fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith('.json')).sort();
+function readContent(file) {
+  const c = loadContent(path.join(CONTENT_DIR, file));
+  if (process.env.NO_EVENTS) c.settings.events = false; // für automatische Tests: keine Zufallsereignisse
+  return c;
+}
+const startFile = path.basename(CONTENT_FILE);
+const engine = new Engine(store, readContent(startFile), () => broadcast());
+let currentFile = startFile;
+// Zuletzt gewählte Datei wieder laden (überlebt Neustarts)
+const saved = engine.state.settings.contentFile;
+if (saved && saved !== startFile && contentFiles().includes(saved)) {
+  try { engine.content = readContent(saved); currentFile = saved; } catch (e) { console.error('[server] Gespeicherte Fragen-Datei fehlerhaft:', e.message); }
+}
+console.log(`[server] Fragen geladen: ${engine.content.rounds.length} Runden aus ${currentFile}`);
+
+function switchContent(file) {
+  if (engine.state.phase !== 'lobby') throw new GameError('Fragen nur in der Lobby wechseln.');
+  if (!contentFiles().includes(file)) throw new GameError('Datei nicht gefunden.');
+  engine.content = readContent(file);
+  currentFile = file;
+  engine.state.settings.contentFile = file;
+  engine.commit();
+}
 
 function send(c, msg) { if (c.ws.readyState === 1) c.ws.send(JSON.stringify(msg)); }
 
@@ -84,6 +105,7 @@ function broadcast() {
       msg.me = c.teamId ? engine.privateState(c.teamId) : null;
     }
     if (c.role === 'control' || c.role === 'screen') msg.joinUrl = JOIN_URL;
+    if (c.role === 'control') { msg.contentFile = currentFile; msg.contentFiles = contentFiles(); }
     send(c, msg);
   }
 }
@@ -166,6 +188,8 @@ wss.on('connection', (ws, req) => {
           c.authed = String(msg.pin) === CONTROL_PIN;
           send(c, { t: 'auth', ok: c.authed });
           if (c.authed) broadcast();
+        } else if (msg.t === 'action' && c.authed && msg.action === 'content') {
+          switchContent(String((msg.args || {}).file || ''));
         } else if (msg.t === 'action' && c.authed) {
           engine.control(msg.action, msg.args);
         }

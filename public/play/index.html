@@ -45,6 +45,21 @@
   .pchip { width: 60px; height: 60px; border-radius: 50%; font-weight: 700; font-size: 14px; box-shadow: 0 3px 0 #000; }
   .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   /* Wetten: nur Chips */
+  /* Chipbox */
+  .bxtray { display: flex; align-items: center; gap: 12px; padding: 14px; background: #0f5132; border: 3px solid var(--gold-dim); border-radius: 16px; box-shadow: inset 0 4px 14px rgba(0,0,0,.45); }
+  .bxtray .pchip { width: 62px; height: 62px; font-size: 18px; touch-action: none; }
+  .bxtray .pchip.sel { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .bxfree { margin-left: auto; font-family: var(--font-display); font-size: 26px; color: var(--ivory); }
+  .bxghost { position: fixed; left: 0; top: 0; z-index: 99; pointer-events: none; width: 66px; height: 66px; border-radius: 50%; box-shadow: 0 10px 24px rgba(0,0,0,.6); }
+  .bxrows { display: flex; flex-direction: column; gap: 10px; }
+  .bxrow { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 68px; border: 2px dashed var(--gold-dim); border-radius: 14px; }
+  .bxrow.on { border-style: solid; border-color: var(--gold); background: rgba(212,175,55,.08); }
+  .bxrow.hover { background: rgba(212,175,55,.22); border-color: var(--gold); }
+  .bxrow:first-child { border-width: 3px; }
+  .bxlbl { color: var(--text-muted); font-size: 17px; }
+  .bxval { margin-left: auto; font-family: var(--font-display); font-size: 34px; color: var(--gold); }
+  .bxpick { border: 1px solid var(--gold-dim); background: transparent; color: var(--ivory); border-radius: 14px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
+  .bxpick.right { border-color: var(--good); color: var(--good); } .bxpick.wrong { border-color: var(--bad); color: var(--bad); }
   .bettitle { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--gold-dim); font-weight: 800; font-size: 18px; letter-spacing: .04em; }
   .bettitle .reset { width: 44px; height: 36px; font-size: 18px; }
   .betval { text-align: center; font-family: var(--font-display); font-size: 64px; color: var(--gold); line-height: 1; margin-top: 14px; }
@@ -282,7 +297,7 @@ function draw() {
     case 'announce':
       body = `<div class="center"><p class="muted caps">${esc(g.category)}</p><div class="huge" style="font-size:38px;color:var(--gold)">${esc(g.typeLabel)}</div>
         <p>${esc(g.typeHint)}</p></div>`; break;
-    case 'bet': body = betView(g); break;
+    case 'bet': body = g.betUi === 'box' ? boxView(g) : betView(g); break;
     case 'question': body = questionView(g); break;
     case 'raise': body = raiseView(g); break;
     case 'chain': body = chainView(g); break;
@@ -495,6 +510,107 @@ function addScratch(qw) {
 
 // ---------- Wetten ----------
 let sideOpen = false; // Seitenwette aufgeklappt (nur Anzeige)
+
+// ---------- Wetten, Alternative „Chipbox“ ----------
+// Oben ein Fach mit Chips, darunter eine Zeile pro Team. Chips aus dem Fach auf eine Zeile ziehen
+// (oder Chip antippen, dann Zeile antippen). Eigene Zeile = Selbstwette, andere = Seitenwette (nur eine gleichzeitig).
+let boxPick = 10; // zuletzt gewählter Chipwert fürs Antippen
+const BOX_CHIPS = [5, 10, 25];
+function boxView(g) {
+  const d = draftFor(g);
+  const chips = me.team.chips;
+  const minBet = me.minBet || 0;
+  const locked = !!me.bet;
+  if (locked) {
+    d.bet = me.bet.amount;
+    d.sideTarget = me.bet.side ? me.bet.side.target : null;
+    d.sidePick = me.bet.side ? me.bet.side.pick : d.sidePick;
+    d.sideAmount = me.bet.side ? me.bet.side.amount : 0;
+  }
+  d.bet = Math.max(minBet, Math.min(d.bet, chips));
+  d.sideAmount = Math.min(d.sideAmount, chips - d.bet);
+  const free = chips - d.bet - d.sideAmount;
+  const dis = locked ? 'disabled' : '';
+  const self = state.teams.find((x) => x.id === me.team.id) || me.team;
+  const q = (v) => `×${String(v).replace('.', ',')}`;
+  const row = (t, isSelf) => {
+    const val = isSelf ? d.bet : d.sideTarget === t.id ? d.sideAmount : 0;
+    const o = !isSelf && g.odds ? g.odds[t.id] : null;
+    const pick = !isSelf && val > 0 ? `<button class="bxpick ${d.sidePick}" data-bxpick ${dis}>${d.sidePick === 'right' ? 'richtig' : 'falsch'}${o ? ` ${q(d.sidePick === 'right' ? o.right : o.wrong)}` : ''}</button>` : '';
+    return `<div class="bxrow ${val > 0 ? 'on' : ''}" data-bxrow="${isSelf ? 'self' : t.id}">${C(t, 44)}
+      <span class="bxlbl">${isSelf ? 'Selbstwette' : 'Seitenwette'}</span>${pick}<span class="bxval">${val ? fmt(val) : ''}</span></div>`;
+  };
+  const total = d.bet + (d.sideTarget ? d.sideAmount : 0);
+  return `
+    <div class="bxtray">${BOX_CHIPS.map((v, i) => `<button class="pchip bxchip ${boxPick === v ? 'sel' : ''}" data-bxchip="${v}" ${dis || (free < v && free <= 0 ? 'disabled' : '')} style="${CHIP_STYLES[i]}">${v}</button>`).join('')}
+      <span class="bxfree">${fmt(free)}</span><button class="reset" data-bxreset ${dis} aria-label="Zurücksetzen">↺</button></div>
+    <div class="bxrows">${row(self, true)}${state.teams.filter((t) => t.id !== me.team.id).map((t) => row(t, false)).join('')}</div>
+    <div class="grow"></div>
+    <button class="btn full ${locked ? 'locked' : ''}" id="sendBet">${locked ? `✓ ${fmt(total)} eingeloggt` : `${fmt(total)} Chips einloggen`}</button>`;
+}
+
+// Chip auf eine Zeile legen
+function boxDrop(g, rowKey, value) {
+  const d = draftFor(g);
+  const chips = me.team.chips;
+  const free = chips - d.bet - d.sideAmount;
+  if (rowKey === 'self') {
+    d.bet = Math.min(chips - d.sideAmount, d.bet + Math.min(value, free));
+  } else {
+    const id = Number(rowKey);
+    if (d.sideTarget !== id) { // Seitenwette wandert zum neuen Team
+      d.sideTarget = id;
+      if (!d.sidePick) d.sidePick = 'right';
+    }
+    d.sideAmount = Math.min(chips - d.bet, d.sideAmount + Math.min(value, free));
+  }
+  sendDraft({ t: 'betDraft', ...betPayload(d) });
+  render();
+}
+
+// Ziehen: schwebender Chip außerhalb von #view, damit Neuzeichnen ihn nicht abreißt
+function bindBox(g) {
+  if (!document.querySelector('.bxtray')) return;
+  const d = draftFor(g);
+  const $$ = (sel, fn) => view.querySelectorAll(sel).forEach((el) => { el.onclick = (ev) => fn(el, ev); });
+  $$('[data-bxreset]', () => { d.bet = Math.min(me.team.chips, me.minBet || 0); d.sideTarget = null; d.sideAmount = 0; sendDraft({ t: 'betDraft', ...betPayload(d) }); render(); });
+  $$('[data-bxpick]', (el, ev) => { ev.stopPropagation(); d.sidePick = d.sidePick === 'right' ? 'wrong' : 'right'; sendDraft({ t: 'betDraft', ...betPayload(d) }); render(); });
+  $$('[data-bxrow]', (el, ev) => { if (ev && ev.target.closest('[data-bxpick]')) return; boxDrop(g, el.dataset.bxrow, boxPick); });
+  document.querySelectorAll('[data-bxchip]').forEach((el) => {
+    el.addEventListener('pointerdown', (ev) => {
+      if (el.disabled) return;
+      ev.preventDefault();
+      const value = Number(el.dataset.bxchip);
+      const ghost = el.cloneNode(true);
+      ghost.classList.add('bxghost');
+      document.body.appendChild(ghost);
+      const sx = ev.clientX, sy = ev.clientY;
+      let moved = false;
+      const move = (e) => {
+        if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) moved = true;
+        ghost.style.transform = `translate(${e.clientX - 33}px, ${e.clientY - 33}px) scale(1.1)`;
+        document.querySelectorAll('[data-bxrow]').forEach((r) => r.classList.remove('hover'));
+        const over = document.elementFromPoint(e.clientX, e.clientY);
+        const r = over && over.closest('[data-bxrow]');
+        if (r) r.classList.add('hover');
+      };
+      const up = (e) => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        ghost.remove();
+        const over = document.elementFromPoint(e.clientX, e.clientY);
+        const r = over && over.closest('[data-bxrow]');
+        if (moved && r) boxDrop(g, r.dataset.bxrow, value);
+        else if (!moved) { boxPick = value; render(); } // Antippen wählt den Chip fürs Zeilen-Antippen
+      };
+      move(ev);
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    });
+  });
+}
 // Einsätze überall gleich: Betrag groß, ↺ zum Zurücksetzen, Chips zum Drauflegen
 const CHIP_STYLES = ['background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b', 'background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0', 'background:#0f5132;color:#f5efe0;border:5px dashed #f5efe0'];
 function amountPicker({ value, add, reset, max, steps = [5, 10, 25], dis = '', label = 'Einsatz' }) {
@@ -859,6 +975,7 @@ function bind(g) {
   $$('[data-sideoff]', () => { sideOpen = false; d.sideTarget = null; d.sideAmount = 0; betChanged(); });
   const so = document.getElementById('sideOpen');
   if (so) so.onclick = () => { sideOpen = true; render(); };
+  bindBox(g);
   const sb = document.getElementById('sendBet');
   if (sb) sb.onclick = () => {
     error = ''; clearTimeout(draftTimer);
