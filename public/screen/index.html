@@ -19,7 +19,7 @@
   .head { display: flex; justify-content: space-between; align-items: center; color: var(--gold-soft); font-size: 18px; }
   .jack { text-align: right; }
   .jack small { display: block; font-size: 13px; letter-spacing: .25em; color: var(--gold-soft); font-weight: 700; }
-  .jack .deco { font-size: 34px; }
+  .jack .deco, .jack .jzero { font-size: 34px; line-height: 1; }
   .bigtimer { width: 76px; height: 76px; font-size: 34px; }
   .rule { height: 1px; background: var(--gold); opacity: .8; }
 
@@ -98,6 +98,7 @@
   .many .strip { gap: 8px; }
   .many .strip .t { padding: 8px 10px; gap: 8px; font-size: 17px; }
   .many table.res { font-size: 20px; }
+  .jzero { display: block; font-family: var(--font-body); font-weight: 800; color: var(--text-muted); }
   td.zero { color: var(--text-muted); font-weight: 700; } /* Limelight-Null sieht aus wie ◐ */
   .many .line .pin { font-size: 16px; }
   .many table.res td { padding: 3px 12px; }
@@ -250,7 +251,6 @@
   .coin.spin { animation: coinspin 1s linear infinite; } @keyframes coinspin { 0% { transform: rotateY(0) } 100% { transform: rotateY(360deg) } }
 
   /* Ronnys Rundenregel */
-  .rulebadge { border: 1px solid var(--gold); color: var(--gold); padding: 6px 14px; font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   /* Ereignis: verdeckte Karte dreht sich um */
   .evtitle { position: relative; z-index: 2; font-size: 96px; animation: evtitle .6s cubic-bezier(.3,1.6,.5,1) both; }
   @keyframes evtitle { from { transform: scale(.3); opacity: 0 } to { transform: scale(1); opacity: 1 } }
@@ -344,12 +344,16 @@ function strip(state, g) {
   return html;
 }
 
+function jackNum(v) {
+  // Limelight-Null sieht aus wie ◐, darum die Null in der Grundschrift
+  return v ? `<span class="deco shimmer">${fmt(v)}</span>` : '<span class="jzero">0</span>';
+}
+
 function head(g) {
   const where = g.slot ? `Runde ${g.round}/${g.rounds} · Frage ${g.slot}/${g.slots}` : `Runde ${g.round}/${g.rounds}`;
   const timer = g.deadline ? `<span class="ring bigtimer"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
-  const rule = g.rule && g.rule.id ? `<span class="rulebadge" title="${esc(g.rule.text)}">Regel: ${esc(g.rule.label)}</span>` : '';
   return `<div class="head"><span class="caps">${where}</span>
-    <span style="display:flex;gap:30px;align-items:center">${rule}<span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span>${timer}</span></div>
+    <span style="display:flex;gap:30px;align-items:center"><span class="jack"><small>JACKPOT</small>${jackNum(g.jackpot)}</span>${timer}</span></div>
     <div class="rule"></div>`;
 }
 
@@ -437,7 +441,7 @@ function eventView(state, g) {
   const sub = new Set(e.submitted);
   const timer = g.deadline ? `<span class="ring bigtimer"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
   const head = `<div class="head"><span class="caps">Runde ${g.round} · Ereignis</span><span style="display:flex;gap:30px;align-items:center">
-      <span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span>${timer}</span></div><div class="rule"></div>`;
+      <span class="jack"><small>JACKPOT</small>${jackNum(g.jackpot)}</span>${timer}</span></div><div class="rule"></div>`;
   const card = (size = 1) => `<div class="cardwrap"><div class="rulecard" style="width:${520 * size}px"><div class="k">${esc(e.kind === 'In echt' ? 'Ronnys Challenge' : 'Ereignis')}</div>
       <div class="t">${esc(e.label)}</div><div class="x">${esc(e.task || e.text)}</div></div></div>`;
   const teamsLine = () => `<div style="display:flex;gap:18px;flex-wrap:wrap">${state.teams.map((t) => `<div style="display:flex;align-items:center;gap:8px;opacity:${sub.has(t.id) ? 1 : .45}">
@@ -505,7 +509,7 @@ function marketView(state, g) {
   const play = !!once(`mkopen/${offer[0] && offer[0].id}`, 'x');
   const timer = g.deadline ? `<span class="ring bigtimer"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
   return `<div class="head"><span class="caps">Pause · Schwarzmarkt</span><span style="display:flex;gap:30px;align-items:center">
-      <span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span>${timer}</span></div><div class="rule"></div>
+      <span class="jack"><small>JACKPOT</small>${jackNum(g.jackpot)}</span>${timer}</span></div><div class="rule"></div>
     <div style="display:flex;align-items:center;gap:0;flex:1;min-height:0">
       <div class="coat left ${play ? 'coatopen' : ''}">${offer.slice(0, half).map((o, k) => ware(o, k * 2, play)).join('')}</div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:400px">
@@ -757,7 +761,7 @@ function finaleView(state, g) {
   const key = `fin/${f.q}/${f.phase}`;
   const sub = new Set(f.submitted);
   const timer = g.deadline ? `<span class="ring bigtimer"><span class="timer" data-deadline="${g.deadline}">${secondsLeft(g.deadline)}</span></span>` : '';
-  const jack = (big) => `<div class="njack" style="${big ? 'font-size:64px' : ''}"><small>RONNYS SCHATZ</small><span class="deco shimmer">${fmt(g.jackpot)}</span></div>`;
+  const jack = (big) => `<div class="njack" style="${big ? 'font-size:64px' : ''}"><small>RONNYS SCHATZ</small>${jackNum(g.jackpot)}</div>`;
   const panel = (html, w = 760) => `<div class="npanel" style="width:${w}px">${html}</div>`;
   const opts = (q, correct = null) => `<div class="options">${q.options.map((o, i) => `<div class="opt ${correct === null ? '' : i === correct ? 'right' : 'dim'}"><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></div>`).join('')}</div>`;
   const boss = (cls = '', extra = {}) => `<div class="nboss ${cls}" style="left:${RX - 150}px;top:${RY - 210}px">${ronny(420, 'ronny-bob', { boss: true, sack: true, damage: damageLevel(f), ...extra })}</div>`;
@@ -953,7 +957,7 @@ function rouletteView(state, g) {
       <div class="small">Zahl ×36 · Dutzend ×3 · alles andere ×2 · Null: nur die Zahl 0 gewinnt</div>`;
   }
   return `<div class="head"><span class="caps">Pause · Raketen-Roulette${r.spin ? ` · Drehung ${r.spin}` : ''}</span>
-      <span class="jack"><small>JACKPOT</small><span class="deco shimmer">${fmt(g.jackpot)}</span></span></div><div class="rule"></div>
+      <span class="jack"><small>JACKPOT</small>${jackNum(g.jackpot)}</span></div><div class="rule"></div>
     <div style="flex:1;display:flex;gap:60px;align-items:center;min-height:0;padding-top:50px">${wheel}
       <div style="flex:1;display:flex;flex-direction:column;gap:18px;min-width:0">${side}</div></div>${history}`;
 }
@@ -1044,7 +1048,7 @@ function chainView(state, g) {
   const sub = ch.phase === 'guess' ? `Glied ${ch.link} von ${ch.links} · im Vergleich zu ${esc(ch.cards[ch.cards.length - 1].label)}`
     : ch.phase === 'decide' ? 'Wer richtig lag: Topf aufs Konto oder weiter mit × 1,5'
       : `${esc(prev.label)}: ${fmt(prev.value)} ${esc(ch.unit)}`;
-  return `<div class="caps small">${esc(g.category)} · ${esc(ch.text)}</div>
+  return `<div class="caps small">${esc(ch.text)}</div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:30px">
       <h1 class="title" style="font-size:56px">${title}</h1><div class="subtitle" style="font-size:22px">${sub}</div></div>
     <div class="center" style="flex:1">${chainCards(g, false)}</div>${chainTeams(state, g)}`;
@@ -1129,7 +1133,7 @@ function render(state) {
     case 'roundIntro':
       body = `<div class="center" style="flex-direction:row;align-items:center;justify-content:space-between">
         <div><h1 class="title ${once(`ri/${g.round}`, 'anim-fadeup')}" style="font-size:130px">Runde ${g.round}</h1>
-          <div class="subtitle" style="max-width:640px">${g.slotsOverview.map(esc).join(' · ')}</div></div>
+          <div class="subtitle">${g.slotsOverview.length} Fragen</div></div>
         ${g.rule && g.rule.id ? `<div style="display:flex;align-items:flex-end;gap:10px">
             <div class="cardwrap"><div class="rulecard ${once(`rc/${g.round}`, 'anim-pop')}"><div class="k">Ronnys Rundenregel</div>
               <div class="t">${esc(g.rule.label)}</div><div class="x">${esc(g.rule.text)}</div></div></div>${ronny(230)}</div>`
@@ -1141,10 +1145,9 @@ function render(state) {
         ${g.tutorial ? itemsCard() : ronnyBox(g.rule && g.rule.effects ? `${g.rule.label}! ${g.rule.effects.text}` : ronnyLine('roundEnd', seed), 260)}</div>`;
       break;
     case 'announce':
-      body = `<div class="center" style="flex-direction:row;align-items:center;justify-content:space-between">
-        <div><div class="caps" style="color:var(--gold-soft);font-size:22px">${esc(g.category)}</div>
-          <h1 class="title ${once(`an/${seed}`, 'anim-fadeup')}" style="font-size:110px">${esc(g.typeLabel)}</h1>
-          <div class="subtitle" style="max-width:820px">${esc(g.typeHint)}</div></div>
+      body = `<div class="center" style="flex-direction:row;align-items:center;justify-content:space-between;gap:50px">
+        <div><h1 class="title ${once(`an/${seed}`, 'anim-fadeup')}" style="font-size:110px">${esc(g.typeLabel)}</h1>
+          ${g.category && !g.tutorial ? `<div class="subtitle" style="font-size:40px;color:var(--gold-soft)">${esc(g.category)}</div>` : ''}</div>
         ${g.tutorial ? guideCard(g.type) : ronnyBox(ronnyLine('announce', seed), 260)}</div>`;
       break;
     case 'bet': {
@@ -1155,9 +1158,7 @@ function render(state) {
         return t ? `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td><td class="oc">${q(o.right)}</td><td class="oc">${q(o.wrong)}</td></tr>` : '';
       }).join('');
       body = `<div class="center" style="flex-direction:row;gap:50px;align-items:center">
-        <div style="flex:1"><div class="caps" style="color:var(--gold-soft)">${esc(g.category)}</div>
-          <h1 class="title" style="font-size:76px">Machen Sie Ihre Einsätze!</h1>
-          <div class="subtitle" style="margin:8px 0 18px">Auf sich selbst setzen und optional auf ein anderes Team wetten.</div>
+        <div style="flex:1"><h1 class="title" style="font-size:76px;margin-bottom:18px">Machen Sie Ihre Einsätze!</h1>
           <table class="res odds"><tr><th class="caps small" style="text-align:left">Seitenwette auf …</th><th class="caps small oc">liegt richtig</th><th class="caps small oc">liegt falsch</th></tr>${odds}</table></div>
         ${g.tutorial ? guideCard('bet') : ronnyBox(ronnyLine('bet', seed), 240)}</div>`;
       break;
@@ -1183,7 +1184,7 @@ function render(state) {
       body = fuseView(state, g);
       break;
     case 'question':
-      body = `<div class="caps small">${esc(g.category)}</div><div class="question">${esc(g.question.text)}</div>${questionBody(state, g, false)}`;
+      body = `<div class="question">${esc(g.question.text)}</div>${questionBody(state, g, false)}`;
       break;
     case 'raise': {
       const ans = g.raiseInfo.answers;
@@ -1199,7 +1200,7 @@ function render(state) {
     case 'reveal': {
       if (g.type === 'fuse') { body = fuseReveal(state, g); break; }
       if (g.type === 'chain') {
-        body = `<div class="caps small">${esc(g.category)}</div><div class="question" style="font-size:36px">${esc(g.chain.text)}</div>
+        body = `<div class="question" style="font-size:36px">${esc(g.chain.text)}</div>
           ${chainCards({ ...g, chain: { ...g.chain, cards: [g.result.solution.start, ...g.result.solution.steps], next: null } }, true)}${chainResult(state, g)}`;
         break;
       }
