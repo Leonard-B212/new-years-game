@@ -281,7 +281,6 @@
 </head>
 <body>
 <button id="fsBtn" class="fsbtn" title="Vollbild (oder Doppelklick)">⛶ Vollbild</button>
-<button id="muteBtn" class="fsbtn" style="right:170px" title="Ton an/aus">🔊</button>
 <div id="stage">
   <div id="view"></div>
   <div id="offline" class="offline">Verbindung zum Server verloren …</div>
@@ -295,22 +294,16 @@
     else (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement);
   };
   btn.onclick = toggle;
-  // Ton an/aus (merkt sich der Beamer-Browser)
-  const mb = document.getElementById('muteBtn');
-  const showMute = () => { mb.textContent = isMuted() ? '🔇 Ton aus' : '🔊 Ton an'; };
-  mb.onclick = (e) => { e.stopPropagation(); toggleMute(); showMute(); };
-  mb.addEventListener('dblclick', (e) => e.stopPropagation());
-  showMute();
   document.addEventListener('dblclick', toggle);
   document.addEventListener('fullscreenchange', () => document.body.classList.toggle('fs', !!document.fullscreenElement));
   let t = null;
-  const wake = () => { btn.classList.add('show'); mb.classList.add('show'); document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => { btn.classList.remove('show'); mb.classList.remove('show'); document.body.classList.add('idle'); }, 2500); };
+  const wake = () => { btn.classList.add('show'); document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => { btn.classList.remove('show'); document.body.classList.add('idle'); }, 2500); };
   document.addEventListener('mousemove', wake);
   wake();
 }
 import { connect, esc, syncClock, secondsLeft, fmt, fmtNum, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
 import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, mortarSvg, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
-import { sfx, hiss, setVolume, isMuted, toggleMute } from '/shared/sound.js';
+import { sfx, hiss, setVolume } from '/shared/sound.js';
 
 const view = document.getElementById('view');
 let joinUrl = '';
@@ -544,7 +537,7 @@ function soundCheck(prev, s) {
   if (!stepChanged && g.submitted && [...sub(g)].some((id) => !sub(pg).has(id))) sfx.chip();
   // Höher/Tiefer: Karte wird aufgedeckt
   if (g.chain && g.chain.phase === 'flip' && !(pg && pg.chain && pg.chain.phase === 'flip' && pg.chain.link === g.chain.link)) sfx.flip();
-  // Roulette: Rad dreht sich
+  // Roulette: Rad rattert am Zeiger vorbei, immer langsamer
   const r = g.roulette, pr = pg && pg.roulette;
   if (g.step === 'roulette' && r && r.phase === 'spin' && !(pr && pr.phase === 'spin' && pr.spin === r.spin)) sfx.spin(r.spinSeconds || 7);
   // Schwarzmarkt: etwas wurde verkauft

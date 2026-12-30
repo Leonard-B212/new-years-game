@@ -1,11 +1,9 @@
 // Kurze Töne für den Beamer, direkt im Browser erzeugt (Web Audio): keine Dateien, keine Lizenzen.
 // Browser spielen Ton erst nach einer Nutzeraktion. Der erste Klick oder Tastendruck schaltet frei
-// (z. B. der Vollbild-Knopf). Lautstärke kommt aus der Moderation, stumm schalten geht am Beamer.
+// (z. B. der Vollbild-Knopf). Lautstärke (auch Aus) kommt ausschließlich aus der Moderation.
 
 let ctx = null, master = null;
 let volume = 0.6; // 0 … 1, aus state.settings.volume
-let muted = false;
-try { muted = localStorage.getItem('nygMuted') === '1'; } catch {}
 
 function ac() {
   if (!ctx) {
@@ -18,20 +16,13 @@ function ac() {
   }
   return ctx;
 }
-function applyGain() { if (master) master.gain.value = muted ? 0 : volume * 0.5; }
+function applyGain() { if (master) master.gain.value = volume * 0.5; }
 
 export function unlock() { const c = ac(); if (c && c.state === 'suspended') c.resume(); }
 ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, unlock, { capture: true }));
 
 export function setVolume(v) { volume = Math.max(0, Math.min(1, Number(v))); applyGain(); }
-export function isMuted() { return muted; }
-export function toggleMute() {
-  muted = !muted;
-  try { localStorage.setItem('nygMuted', muted ? '1' : '0'); } catch {}
-  applyGain();
-  return muted;
-}
-const ready = () => ctx && ctx.state === 'running' && !muted && volume > 0;
+const ready = () => ctx && ctx.state === 'running' && volume > 0;
 
 // Bausteine
 function tone(freq, start, dur, { type = 'sine', gain = 0.3, slide = null, attack = 0.005 } = {}) {
@@ -77,7 +68,7 @@ export const sfx = {
   boom() { if (!ready()) return; noise(0, 1.2, { type: 'lowpass', freq: 1800, sweep: 80, q: 0.5, gain: 0.9 }); tone(90, 0, 0.6, { type: 'sine', gain: 0.6, slide: 35 }); noise(0, 0.08, { freq: 4000, gain: 0.6 }); },
   // Countdown der letzten Sekunden
   beep(last = false) { if (!ready()) return; tone(last ? 1320 : 880, 0, last ? 0.35 : 0.12, { type: 'square', gain: 0.06 }); },
-  // Roulette: Kugel tickt immer langsamer, am Ende klack
+  // Roulette: Rad rattert am Zeiger vorbei, immer langsamer, am Ende klack
   spin(seconds = 7) {
     if (!ready()) return;
     let t = 0, gap = 0.05;
