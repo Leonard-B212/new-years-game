@@ -303,6 +303,7 @@
 }
 import { connect, esc, syncClock, secondsLeft, fmt, fmtNum, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
 import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, mortarSvg, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
+import { sfx, hiss, setVolume } from '/shared/sound.js';
 
 const view = document.getElementById('view');
 let joinUrl = '';
@@ -515,6 +516,56 @@ function showAnnounce(g) {
   setTimeout(() => el.remove(), 7000);
 }
 
+// ---------- Töne ----------
+// Vergleicht den alten mit dem neuen Zustand und spielt die passenden Töne (nur der Beamer klingt).
+let prevState = null, lastBeep = null;
+function soundCheck(prev, s) {
+  setVolume(s.settings && s.settings.volume !== undefined ? s.settings.volume : 0.6);
+  const g = s.game, pg = prev && prev.game;
+  hiss(!!(s.phase === 'playing' && g && g.step === 'fuse' && !g.paused));
+  if (!prev) return;
+  if (s.phase === 'end' && prev.phase !== 'end') { sfx.fanfare(); return; }
+  if (s.phase !== 'playing' || !g) return;
+  const stepChanged = !pg || pg.step !== g.step || pg.slot !== g.slot || pg.round !== g.round;
+  if (stepChanged) {
+    if (g.step === 'roundIntro') sfx.gong();
+    if (g.step === 'reveal') (g.type === 'fuse' ? sfx.boom : sfx.reveal)();
+    if (g.step === 'event') { sfx.event(); setTimeout(() => sfx.flip(), 2200); } // Karte dreht sich nach ~2,2 s
+  }
+  // Einloggen: ein Klack pro neuem Team
+  const sub = (x) => new Set((x && x.submitted) || []);
+  if (!stepChanged && g.submitted && [...sub(g)].some((id) => !sub(pg).has(id))) sfx.chip();
+  // Höher/Tiefer: Karte wird aufgedeckt
+  if (g.chain && g.chain.phase === 'flip' && !(pg && pg.chain && pg.chain.phase === 'flip' && pg.chain.link === g.chain.link)) sfx.flip();
+  // Roulette: Rad rattert am Zeiger vorbei, immer langsamer
+  const r = g.roulette, pr = pg && pg.roulette;
+  if (g.step === 'roulette' && r && r.phase === 'spin' && !(pr && pr.phase === 'spin' && pr.spin === r.spin)) sfx.spin(r.spinSeconds || 7);
+  // Schwarzmarkt: etwas wurde verkauft
+  const sold = (x) => (x && x.market ? x.market.offer.filter((o) => o.sold).length : 0);
+  if (g.step === 'market' && pg && pg.step === 'market' && sold(g) > sold(pg)) sfx.kaching();
+  // Finale: Mörser feuern
+  const f = g.finale, pf = pg && pg.finale;
+  if (f && pf && f.phase !== pf.phase) {
+    if (f.phase === 'shot' || f.phase === 'allInReveal') sfx.shot();
+    if (f.phase === 'cut4' || f.phase === 'intro') sfx.boom();
+  }
+  // Geheimauftrag aufgedeckt
+  const mr = s.missions && s.missions.reveal, pmr = prev.missions && prev.missions.reveal;
+  if (mr && (!pmr || pmr.at !== mr.at)) {
+    const m = s.missions.teams.find((x) => x.team === mr.team);
+    setTimeout(() => sfx.stamp(), 900);
+    setTimeout(() => (m && m.status === 'done' ? sfx.win : sfx.wahwah)(), 1250);
+  }
+}
+// Countdown: letzte 5 Sekunden piepen
+setInterval(() => {
+  const g = prevState && prevState.game;
+  if (!g || prevState.phase !== 'playing' || g.paused || !g.deadline || !['bet', 'question', 'raise', 'chain', 'market'].includes(g.step)) { lastBeep = null; return; }
+  const left = secondsLeft(g.deadline);
+  const key = `${g.round}/${g.slot}/${g.step}/${left}`;
+  if (left >= 1 && left <= 5 && key !== lastBeep) { lastBeep = key; sfx.beep(left === 1); }
+}, 200);
+
 // ---------- Ronny lebt ----------
 // Lebenszeichen: alle 6–12 s blinzelt er oder schaut sich kurz um (nur der normale Ronny, nicht Boss/Dealer).
 const liveRonnys = () => [...view.querySelectorAll('svg.ronny-bob')].filter((s) => s.querySelector('.reyes'));
@@ -544,6 +595,7 @@ function moment(kind, key) {
   momentsSeen.add(key);
   try { sessionStorage.setItem('ronnyMoments', JSON.stringify([...momentsSeen].slice(-200))); } catch {}
   setTimeout(() => {
+    (kind === 'loop' ? sfx.win : sfx.boing)();
     view.querySelectorAll('svg.ronny-bob').forEach((r) => {
       if (kind === 'loop') { play(r, 'rloop', 1700); return; }
       play(r, 'rscare', 1000);
@@ -1138,6 +1190,8 @@ const net = connect('screen', {
       showAnnounce(msg.state.game);
       showMission(msg.state);
       showPause(msg.state);
+      soundCheck(prevState, msg.state);
+      prevState = msg.state;
       checkMoments(msg.state);
       updateFuses(); // Lunte sofort auf den richtigen Stand, nicht erst beim nächsten Tick
     }

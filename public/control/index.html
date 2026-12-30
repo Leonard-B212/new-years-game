@@ -210,6 +210,9 @@ function render() {
     <div class="card toggle"><span>iPhones müssen die App installieren</span>
       <button class="btn ${state.settings.requireApp ? '' : 'secondary'}" data-req="${state.settings.requireApp ? 0 : 1}">${state.settings.requireApp ? 'An' : 'Aus'}</button></div>
 
+    <div class="card toggle" style="margin-top:10px"><span>Töne</span>
+      <span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[[0, 'Aus'], [0.3, 'Leise'], [0.6, 'Mittel'], [1, 'Laut']].map(([v, l]) => `<button class="btn ${(state.settings.volume ?? 0.6) === v ? '' : 'secondary'}" style="padding:8px 8px;font-size:12px" data-vol="${v}">${l}</button>`).join('')}</span></div>
+
     <div class="card toggle" style="margin-top:10px"><span>Wett-Menü am Handy</span>
       <span style="display:flex;gap:6px">${[['box', 'Chipbox'], ['classic', 'Klassisch']].map(([m, l]) => `<button class="btn ${(state.settings.betUi || 'box') === m ? '' : 'secondary'}" style="padding:8px 12px" data-betui="${m}">${l}</button>`).join('')}</span></div>
 
@@ -226,6 +229,7 @@ function render() {
   view.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => { error = ''; act(b.dataset.act); }; });
   view.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => { if (confirm('Team entfernen?')) act('kick', { teamId: Number(b.dataset.kick) }); }; });
   view.querySelectorAll('[data-confirm]').forEach((b) => { b.onclick = () => { if (confirm(b.dataset.msg)) act(b.dataset.confirm); }; });
+  view.querySelectorAll('[data-vol]').forEach((b) => { b.onclick = () => act('volume', { value: Number(b.dataset.vol) }); });
   view.querySelectorAll('[data-betui]').forEach((b) => { b.onclick = () => act('betUi', { mode: b.dataset.betui }); });
   view.querySelectorAll('[data-content]').forEach((b) => { b.onclick = () => { error = ''; act('content', { file: b.dataset.content }); }; });
   view.querySelectorAll('[data-mdone]').forEach((b) => { b.onclick = () => { error = ''; act('missionDone', { team: Number(b.dataset.mdone) }); }; });
