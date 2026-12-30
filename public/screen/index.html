@@ -1219,6 +1219,21 @@ function render(state) {
   view.innerHTML = table(head(g) + body) + strip(state, g);
 }
 
+// Limelight hat bei R, F, H, D, B … links Luft (bis 0,08 em). Große Überschriften optisch bündig ziehen,
+// damit sie mit Unterzeile und Kopfzeile auf einer Linie stehen. Gemessen wird der erste Buchstabe per Canvas.
+const bearing = {};
+function alignTitles() {
+  if (!document.fonts.check('100px Limelight')) { document.fonts.load('100px Limelight').then(alignTitles); return; }
+  const ctx = alignTitles.ctx || (alignTitles.ctx = document.createElement('canvas').getContext('2d'));
+  ctx.font = '100px Limelight';
+  document.querySelectorAll('.title').forEach((el) => {
+    const ch = el.textContent.trim()[0];
+    if (!ch || getComputedStyle(el).textAlign === 'center') return;
+    if (!(ch in bearing)) bearing[ch] = Math.min(0, ctx.measureText(ch).actualBoundingBoxLeft) / 100;
+    el.style.marginLeft = bearing[ch] ? `${bearing[ch]}em` : '';
+  });
+}
+
 const net = connect('screen', {
   onOpen: () => net.send({ t: 'hello' }),
   onStatus: (ok) => document.getElementById('offline').classList.toggle('on', !ok),
@@ -1229,6 +1244,7 @@ const net = connect('screen', {
       const ep = msg.state.game ? msg.state.game.epoch : 0;
       if (ep !== epoch) { epoch = ep; resetOnce(); }
       render(msg.state);
+      alignTitles();
       showAnnounce(msg.state.game);
       showMission(msg.state);
       showPause(msg.state);
