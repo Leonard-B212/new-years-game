@@ -131,6 +131,16 @@ class Engine {
     return base;
   }
 
+  // Proberunde: Handy-Tipp gesehen (pro Team einmal, übersteht Neuladen)
+  tipSeen(teamId, key) {
+    if (!this.team(teamId) || typeof key !== 'string' || !/^[a-zA-Z]{1,20}$/.test(key)) return;
+    const tips = this.state.tips || (this.state.tips = {});
+    const list = tips[teamId] || (tips[teamId] = []);
+    if (list.includes(key) || list.length >= 40) return;
+    list.push(key);
+    this.commit();
+  }
+
   privateState(teamId) {
     const t = this.team(teamId);
     if (!t) return null;
@@ -152,6 +162,7 @@ class Engine {
     if (g && g.step === 'event') me.event = this.eventPrivate(teamId);
     if (g) me.mission = this.missionPrivate(teamId);
     if (g) me.market = this.marketPrivate(teamId); // Inventar und Wirkungen, nur für dieses Team
+    if (g && this.content.settings.tutorial) me.tips = (this.state.tips && this.state.tips[teamId]) || [];
     return me;
   }
 
@@ -764,6 +775,7 @@ class Engine {
         s.game = null;
         s.teams.forEach((t) => { t.chips = START_CHIPS; });
         this.redealMissions();
+        this.state.tips = {};
         break;
       case 'resetAll':
         this.clearTimers();

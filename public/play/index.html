@@ -151,6 +151,20 @@
   .folder::before { content: ''; position: absolute; left: 0; top: -16px; width: 96px; height: 20px; background: #c9a56b; border-radius: 6px 6px 0 0; }
   .folder .stamp { position: absolute; left: 22px; top: 26px; transform: rotate(-10deg); border: 3px solid var(--burgundy); color: var(--burgundy); padding: 2px 10px; font-family: var(--font-display); font-size: 22px; letter-spacing: .05em; text-transform: uppercase; }
   .folder .seal { position: absolute; right: 26px; bottom: 22px; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #b3263a, #6e1220); color: #f1c9a0; font-family: var(--font-display); font-size: 34px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,.45); }
+  /* Proberunde: Tipps mit Spotlight und Sprechblase */
+  #coach { position: fixed; inset: 0; z-index: 200; }
+  #coach.full { background: rgba(6,6,8,.78); }
+  #coach .cspot { position: fixed; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(6,6,8,.78), 0 0 0 3px var(--gold), 0 0 24px 4px rgba(212,175,55,.45); transition: all .25s ease; pointer-events: none; }
+  #coach .cbub { position: fixed; left: 14px; right: 14px; background: var(--ivory); color: #16130c; border: 2px solid var(--gold); border-radius: 14px; padding: 16px 16px 12px; box-shadow: 0 14px 34px rgba(0,0,0,.6); }
+  #coach .cbub::before { content: ''; position: absolute; left: var(--ax, 50%); width: 18px; height: 18px; background: var(--ivory); border: 2px solid var(--gold); transform: translateX(-50%) rotate(45deg); }
+  #coach .cbub.below::before { top: -11px; border-right: 0; border-bottom: 0; }
+  #coach .cbub.above::before { bottom: -11px; border-left: 0; border-top: 0; }
+  #coach .cbub.mid::before { display: none; }
+  #coach .cbub p { margin: 0 0 12px; font-size: 18px; line-height: 1.4; font-weight: 600; }
+  #coach .crow { display: flex; justify-content: space-between; align-items: center; }
+  #coach .cdots { letter-spacing: .3em; color: #8a6d1e; font-size: 14px; }
+  #coach .cbtn { background: var(--burgundy); color: var(--ivory); border: 0; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 800; font-size: 16px; }
+  @media (prefers-reduced-motion: reduce) { #coach .cspot { transition: none; } }
   .akpanel { justify-content: center; align-items: stretch; text-align: center; gap: 18px; }
   .akpanel .folder { align-self: center; }
   .akpanel .dossier { text-align: left; }
@@ -227,6 +241,7 @@ function render() {
   const hadFocus = prev && prev === document.activeElement;
   draw();
   updateFuses(); // Lunte sofort auf den richtigen Stand
+  coachAfterDraw();
   const next = id && document.getElementById(id);
   if (next && val) next.value = val;
   if (next && hadFocus) next.focus();
@@ -1010,6 +1025,119 @@ function revealView(g) {
 }
 
 // ---------- Eingaben verdrahten ----------
+// ---------- Proberunde: Tipps am Handy ----------
+// Pro Bildschirm ein paar Blasen mit Spotlight, jede pro Team nur einmal (der Server merkt es sich in me.tips).
+// sel: worauf die Blase zeigt; fehlt das Element, wird die Blase übersprungen. Ohne sel: Blase in der Mitte.
+const TIPS = {
+  akte: [{ sel: '#akteSeal', text: 'Euer Geheimauftrag für den ganzen Abend. Antippen und lesen, aber niemandem zeigen!' }],
+  bet: [
+    { sel: '.top .chip-count', text: 'Das sind eure Chips. Wer am Ende die meisten hat, gewinnt.' },
+    { sel: '.bxtray', text: 'Euer Chipfach. Tippt einen Chip an oder zieht ihn nach unten auf eine Zeile. Mit ↺ fangt ihr von vorn an.' },
+    { sel: '[data-bxrow="self"]', text: 'Selbstwette: Hier setzt ihr auf eure eigene Antwort. Liegt ihr richtig, gibt es die Chips doppelt zurück, sonst sind sie weg.' },
+    { sel: '.bxrow:not([data-bxrow="self"])', text: 'Seitenwette, freiwillig: Chips auf ein anderes Team. Dann wählt ihr, ob es richtig oder falsch liegt. Die Quote steht dabei.' },
+    { sel: '#sendBet', text: 'Fertig? Einloggen. Bis die Zeit um ist, könnt ihr noch umentscheiden.' },
+  ],
+  trivia: [{ sel: '.agrid, .alist', text: 'Antwort antippen und abgeben. Je schneller ihr richtig liegt, desto mehr Chips gibt es.' }],
+  estimate: [{ sel: '#est', text: 'Tippt eure Schätzung ein und gebt ab. Wer am nächsten dran ist, gewinnt.' }],
+  sort: [{ sel: '.sortlist', text: 'Zeile festhalten und an ihren Platz ziehen. Oben steht, was zuerst kommt. Jede richtige Position zählt.' }],
+  timeline: [{ sel: '.months', text: 'Tippt den Monat an und gebt ab. Wer am nächsten dran ist, gewinnt.' }],
+  raise: [
+    { sel: '.qtext .deco', text: 'Euer Einsatz. Auf dem Beamer seht ihr jetzt, was die anderen getippt haben, nur ohne Namen.' },
+    { sel: '.rgrid', text: 'Ihr seid euch sicher? Verdoppeln legt den Einsatz noch mal drauf. Eher nicht? Aussteigen gibt euch die Hälfte zurück. Bleiben ändert nichts.' },
+  ],
+  chainGuess: [
+    { sel: '.card', text: 'Euer Topf. Den gibt euch die Bank, ihr riskiert also keine eigenen Chips.' },
+    { sel: '.agrid', text: 'Ist die neue Karte höher oder tiefer als die letzte? Tippt ihr falsch, ist der Topf weg.' },
+  ],
+  chainDecide: [
+    { sel: '[data-cpick="cash"]', text: 'Kassieren: Der Topf gehört euch und ihr seid aus der Kette raus.' },
+    { sel: '[data-cpick="go"]', text: 'Weiter: Der Topf wächst um die Hälfte. Aber beim nächsten Fehler ist alles weg.' },
+  ],
+  fuseHold: [{ sel: '#fusePass', text: 'Schnell! Ruft laut einen Begriff zur Kategorie und tippt dann hier. Wer den Böller beim Knall hat, zahlt.' }],
+  fuseWait: [{ text: 'Der Böller wandert von Team zu Team. Kommt er zu euch, müsst ihr schnell einen Begriff rufen. Überlegt schon mal!' }],
+};
+let coach = null; // { key, i } – nur Anzeige, die Wahrheit über „gesehen“ liegt beim Server
+const tipsDone = new Set(); // sofort ausblenden, bis der Server bestätigt
+let coachShown = '';
+
+function tipKey(g) {
+  if (document.getElementById('akteSeal')) return 'akte';
+  if (g.step === 'bet') return 'bet';
+  if (g.step === 'question') return g.type;
+  if (g.step === 'raise') return 'raise';
+  if (g.step === 'chain') return g.chain.phase === 'guess' ? 'chainGuess' : g.chain.phase === 'decide' ? 'chainDecide' : null;
+  if (g.step === 'fuse') return g.fuse.holder === me.team.id ? 'fuseHold' : 'fuseWait';
+  return null;
+}
+
+function removeCoach() {
+  const box = document.getElementById('coach');
+  if (box) box.remove();
+  coachShown = '';
+}
+
+function coachAfterDraw() {
+  const g = state && state.game;
+  if (!g || !g.tutorial || !me || state.phase !== 'playing' || g.paused) { removeCoach(); coach = null; return; }
+  const key = tipKey(g);
+  const seen = me.tips || [];
+  if (!key || !TIPS[key] || seen.includes(key) || tipsDone.has(key)) { removeCoach(); coach = null; return; }
+  if (!coach || coach.key !== key) coach = { key, i: 0 };
+  showCoach();
+}
+
+function showCoach() {
+  const steps = TIPS[coach.key].filter((s) => !s.sel || document.querySelector(s.sel));
+  if (!steps.length) { removeCoach(); return; } // gerade nichts zu zeigen (z. B. kein Einsatz), später nochmal
+  if (coach.i >= steps.length) { finishCoach(); return; }
+  const s = steps[coach.i];
+  const last = coach.i === steps.length - 1;
+  let box = document.getElementById('coach');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'coach';
+    document.body.appendChild(box);
+    box.onclick = () => { coach.i++; showCoach(); }; // Tippen irgendwo geht weiter
+  }
+  const id = `${coach.key}/${coach.i}`;
+  if (coachShown !== id) {
+    box.innerHTML = `<div class="cspot"></div><div class="cbub ${once(`coach/${id}`, 'anim-pop')}"><p>${esc(s.text)}</p>
+      <div class="crow"><span class="cdots">${steps.map((_, j) => (j === coach.i ? '●' : '○')).join('')}</span>
+      <button class="cbtn">${last ? 'Ausprobieren' : 'Weiter'}</button></div></div>`;
+    coachShown = id;
+    setTimeout(() => { if (coach && coachShown === id) placeCoach(box, s); }, 700); // nach Einblend-Animationen neu messen
+  }
+  placeCoach(box, s);
+}
+
+function placeCoach(box, s) {
+  const spot = box.querySelector('.cspot');
+  const bub = box.querySelector('.cbub');
+  const t = s.sel ? document.querySelector(s.sel) : null;
+  box.classList.toggle('full', !t);
+  spot.style.display = t ? '' : 'none';
+  bub.classList.remove('above', 'below', 'mid');
+  bub.style.top = bub.style.bottom = '';
+  if (!t) { bub.classList.add('mid'); bub.style.top = '34%'; return; }
+  const r = t.getBoundingClientRect();
+  const pad = 6;
+  Object.assign(spot.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` });
+  // Blase dahin, wo mehr Platz ist; Pfeil zeigt auf die Mitte des Elements
+  const H = window.innerHeight;
+  if (r.top + r.height / 2 > H * 0.5) { bub.classList.add('above'); bub.style.bottom = `${H - r.top + pad + 16}px`; }
+  else { bub.classList.add('below'); bub.style.top = `${r.bottom + pad + 16}px`; }
+  const bw = window.innerWidth - 28;
+  bub.style.setProperty('--ax', `${Math.max(24, Math.min(bw - 24, r.left + r.width / 2 - 14))}px`);
+}
+
+function finishCoach() {
+  tipsDone.add(coach.key);
+  net.send({ t: 'tipSeen', key: coach.key });
+  coach = null;
+  removeCoach();
+}
+window.addEventListener('resize', () => { if (coach) showCoach(); });
+
 function bindAkte() {
   const ab = document.getElementById('akteBtn');
   if (ab) ab.onclick = () => { akteOpen = true; invOpen = false; render(); };

@@ -358,6 +358,7 @@ Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (
 - [ ] Testabend mit echten Handys
 - [ ] Nice to have: Töne aufwerten (leichter Raumhall, vollere Klänge statt Spielkonsolen-Piepsen), erst nach dem Ausprobieren entscheiden
 - [x] Proberunde: Fragen-Datei „tutorial“ (Plus-Aufgaben bis 20, alle Fragetypen, Zündschnur „Zahlen von 1 bis 100“). Auf dem Beamer stehen Erklärkarten an Ronnys Platz (Akte, Wetten, jeder Fragetyp), am Zwischenstand eine Karte mit allen Items (ohne zu verraten, woher sie kommen). Lange Timer, keine Regeln, Ereignisse, Schwarzmarkt oder Roulette, kein Nicht-Ronny. Danach „Spiel zurücksetzen“ und „game“ wählen
+- [x] Proberunde am Handy: Beim ersten Mal auf jedem Bildschirm (Akte, Wetten, jeder Fragetyp, Nachlegen, Höher/Tiefer, Zündschnur) dunkelt das Handy ab, ein Spotlight hebt das Bedienelement hervor, daneben eine Blase mit 1–2 Sätzen und „Weiter“/„Ausprobieren“. Jede Blase pro Team nur einmal (Server merkt es sich, `tipSeen`), die Uhr läuft weiter. Beamer erklärt was und warum, Handy zeigt wo man drückt.
 - [x] Sortieren am Handy per Ziehen: Karte folgt dem Finger, die anderen rutschen auf den freien Platz
 - [x] Ronny lebt (Beamer): blinzelt und schaut sich zufällig um; Looping, wenn alle eine Frage richtig haben, bei einem Roulette-Volltreffer und bei der Siegerehrung; erschrickt beim Böller-Knall und beim Jackpot-Leck
 - [ ] Optional: andere Fragetypen im Finale (z. B. Zahlenstrahl als Boss-Frage, Treffer = Platz 1)
