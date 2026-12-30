@@ -85,6 +85,7 @@ class Engine {
     const base = {
       round: g.round + 1, rounds: rounds.length, step: g.step, deadline: g.deadline, jackpot: g.jackpot,
       paused: g.paused || null, // Pause: Zeitpunkt, ab dem alle Uhren stehen
+      tutorial: !!this.content.settings.tutorial, // Proberunde: Beamer zeigt Erklärkarten statt Ronny
       betUi: this.state.settings.betUi || 'box', // Wett-Menü: Chipbox (Standard) oder klassisch
       epoch: g.epoch || 0, // ändert sich beim Springen, damit Animationen wieder abspielen
       rule: g.rule || null, // Ronnys Rundenregel (öffentlich)
@@ -120,8 +121,8 @@ class Engine {
       withBets: type.withBets,
       submitted: this.submittedIds(),
     });
-    const stepIdx = type.steps.indexOf(g.step);
-    if (stepIdx >= type.steps.indexOf('question')) base.question = type.publicQuestion(q, cur);
+    const stepIdx = this.stepsOf(type).indexOf(g.step);
+    if (stepIdx >= this.stepsOf(type).indexOf('question')) base.question = type.publicQuestion(q, cur);
     if (g.step === 'bet') base.odds = cur.oddsPreview;
     if (g.step === 'raise') base.raiseInfo = { answers: this.anonymousAnswers(), betting: Object.keys(cur.lockedBets).filter((id) => cur.lockedBets[id] > 0).map(Number) };
     if (g.step === 'reveal') base.result = cur.result;
@@ -379,7 +380,7 @@ class Engine {
       if (leaving === 'bet') this.lockBets();
       if (leaving === 'question') this.lockSelections();
       if (leaving === 'raise') this.applyRaises();
-      let next = type.steps[type.steps.indexOf(leaving) + 1];
+      let next = this.stepsOf(type)[this.stepsOf(type).indexOf(leaving) + 1];
       // Nachlegen überspringen, wenn niemand etwas gesetzt hat
       if (next === 'raise' && !Object.values(g.cur.lockedBets).some((b) => b > 0)) next = 'reveal';
       if (!next) {
@@ -473,6 +474,12 @@ class Engine {
     this.drawRule();
   }
 
+  // Schrittfolge eines Fragetyps. In der Proberunde bekommt auch Speed-Trivia eine Ansage (für die Erklärkarte).
+  stepsOf(type) {
+    if (this.content.settings.tutorial && type.steps[0] !== 'announce') return ['announce', ...type.steps];
+    return type.steps;
+  }
+
   enterSlot() {
     const g = this.state.game;
     const q = this.slot();
@@ -482,7 +489,7 @@ class Engine {
       bets: {}, betDrafts: {}, lockedBets: {}, lockedSide: {}, oddsPreview: null,
       answers: {}, selections: {}, raises: {}, result: null,
     };
-    this.enterStep(type.steps[0]);
+    this.enterStep(this.stepsOf(type)[0]);
   }
 
   enterStep(step) {
