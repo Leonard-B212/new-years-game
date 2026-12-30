@@ -316,6 +316,8 @@ Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 ## 8c. Handy-Menüs: Grundsatz
 Das Handy ist Fernbedienung, der Beamer erklärt. Auf dem Handy nur, was man zum Handeln braucht: Überschrift in einem Wort („Selbstwette“, „Seitenwette“), große Zahl, Chips, ein Knopf, der sagt, was passiert („15 Chips einloggen“). Keine Kategorien, keine Erklärsätze, keine Regelhinweise in der Kopfzeile. Kopfzeile: Team, Chips, Akte/Taschen, Uhr.
 
+Auch der Beamer bleibt schlank: Kopfzeile nur „Runde x/y · Frage a/b“, Jackpot und Uhr (die Rundenregel steht nur beim Rundenstart). Rundenstart: „Runde 1“ und „8 Fragen“. Ansage: Fragetyp groß, Kategorie darunter (sie ist das Einzige, worauf man vor der Frage wetten kann). Wetten: nur „Machen Sie Ihre Einsätze!“ und die Quoten. Keine Erklärsätze unter den Überschriften, kein Kategorie-Kicker über Fragen.
+
 ## 8d. Wett-Menü „Chipbox“ (Standard)
 Standard seit dem iPhone-Test; das klassische Menü ist in der Moderation unter Einstellungen weiter wählbar. Oben ein Filzfach mit Chips 5/10/25, freie Chips und ↺. Darunter eine Zeile pro Team: die eigene („Selbstwette“) und alle anderen („Seitenwette“, grau). Chips aus dem Fach auf eine Zeile ziehen oder Chip antippen und dann die Zeile antippen. Es gibt nur eine Seitenwette: Zieht man auf ein anderes Team, wandert sie dorthin. Liegen Chips auf einer Seitenwette, erscheint ein Schalter richtig/falsch mit Quote.
 
