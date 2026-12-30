@@ -45,6 +45,10 @@
   .pchip { width: 60px; height: 60px; border-radius: 50%; font-weight: 700; font-size: 14px; box-shadow: 0 3px 0 #000; }
   .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   /* Wetten: nur Chips */
+  .huge.zero { font-family: var(--font-body); font-weight: 800; color: var(--text-muted); } /* Limelight-Null sieht aus wie ◐ */
+  .rgrid { display: flex; flex-direction: column; gap: 10px; }
+  .rsel { flex-direction: column; justify-content: center; min-height: 72px; gap: 2px; font-size: 22px; }
+  .rsel span { font-size: 14px; color: var(--text-muted); font-weight: 600; }
   /* Chipbox */
   .bxtray { display: flex; align-items: center; gap: 12px; padding: 14px; background: #0f5132; border: 3px solid var(--gold-dim); border-radius: 16px; box-shadow: inset 0 4px 14px rgba(0,0,0,.45); }
   .bxtray .pchip { width: 62px; height: 62px; font-size: 18px; touch-action: none; }
@@ -355,7 +359,7 @@ function eventView(g) {
     <div class="evback-p">${ronny(90)}<span>?</span></div><p class="big">Ronny deckt eine Karte auf …</p><p class="muted">Schaut auf den Beamer.</p></div>`;
   if (e.phase === 'result') {
     const d = e.result.deltas[me.team.id] || 0;
-    return `<div class="center"><p class="muted caps">${esc(e.label)}</p><div class="huge ${d > 0 ? 'plus' : d < 0 ? 'minus' : ''} ${once(`evr/${key}`, 'anim-pop')}" style="font-size:60px">${d ? signed(d) : '±0'}</div>
+    return `<div class="center"><p class="muted caps">${esc(e.label)}</p><div class="huge ${d > 0 ? 'plus' : d < 0 ? 'minus' : 'zero'} ${once(`evr/${key}`, 'anim-pop')}" style="font-size:60px">${d ? signed(d) : '±0'}</div>
       ${d > 0 && once(`evr/${key}/s`, 'x') ? sparks(12, 100) : ''}<p class="big">${esc(e.result.text)}</p></div>`;
   }
   // Mitmachen
@@ -835,7 +839,7 @@ function finaleView(g) {
   }
   if (f.phase === 'allInReveal') {
     const r = f.allIn.teams[id];
-    return `<div class="center"><p class="muted caps">All-In</p><div class="huge ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''} ${once('fai', 'anim-pop')}" style="font-size:64px">${signed(r.delta)}</div>
+    return `<div class="center"><p class="muted caps">All-In</p><div class="huge ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : 'zero'} ${once('fai', 'anim-pop')}" style="font-size:64px">${signed(r.delta)}</div>
       <p class="big">${r.correct ? 'Richtig!' : 'Leider falsch.'}</p><p class="muted">Gleich kommt die Siegerehrung.</p></div>`;
   }
   return '';
@@ -854,7 +858,7 @@ function rouletteView(g) {
     return `<div class="center"><p class="muted caps">Drehung ${r.spin}</p>
       <div style="width:110px;height:110px;border-radius:50%;background:${R_FILL[rColor(n)]};border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:54px">${n}</div>
       <p class="big">${rDescribe(n)}</p>
-      ${p ? `<div class="huge ${p.delta > 0 ? 'plus' : p.delta < 0 ? 'minus' : ''} ${once(`rr/${g.round}/${r.spin}`, 'anim-pop')}">${signed(p.delta)}</div>
+      ${p ? `<div class="huge ${p.delta > 0 ? 'plus' : p.delta < 0 ? 'minus' : 'zero'} ${once(`rr/${g.round}/${r.spin}`, 'anim-pop')}">${signed(p.delta)}</div>
         ${p.delta > 0 && once(`rr/${g.round}/${r.spin}/s`, 'x') ? sparks(12, 100) : ''}` : '<p class="muted">Ihr habt diesmal nicht gesetzt.</p>'}
       <p class="muted">Gleich geht es weiter, der Croupier entscheidet.</p></div>`;
   }
@@ -943,14 +947,14 @@ function chainView(g) {
   const d = chainSel(g);
   const locked = !!(me.chain && me.chain.locked);
   const dis = locked ? 'disabled' : '';
-  const btn = `<button class="btn full ${locked ? 'locked' : ''}" id="chainLock" ${!d.value ? 'disabled' : ''}>${locked ? '✓ Eingeloggt · zum Ändern tippen' : 'Einloggen'}</button>`;
+  const btn = `<button class="btn full ${locked ? 'locked' : ''}" id="chainLock" ${!d.value ? 'disabled' : ''}>${locked ? '✓ Eingeloggt' : 'Einloggen'}</button>`;
   if (ch.phase === 'guess') {
     return `${info}${potBox('Euer Topf')}
-      <div class="card"><p class="muted" style="margin:0">Letzte Karte</p><p class="big" style="margin:4px 0 0"><b>${esc(prev.label)}</b>: ${fmt(prev.value)} ${esc(ch.unit)}</p></div>
-      <p class="big" style="margin:0;text-align:center"><b>${esc(ch.next.label)}</b> ist …</p>
-      <button class="choice ${d.value === 'higher' ? 'on' : ''}" data-cpick="higher" ${dis} style="font-size:22px;justify-content:center">▲ Höher</button>
-      <button class="choice ${d.value === 'lower' ? 'on' : ''}" data-cpick="lower" ${dis} style="font-size:22px;justify-content:center">▼ Tiefer</button>
-      <div class="grow"></div>${btn}`;
+      <div class="qtext" style="flex-direction:column;gap:8px;font-size:22px"><span class="muted" style="font-size:16px;font-weight:600">${esc(prev.label)}: ${fmt(prev.value)} ${esc(ch.unit)}</span>
+        <span style="font-size:28px">${esc(ch.next.label)} ist …</span></div>
+      <div class="agrid"><button class="choice ans ${d.value === 'higher' ? 'on' : ''}" data-cpick="higher" ${dis}><span class="t">▲ Höher</span></button>
+        <button class="choice ans ${d.value === 'lower' ? 'on' : ''}" data-cpick="lower" ${dis}><span class="t">▼ Tiefer</span></button></div>
+      ${btn}`;
   }
   // decide
   const more = Math.round(pot * 1.5);
@@ -976,13 +980,13 @@ function raiseView(g) {
   if (stake <= 0) return `<div class="center card"><p class="big">Kein Einsatz gesetzt.</p><p class="muted">Die anderen entscheiden gerade, ob sie nachlegen.</p></div>`;
   const can = me.team.chips >= stake;
   const c = me.raise;
-  return `<div class="card"><h2>Euer Einsatz</h2><div class="huge" style="color:var(--gold)">${fmt(stake)}</div>
-</div>
-    <button class="choice ${c === 'double' ? 'on' : ''}" data-raise="double" ${can ? '' : 'disabled'}>Verdoppeln (−${fmt(stake)})</button>
-    <button class="choice ${c === 'stay' ? 'on' : ''}" data-raise="stay">Bleiben</button>
-    ${g.rule && g.rule.id === 'noFold' ? '<p class="muted" style="margin:0">Kein Zurück: Aussteigen verboten.</p>'
-      : `<button class="choice ${c === 'fold' ? 'on' : ''}" data-raise="fold">Aussteigen (+${fmt(Math.floor(stake / 2))} zurück)</button>`}
-    ${c ? '<p class="done">✓ Entschieden. Ändern geht bis zum Ablauf.</p>' : ''}`;
+  // Oben groß der Einsatz, unten im Daumenbereich drei große Knöpfe
+  const opt = (id, label, sub, dis = false) => `<button class="choice rsel ${c === id ? 'on' : ''}" data-raise="${id}" ${dis ? 'disabled' : ''}><b>${label}</b>${sub ? `<span>${sub}</span>` : ''}</button>`;
+  return `<div class="qtext" style="flex-direction:column;gap:6px"><span class="muted caps" style="font-size:14px">Euer Einsatz</span>
+      <span class="deco" style="font-size:72px;color:var(--gold);line-height:1">${fmt(stake)}</span></div>
+    <div class="rgrid">${opt('double', 'Verdoppeln', `−${fmt(stake)}`, !can)}${opt('stay', 'Bleiben', '')}
+      ${g.rule && g.rule.id === 'noFold' ? '' : opt('fold', 'Aussteigen', `+${fmt(Math.floor(stake / 2))} zurück`)}</div>
+    ${c ? '<p class="done" style="text-align:center">✓ Entschieden</p>' : ''}`;
 }
 
 // ---------- Auflösung ----------
@@ -999,7 +1003,7 @@ function revealView(g) {
   const bd = breakdown(r);
   return `<div class="center"><p class="muted caps">${r.correct ? 'Richtig!' : 'Auflösung'}</p>
     <div class="big">${esc(solText)}</div>
-    <div class="huge ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''} ${once(key, 'anim-pop')}" style="margin-top:16px;font-size:64px">${signed(r.delta)}</div>
+    <div class="huge ${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : 'zero'} ${once(key, 'anim-pop')}" style="margin-top:16px;font-size:64px">${signed(r.delta)}</div>
     ${r.delta > 0 && once(key + '/s', 'x') ? sparks(12, 100) : ''}
     ${bd.lines.length > 1 ? `<div class="card breakdown">${bd.lines.map((l) => `<div class="bdrow"><span>${esc(l.label)}</span><b class="${l.tone}">${l.text}</b></div>`).join('')}
       <div class="bdrow total"><span>Gesamt</span><b class="${r.delta > 0 ? 'plus' : r.delta < 0 ? 'minus' : ''}">${signed(r.delta)}</b></div></div>` : ''}</div>`;
