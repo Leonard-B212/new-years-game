@@ -85,7 +85,7 @@ class Engine {
     const base = {
       round: g.round + 1, rounds: rounds.length, step: g.step, deadline: g.deadline, jackpot: g.jackpot,
       paused: g.paused || null, // Pause: Zeitpunkt, ab dem alle Uhren stehen
-      betUi: this.state.settings.betUi || 'classic', // Wett-Menü zum Vergleichen: klassisch oder Chipbox
+      betUi: this.state.settings.betUi || 'box', // Wett-Menü: Chipbox (Standard) oder klassisch
       epoch: g.epoch || 0, // ändert sich beim Springen, damit Animationen wieder abspielen
       rule: g.rule || null, // Ronnys Rundenregel (öffentlich)
       announce: g.announce || null, // Ansage des Dealers (Sabotage), ohne Absender
@@ -734,7 +734,7 @@ class Engine {
       case 'next':
         return this.advance(); // advance() speichert selbst
       case 'betUi':
-        s.settings.betUi = args.mode === 'box' ? 'box' : 'classic';
+        s.settings.betUi = args.mode === 'classic' ? 'classic' : 'box';
         break;
       case 'pause':
         this.pause();
