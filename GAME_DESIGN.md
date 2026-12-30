@@ -316,6 +316,12 @@ Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 ## 8c. Handy-Menüs: Grundsatz
 Das Handy ist Fernbedienung, der Beamer erklärt. Auf dem Handy nur, was man zum Handeln braucht: Überschrift in einem Wort („Selbstwette“, „Seitenwette“), große Zahl, Chips, ein Knopf, der sagt, was passiert („15 Chips einloggen“). Keine Kategorien, keine Erklärsätze, keine Regelhinweise in der Kopfzeile. Kopfzeile: Team, Chips, Akte/Taschen, Uhr.
 
+## 8d. Wett-Menü „Chipbox“ (Alternative zum Vergleichen)
+In der Moderation unter Einstellungen umschaltbar (Klassisch / Chipbox). Oben ein Filzfach mit Chips 5/10/25, freie Chips und ↺. Darunter eine Zeile pro Team: die eigene („Selbstwette“) und alle anderen („Seitenwette“, grau). Chips aus dem Fach auf eine Zeile ziehen oder Chip antippen und dann die Zeile antippen. Es gibt nur eine Seitenwette: Zieht man auf ein anderes Team, wandert sie dorthin. Liegen Chips auf einer Seitenwette, erscheint ein Schalter richtig/falsch mit Quote.
+
+## 8e. Fragen-Dateien
+Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (`game.json` = echter Katalog, `test.json` = Rechenaufgaben zum Testen). Die Wahl wird gespeichert und überlebt Neustarts.
+
 ## 9. To-do
 
 **Stufe 1 – Kernspiel**

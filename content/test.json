@@ -1,0 +1,291 @@
+{
+  "title": "Raketen-Roulette (Testfragen)",
+  "rounds": [
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Test",
+          "text": "3 + 4 = ?",
+          "options": [
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Test",
+          "text": "6 × 7 = ?",
+          "answer": 42,
+          "unit": "",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "type": "trivia",
+          "category": "Test",
+          "text": "10 − 6 = ?",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "sort",
+          "category": "Test",
+          "text": "Sortiert aufsteigend, kleinste Zahl zuerst",
+          "items": [
+            "1 + 1",
+            "2 + 2",
+            "3 + 3",
+            "4 + 4"
+          ],
+          "labels": [
+            "2",
+            "4",
+            "6",
+            "8"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Test",
+          "text": "Welcher Monat ist 2 + 3?",
+          "month": 5,
+          "fact": "2 + 3 = 5 → Mai"
+        },
+        {
+          "type": "trivia",
+          "category": "Test",
+          "text": "5 × 5 = ?",
+          "options": [
+            "20",
+            "25",
+            "30",
+            "35"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Test",
+          "text": "Ist das Ergebnis höher oder tiefer?",
+          "unit": "",
+          "start": {
+            "label": "2 × 5",
+            "value": 10
+          },
+          "steps": [
+            {
+              "label": "3 × 4",
+              "value": 12
+            },
+            {
+              "label": "20 − 11",
+              "value": 9
+            },
+            {
+              "label": "4 × 4",
+              "value": 16
+            },
+            {
+              "label": "50 : 5",
+              "value": 10
+            },
+            {
+              "label": "7 × 3",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Automarken",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Test",
+          "text": "9 + 9 = ?",
+          "options": [
+            "16",
+            "17",
+            "18",
+            "19"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "estimate",
+          "category": "Test",
+          "text": "100 + 250 = ?",
+          "answer": 350,
+          "unit": "",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "type": "trivia",
+          "category": "Test",
+          "text": "20 : 4 = ?",
+          "options": [
+            "4",
+            "5",
+            "6",
+            "8"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Test",
+          "text": "Sortiert absteigend, größte Zahl zuerst",
+          "items": [
+            "10 × 10",
+            "5 × 5",
+            "3 + 3",
+            "1 + 1"
+          ],
+          "labels": [
+            "100",
+            "25",
+            "6",
+            "2"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Test",
+          "text": "Welcher Monat ist 4 × 3?",
+          "month": 12,
+          "fact": "4 × 3 = 12 → Dezember"
+        },
+        {
+          "type": "trivia",
+          "category": "Test",
+          "text": "2 × 8 = ?",
+          "options": [
+            "14",
+            "16",
+            "18",
+            "20"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Test",
+          "text": "Ist das Ergebnis höher oder tiefer?",
+          "unit": "",
+          "start": {
+            "label": "6 × 10",
+            "value": 60
+          },
+          "steps": [
+            {
+              "label": "9 × 9",
+              "value": 81
+            },
+            {
+              "label": "10 × 7",
+              "value": 70
+            },
+            {
+              "label": "8 × 8",
+              "value": 64
+            },
+            {
+              "label": "5 × 20",
+              "value": 100
+            },
+            {
+              "label": "99 − 50",
+              "value": 49
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Biersorten",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    }
+  ],
+  "finale": {
+    "boss": [
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "7 × 8 = ?",
+        "options": [
+          "54",
+          "56",
+          "58",
+          "64"
+        ],
+        "correct": 1
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "100 − 37 = ?",
+        "options": [
+          "63",
+          "67",
+          "73",
+          "53"
+        ],
+        "correct": 0
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "12 × 12 = ?",
+        "options": [
+          "124",
+          "142",
+          "144",
+          "148"
+        ],
+        "correct": 2
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "81 : 9 = ?",
+        "options": [
+          "7",
+          "8",
+          "9",
+          "11"
+        ],
+        "correct": 2
+      }
+    ],
+    "allIn": {
+      "type": "trivia",
+      "category": "Finale",
+      "text": "2 hoch 10 = ?",
+      "options": [
+        "512",
+        "1000",
+        "1024",
+        "2048"
+      ],
+      "correct": 2
+    }
+  }
+}

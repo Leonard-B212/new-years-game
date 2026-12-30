@@ -35,6 +35,7 @@ import { chip, ITEM_INFO } from '/shared/ui.js';
 const PIN_KEY = 'nyg_control_pin';
 const view = document.getElementById('view');
 let authed = false, state = null, joinUrl = '', error = '';
+let contentFile = '', contentFiles = [];
 let bustPick = null; // Team, dessen Auftrag gerade als enttarnt markiert wird (wer hat enttarnt?)
 
 const act = (action, args) => net.send({ t: 'action', action, args });
@@ -181,7 +182,11 @@ function render() {
   view.innerHTML = `
     <h1>Moderation</h1>${err}
     <div class="card"><div class="muted">Phase</div><div style="font-size:20px;font-weight:700">${state.phase === 'lobby' ? 'Lobby (Beitritt offen)' : state.phase === 'end' ? 'Spiel beendet' : 'Spiel läuft'}</div>
-      <div class="muted" style="margin-top:8px">Beitritt</div><div class="url">${esc(joinUrl)}</div></div>
+      <div class="muted" style="margin-top:8px">Beitritt</div><div class="url">${esc(joinUrl)}</div>
+      <div class="muted" style="margin-top:8px">Fragen</div>
+      ${state.phase === 'lobby' && contentFiles.length > 1
+        ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${contentFiles.map((f) => `<button class="btn ${f === contentFile ? '' : 'secondary'}" style="padding:8px 12px" data-content="${esc(f)}">${esc(f.replace(/\.json$/, ''))}</button>`).join('')}</div>`
+        : `<div style="font-weight:700">${esc(contentFile.replace(/\.json$/, ''))}</div>`}</div>
 
     <h2>Spiel</h2>
     ${gameCard()}
@@ -204,6 +209,9 @@ function render() {
     <div class="card toggle"><span>iPhones müssen die App installieren</span>
       <button class="btn ${state.settings.requireApp ? '' : 'secondary'}" data-req="${state.settings.requireApp ? 0 : 1}">${state.settings.requireApp ? 'An' : 'Aus'}</button></div>
 
+    <div class="card toggle" style="margin-top:10px"><span>Wett-Menü am Handy</span>
+      <span style="display:flex;gap:6px">${[['classic', 'Klassisch'], ['box', 'Chipbox']].map(([m, l]) => `<button class="btn ${(state.settings.betUi || 'classic') === m ? '' : 'secondary'}" style="padding:8px 12px" data-betui="${m}">${l}</button>`).join('')}</span></div>
+
     <div class="card toggle" style="margin-top:10px"><span>Entwickler-Werkzeuge (Springen)</span>
       <button class="btn ${state.settings.devTools ? '' : 'secondary'}" data-dev="${state.settings.devTools ? 0 : 1}">${state.settings.devTools ? 'An' : 'Aus'}</button></div>
     ${state.dev ? devCard() : ''}
@@ -217,6 +225,8 @@ function render() {
   view.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => { error = ''; act(b.dataset.act); }; });
   view.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => { if (confirm('Team entfernen?')) act('kick', { teamId: Number(b.dataset.kick) }); }; });
   view.querySelectorAll('[data-confirm]').forEach((b) => { b.onclick = () => { if (confirm(b.dataset.msg)) act(b.dataset.confirm); }; });
+  view.querySelectorAll('[data-betui]').forEach((b) => { b.onclick = () => act('betUi', { mode: b.dataset.betui }); });
+  view.querySelectorAll('[data-content]').forEach((b) => { b.onclick = () => { error = ''; act('content', { file: b.dataset.content }); }; });
   view.querySelectorAll('[data-mdone]').forEach((b) => { b.onclick = () => { error = ''; act('missionDone', { team: Number(b.dataset.mdone) }); }; });
   view.querySelectorAll('[data-mpick]').forEach((b) => { b.onclick = () => { bustPick = Number(b.dataset.mpick); render(); }; });
   view.querySelectorAll('[data-mcancel]').forEach((b) => { b.onclick = () => { bustPick = null; render(); }; });
@@ -233,7 +243,7 @@ const net = connect('control', {
   onOpen: () => { const pin = localStorage.getItem(PIN_KEY); if (pin) net.send({ t: 'auth', pin }); else render(); },
   onMessage: (msg) => {
     if (msg.t === 'auth') { authed = msg.ok; error = msg.ok ? '' : 'Falsche PIN.'; if (!msg.ok) localStorage.removeItem(PIN_KEY); render(); }
-    else if (msg.t === 'state') { syncClock(msg.now); state = msg.state; joinUrl = msg.joinUrl || joinUrl; render(); }
+    else if (msg.t === 'state') { syncClock(msg.now); state = msg.state; joinUrl = msg.joinUrl || joinUrl; contentFile = msg.contentFile || contentFile; contentFiles = msg.contentFiles || contentFiles; render(); }
     else if (msg.t === 'error') { error = msg.message; render(); }
   },
 });
