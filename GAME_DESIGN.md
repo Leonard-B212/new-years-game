@@ -356,6 +356,7 @@ Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (
 - [ ] Fragenkatalog v2: Schwierigkeit nach dem Test anpassen
 - [x] Kompletter Testlauf mit Bots (5 Runden + Finale, alle Ereignisarten, Markt, Roulette): läuft ohne Absturz durch
 - [ ] Testabend mit echten Handys
+- [ ] Nice to have: Töne aufwerten (leichter Raumhall, vollere Klänge statt Spielkonsolen-Piepsen), erst nach dem Ausprobieren entscheiden
 - [ ] Tutorialrunde vor Runde 1: kurze Proberunde ohne echte Chips, in der alle Bedienelemente einmal vorkommen (Wetten, Antworten, Akte)
 - [x] Sortieren am Handy per Ziehen: Karte folgt dem Finger, die anderen rutschen auf den freien Platz
 - [x] Ronny lebt (Beamer): blinzelt und schaut sich zufällig um; Looping, wenn alle eine Frage richtig haben, bei einem Roulette-Volltreffer und bei der Siegerehrung; erschrickt beim Böller-Knall und beim Jackpot-Leck
