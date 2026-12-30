@@ -210,7 +210,7 @@ function render() {
       <button class="btn ${state.settings.requireApp ? '' : 'secondary'}" data-req="${state.settings.requireApp ? 0 : 1}">${state.settings.requireApp ? 'An' : 'Aus'}</button></div>
 
     <div class="card toggle" style="margin-top:10px"><span>Wett-Menü am Handy</span>
-      <span style="display:flex;gap:6px">${[['classic', 'Klassisch'], ['box', 'Chipbox']].map(([m, l]) => `<button class="btn ${(state.settings.betUi || 'classic') === m ? '' : 'secondary'}" style="padding:8px 12px" data-betui="${m}">${l}</button>`).join('')}</span></div>
+      <span style="display:flex;gap:6px">${[['box', 'Chipbox'], ['classic', 'Klassisch']].map(([m, l]) => `<button class="btn ${(state.settings.betUi || 'box') === m ? '' : 'secondary'}" style="padding:8px 12px" data-betui="${m}">${l}</button>`).join('')}</span></div>
 
     <div class="card toggle" style="margin-top:10px"><span>Entwickler-Werkzeuge (Springen)</span>
       <button class="btn ${state.settings.devTools ? '' : 'secondary'}" data-dev="${state.settings.devTools ? 0 : 1}">${state.settings.devTools ? 'An' : 'Aus'}</button></div>

@@ -316,8 +316,8 @@ Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 ## 8c. Handy-Menüs: Grundsatz
 Das Handy ist Fernbedienung, der Beamer erklärt. Auf dem Handy nur, was man zum Handeln braucht: Überschrift in einem Wort („Selbstwette“, „Seitenwette“), große Zahl, Chips, ein Knopf, der sagt, was passiert („15 Chips einloggen“). Keine Kategorien, keine Erklärsätze, keine Regelhinweise in der Kopfzeile. Kopfzeile: Team, Chips, Akte/Taschen, Uhr.
 
-## 8d. Wett-Menü „Chipbox“ (Alternative zum Vergleichen)
-In der Moderation unter Einstellungen umschaltbar (Klassisch / Chipbox). Oben ein Filzfach mit Chips 5/10/25, freie Chips und ↺. Darunter eine Zeile pro Team: die eigene („Selbstwette“) und alle anderen („Seitenwette“, grau). Chips aus dem Fach auf eine Zeile ziehen oder Chip antippen und dann die Zeile antippen. Es gibt nur eine Seitenwette: Zieht man auf ein anderes Team, wandert sie dorthin. Liegen Chips auf einer Seitenwette, erscheint ein Schalter richtig/falsch mit Quote.
+## 8d. Wett-Menü „Chipbox“ (Standard)
+Standard seit dem iPhone-Test; das klassische Menü ist in der Moderation unter Einstellungen weiter wählbar. Oben ein Filzfach mit Chips 5/10/25, freie Chips und ↺. Darunter eine Zeile pro Team: die eigene („Selbstwette“) und alle anderen („Seitenwette“, grau). Chips aus dem Fach auf eine Zeile ziehen oder Chip antippen und dann die Zeile antippen. Es gibt nur eine Seitenwette: Zieht man auf ein anderes Team, wandert sie dorthin. Liegen Chips auf einer Seitenwette, erscheint ein Schalter richtig/falsch mit Quote.
 
 ## 8e. Fragen-Dateien
 Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (`game.json` = echter Katalog, `test.json` = Rechenaufgaben zum Testen). Die Wahl wird gespeichert und überlebt Neustarts.
@@ -356,7 +356,7 @@ Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (
 - [ ] Fragenkatalog v2: Schwierigkeit nach dem Test anpassen
 - [ ] Testabend mit echten Handys
 - [ ] Tutorialrunde vor Runde 1: kurze Proberunde ohne echte Chips, in der alle Bedienelemente einmal vorkommen (Wetten, Antworten, Akte)
-- [ ] Sortieren am Handy verbessern: statt ▲/▼-Pfeilen Karten per Ziehen und Ablegen (Drag & Drop) umsortieren, mit Haptik im Sinne von Gefühl: Karte hebt sich an, folgt dem Finger, andere Karten weichen sichtbar aus, rastet ein (keine Vibration nötig)
+- [x] Sortieren am Handy per Ziehen: Karte folgt dem Finger, die anderen rutschen auf den freien Platz
 - [ ] Nice to have zum Schluss: mehr Ronny-Animationen bei besonderen Momenten (z. B. Looping bei großem Gewinn, Jubeln, Zittern beim Jackpot-Leck)
 - [ ] Optional: andere Fragetypen im Finale (z. B. Zahlenstrahl als Boss-Frage, Treffer = Platz 1)
 - [ ] Vor Silvester: Entwickler-Werkzeuge (Springen, +100 Chips) in der Moderation ausschalten

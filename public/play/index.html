@@ -91,10 +91,14 @@
   .alist { display: flex; flex-direction: column; gap: 10px; }
   .alist .ans { min-height: 64px; }
   .sorthint { color: var(--text-muted); font-size: 13px; letter-spacing: .1em; }
-  .sortrow { min-height: 58px; }
-  .sortrow { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--gold-dim); padding: 8px 8px 8px 14px; font-size: 18px; }
-  .sortrow .lbl { flex: 1; }
-  .sortrow .sbtn { min-width: 46px; padding: 8px 0; }
+  .sortlist { display: flex; flex-direction: column; gap: 10px; }
+  .sortrow { display: flex; align-items: center; gap: 12px; min-height: 62px; background: var(--surface); border: 2px solid var(--gold-dim); border-radius: 12px; padding: 8px 14px; font-size: 19px;
+    touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .18s ease; position: relative; }
+  .sortrow .num { font-family: var(--font-display); color: var(--gold); font-size: 24px; width: 22px; }
+  .sortrow .lbl { flex: 1; font-weight: 700; }
+  .sortrow .grip { color: var(--gold-soft); font-size: 26px; }
+  .sortrow.lift { transition: none; z-index: 5; border-color: var(--gold); background: #2a2410; box-shadow: 0 12px 28px rgba(0,0,0,.6); }
+  .sortrow.done { touch-action: auto; opacity: .85; } .sortrow.done .grip { visibility: hidden; }
   .done { color: var(--good); font-weight: 700; }
   .btn.full { width: 100%; padding: 17px; font-size: 16px; }
   .breakdown { width: 100%; margin-top: 14px; text-align: left; font-size: 14px; }
@@ -208,7 +212,10 @@ function betPayload(d) {
 let draftTimer = null;
 function sendDraft(msg) { clearTimeout(draftTimer); draftTimer = setTimeout(() => net.send(msg), 250); }
 
+let sortDrag = false; // während des Ziehens beim Sortieren nicht neu zeichnen (sonst reißt das Ziehen ab)
+let renderPending = false;
 function render() {
+  if (sortDrag) { renderPending = true; return; }
   // Eingabe nicht verlieren, wenn während des Tippens ein Update kommt
   const prev = document.querySelector('input');
   const val = prev ? prev.value : '';
@@ -549,6 +556,52 @@ function boxView(g) {
     <button class="btn full ${locked ? 'locked' : ''}" id="sendBet">${locked ? `✓ ${fmt(total)} eingeloggt` : `${fmt(total)} Chips einloggen`}</button>`;
 }
 
+// Sortieren per Ziehen: Zeile folgt dem Finger, die anderen rutschen auf den freien Platz
+function bindSort(d) {
+  const rows = [...view.querySelectorAll('[data-sortrow]')];
+  if (!rows.length || rows[0].classList.contains('done')) return;
+  rows.forEach((row, from) => {
+    row.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      const rects = rows.map((r) => r.getBoundingClientRect());
+      const step = rows.length > 1 ? rects[1].top - rects[0].top : rects[0].height;
+      const startY = ev.clientY;
+      let to = from;
+      sortDrag = true;
+      row.classList.add('lift');
+      try { row.setPointerCapture(ev.pointerId); } catch {}
+      const move = (e) => {
+        const dy = e.clientY - startY;
+        row.style.transform = `translateY(${dy}px) scale(1.03)`;
+        to = Math.max(0, Math.min(rows.length - 1, Math.round(from + dy / step)));
+        rows.forEach((r, i) => {
+          if (i === from) return;
+          let s = 0;
+          if (from < to && i > from && i <= to) s = -step;
+          if (from > to && i >= to && i < from) s = step;
+          r.style.transform = s ? `translateY(${s}px)` : '';
+        });
+      };
+      const up = () => {
+        row.removeEventListener('pointermove', move);
+        row.removeEventListener('pointerup', up);
+        row.removeEventListener('pointercancel', up);
+        sortDrag = false;
+        if (to !== from) {
+          const [id] = d.sort.splice(from, 1);
+          d.sort.splice(to, 0, id);
+          net.send({ t: 'select', value: d.sort });
+        }
+        renderPending = false;
+        render();
+      };
+      row.addEventListener('pointermove', move);
+      row.addEventListener('pointerup', up);
+      row.addEventListener('pointercancel', up);
+    });
+  });
+}
+
 // Chip auf eine Zeile legen
 function boxDrop(g, rowKey, value) {
   const d = draftFor(g);
@@ -704,8 +757,9 @@ function questionView(g) {
     if (answered) d.sort = me.answer.slice();
     if (!d.sort) d.sort = Array.isArray(me.selection) ? me.selection.slice() : q.items.map((it) => it.id);
     const label = (id) => q.items.find((it) => it.id === id).label;
-    return wrap(`${head}<div class="sorthint">↑ zuerst</div>${d.sort.map((id, i) => `<div class="sortrow"><span class="lbl">${i + 1}. ${esc(label(id))}</span>
-      <button class="sbtn" data-up="${i}" ${i === 0 || answered ? 'disabled' : ''}>▲</button><button class="sbtn" data-down="${i}" ${i === d.sort.length - 1 || answered ? 'disabled' : ''}>▼</button></div>`).join('')}`)
+    // Karten mit dem Finger hoch und runter ziehen, die anderen weichen aus
+    return wrap(`${head}<div class="sorthint">↑ zuerst</div><div class="sortlist">${d.sort.map((id, i) => `<div class="sortrow ${answered ? 'done' : ''}" data-sortrow="${i}">
+      <span class="num">${i + 1}</span><span class="lbl">${esc(label(id))}</span><span class="grip">≡</span></div>`).join('')}</div>`)
       + `${hint}${btn}`;
   }
   return head;
@@ -984,8 +1038,7 @@ function bind(g) {
   // Auswahl sofort still melden, abgegeben wird erst mit dem Knopf
   $$('[data-opt]', (el) => { d.opt = Number(el.dataset.opt); net.send({ t: 'select', value: d.opt }); render(); });
   $$('[data-month]', (el) => { d.month = Number(el.dataset.month); net.send({ t: 'select', value: d.month }); render(); });
-  $$('[data-up]', (el) => { const i = Number(el.dataset.up); [d.sort[i - 1], d.sort[i]] = [d.sort[i], d.sort[i - 1]]; net.send({ t: 'select', value: d.sort }); render(); });
-  $$('[data-down]', (el) => { const i = Number(el.dataset.down); [d.sort[i + 1], d.sort[i]] = [d.sort[i], d.sort[i + 1]]; net.send({ t: 'select', value: d.sort }); render(); });
+  bindSort(d);
   const est = document.getElementById('est');
   if (est) est.oninput = () => sendDraft({ t: 'select', value: est.value });
   $$('[data-raise]', (el) => net.send({ t: 'raise', choice: el.dataset.raise }));
