@@ -53,17 +53,9 @@
   .bxtray { display: flex; align-items: center; gap: 14px; padding: 14px; background: #0f5132; border: 3px solid var(--gold-dim); border-radius: 16px; box-shadow: inset 0 4px 14px rgba(0,0,0,.45); }
   .bxtray .pchip { width: 62px; height: 62px; font-size: 18px; touch-action: none; }
   .bxtray .pchip.sel { outline: 3px solid var(--gold); outline-offset: 3px; }
-  .bxnext { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 12px; border: 1px solid var(--gold-dim); background: var(--surface); }
-  .bxnext .k { font-size: 12px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
-  .bxnext b { color: var(--gold); font-size: 17px; }
   .bxhead { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-soft); margin: 2px 4px -4px; }
   .bxhead b { color: var(--ivory); font-size: 16px; letter-spacing: .04em; }
-  .bxrows.many .bxrow { min-height: 46px; padding: 4px 12px; }
-  /* 5–6 Teams: Fach etwas kompakter, damit „Einloggen“ auf dem iPhone sichtbar bleibt */
-  .bxtray.many { padding: 10px 14px; }
-  .bxtray.many .bxchips { grid-template-columns: repeat(3, 52px); gap: 8px; }
-  .bxtray.many .pchip { width: 52px; height: 52px; font-size: 15px; }
-  .bxtray.many .pchip.allin { font-size: 11px; }
+  .bxrows.many .bxrow { min-height: 54px; padding: 6px 12px; }
   .bxchips { display: grid; grid-template-columns: repeat(3, 62px); gap: 10px; }
   .bxside { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .bxtray .pchip.allin { font-size: 13px; line-height: 1; letter-spacing: .06em; font-weight: 800; }
@@ -599,9 +591,9 @@ function boxView(g) {
       <span class="bxlbl">${isSelf ? 'Selbstwette' : 'Seitenwette'}</span>${pick}${house}<span class="bxval">${val ? fmt(val) : ''}</span></div>`;
   };
   const total = d.bet + (d.sideTarget ? d.sideAmount : 0);
-  return `${nextQuestionLine(g)}
+  return `
     <div class="bxhead"><span>Eure Chips</span><span><b>${fmt(free)}</b> frei</span></div>
-    <div class="bxtray ${state.teams.length > 4 ? 'many' : ''}"><div class="bxchips">${BOX_CHIPS.map((v, i) => {
+    <div class="bxtray"><div class="bxchips">${BOX_CHIPS.map((v, i) => {
       const off = dis || (free <= 0 || (v !== 'all' && free < v) ? 'disabled' : ''); // zu wenig frei → grau
       return `<button class="pchip bxchip ${v === 'all' ? 'allin' : ''} ${String(boxPick) === String(v) ? 'sel' : ''}" data-bxchip="${v}" ${off} style="${CHIP_STYLES[i]}">${v === 'all' ? 'ALL<br>IN' : v}</button>`;
     }).join('')}</div>
@@ -610,12 +602,6 @@ function boxView(g) {
     <div class="bxrows ${state.teams.length > 4 ? 'many' : ''}">${row(self, true)}${state.teams.filter((t) => t.id !== me.team.id).map((t) => row(t, false)).join('')}</div>
     <div class="grow"></div>
     <button class="btn full ${locked ? 'locked' : ''}" id="sendBet">${locked ? `✓ ${fmt(total)} eingeloggt` : `${fmt(total)} Chips einloggen`}</button>`;
-}
-
-// Worauf man wettet: Fragetyp und Kategorie der kommenden Frage (die Frage selbst ist noch geheim)
-function nextQuestionLine(g) {
-  const what = [g.typeLabel, g.category].filter(Boolean).map(esc).join(' · ');
-  return what ? `<div class="bxnext"><span class="k">Nächste Frage</span><b>${what}</b></div>` : '';
 }
 
 // Sortieren per Ziehen: Zeile folgt dem Finger, die anderen rutschen auf den freien Platz
@@ -756,7 +742,7 @@ function betView(g) {
   const chipRow = (attr, max) => `<div class="quick">${[5, 10, 25].map((s, i) => `<button class="pchip" data-${attr}="${s}" ${dis} style="${CHIP_STYLES[i]}">+${s}</button>`).join('')}
       <button class="pchip" data-${attr}="${max}" ${dis} style="background:#0b0b0d;color:#d4af37;border:5px dashed #d4af37;font-size:12px">ALLES</button></div>`;
   const total = d.bet + (sideOn ? d.sideAmount : 0);
-  return `${nextQuestionLine(g)}
+  return `
     ${!showSide ? `<div class="card betcard">
       <div class="bettitle"><span>Selbstwette</span><button class="reset" data-breset ${dis} aria-label="Zurücksetzen">↺</button></div>
       <div class="betval">${fmt(d.bet)}</div>
