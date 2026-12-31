@@ -127,13 +127,16 @@ export function breakdown(r) {
   const add = (label, value, short) => { if (value) lines.push({ label, short: short || label, value, text: signed(value), tone: value > 0 ? 'plus' : 'minus' }); };
   add('Antwort', r.base || 0);
   if (r.angel) add('Schutzengel', r.angel);
+  if (r.house) add('Aufs Haus', r.house);
   const stake = r.folded || r.bet || 0;
   add('Einsatz', -stake);
+  if (r.insured) add('Versicherung', r.insured);
   if (r.folded) add('Ausgestiegen, Hälfte zurück', Math.floor(r.folded / 2), 'Ausgestiegen');
   else add('Gewinn aus Wette', r.returned || 0, 'Gewinn');
   if (r.side) {
     add('Seitenwette Einsatz', -r.side.amount, 'Seitenwette');
     add('Seitenwette gewonnen', r.side.payout, 'Seitenwette Gewinn');
+    if (r.side.insured) add('Versicherung', r.side.insured);
   }
   return { lines };
 }
