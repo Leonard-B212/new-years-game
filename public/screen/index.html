@@ -1161,7 +1161,7 @@ function guideCard(kind) {
 }
 // Items: was sie tun, aber nicht, woher man sie bekommt
 function itemsCard() {
-  return `<div class="guide items ${once('guide/items', 'anim-pop')}"><div class="k">Diese Dinge könnten euch heute begegnen</div>
+  return `<div class="guide items ${once('guide/items', 'anim-pop')}"><div class="k">Diese Items gibt es</div>
     <div class="ig">${Object.values(ITEM_INFO).map((i) => `<div class="it"><span class="ic">${i.icon}</span><div><b>${esc(i.label)}</b><span>${esc(i.text)}</span></div></div>`).join('')}</div></div>`;
 }
 
