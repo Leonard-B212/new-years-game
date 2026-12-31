@@ -60,8 +60,8 @@ Rhythmus: Speed-Trivia sind kurz und schnell (ca. 1 min), die Wett-Fragen langsa
 
 1. **Ansage** – Beamer zeigt Fragetyp + Kategorie, noch nicht die Frage
 2. **Wetten** (Timer 45 s, verdeckt am Handy; Einsatz nur über Chips antippen, Seitenwette aufklappbar)
-   - **Einsatz auf sich selbst:** richtig → Einsatz × 2, falsch → Einsatz in den Jackpot
-   - **Seitenwette auf ein anderes Team:** „Team X liegt richtig/falsch“, Quote nach Spielstand (auf Schwächere zu setzen zahlt mehr)
+   - **Entweder** Einsatz auf sich selbst: richtig → Einsatz × 2, falsch → Einsatz in den Jackpot
+   - **oder** Seitenwette auf ein anderes Team: „Team X liegt richtig/falsch“, Quote nach Teamzahl und Spielstand (auf Schwächere zu setzen zahlt mehr)
 3. **Frage** – alle antworten mit Timer
 4. **Nachlegen oder Aussteigen** (Timer 25 s) – Beamer zeigt anonym die Verteilung der Antworten. Jedes Team kann den Einsatz verdoppeln oder aussteigen (Hälfte zurück)
 5. **Auflösung + Auszahlung**, Spruch von Ronny
@@ -76,7 +76,8 @@ Rhythmus: Speed-Trivia sind kurz und schnell (ca. 1 min), die Wett-Fragen langsa
 | Zeitstrahl 2026 | Platz 1: 20, Platz 2: 10 | wie Zahlenstrahl | Platz 1 |
 
 - Einsätze werden beim Schließen der Wettphase abgezogen. Alles, was nicht zurückkommt, wandert in den Jackpot.
-- Seitenwette: Quote 2,0 bis 2,5 je nach Spielstand des Ziel-Teams (auf den Letzten „richtig“ zu setzen zahlt 2,5).
+- **Eine Wette pro Frage:** entweder Selbstwette oder Seitenwette, nie beides (seit dem Testabend am 30.12., zwei Wetten waren zu viel). Der Pflichteinsatz gilt für die eine Wette. Nachlegen/Aussteigen gilt für die eine Wette, auch für eine Seitenwette.
+- Seitenwette: Quote nach **Trefferquote** p (wie oft das Team bei Wettfragen bisher „richtig“ lag), „richtig“ = 0,9/p (×1,2 bis ×5), „falsch“ = 0,9/(1−p) (×1,1 bis ×4). Vor den ersten Treffern gilt eine Schätzung aus dem Chipstand (p₀ = 1/(n·(0,7+0,3·f)), f = 0 Chip-Erster bis 1 Letzter), sie zählt wie 3 gedachte Fragen. 4 Teams am Start: richtig ×2,5 bis ×3,6, falsch ×1,4 bis ×1,2. Nach 8 Fragen: 6× richtig → ×1,4, 2× richtig → ×3,4. Gleichstände und leichte Fragen gleichen sich so von selbst aus (Testabend 30.12.: zu oft geteilter Platz 1). Im Schnitt ~0,9 zurück, etwas unter der Selbstwette.
 - Aussteigen: Hälfte des Einsatzes zurück, der Rest in den Jackpot. Der Grundgewinn bleibt.
 - Verdoppeln kostet den Einsatz noch einmal. Die Nachlegen-Phase entfällt, wenn niemand gesetzt hat.
 - Timer (großzügig, Teams müssen sich absprechen): Wetten 45 s, Nachlegen 25 s, Fragen je Typ (Speed-Trivia 20 s, Zahlenstrahl 45 s, Sortieren 45 s, Zeitstrahl 40 s, pro Frage über `seconds` änderbar), Kette 25/4/20 s, Münzwurf und Ronnys Zahl 25 s. Haben alle eingeloggt, geht es sofort weiter.
@@ -196,7 +197,7 @@ Ronny zieht eine Regel für die Runde, z. B.: „Doppelte Einsätze“, „Seite
 | Regel | Wirkung |
 |---|---|
 | Doppelte Gewinne | Alle Grundgewinne ×2, auch der Starttopf bei Höher oder tiefer |
-| Seitenwetten-Rausch | Seitenwetten-Quoten +1 (×3 bis ×3,5) |
+| Seitenwetten-Rausch | Seitenwetten-Quoten +1 |
 | Steuerrunde | Am Rundenende zahlt der Führende 10 % in den Jackpot |
 | Kein Zurück | Aussteigen in der Nachlegen-Phase verboten |
 | Pflichteinsatz | Bei Wettfragen mindestens 10 Chips auf sich selbst |
@@ -278,7 +279,9 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 
 **Umgesetzt:**
 - Kommt nach dem Zwischenstand der letzten Runde, wenn `content/game.json` einen Block `finale` hat: `{ "boss": [4× trivia], "allIn": trivia }`.
-- Ronnys Leben = Jackpot beim Start des Finales, mindestens 150. Falsche Antworten machen den Schatz größer, aber nicht das Leben.
+- Ronnys Leben = **75 % aller Team-Chips** beim Start des Finales, mindestens der Jackpot und mindestens 150. Falsche Antworten machen den Schatz größer, aber nicht das Leben. Vorher war das Leben nur der Jackpot: Bei reichen Teams fiel Ronny fast immer in Frage 1–2.
+- Moderation, Einstellungen: **Boss Leicht / Mittel / Schwer** = 60 / 75 / 90 %. Wird beim Start des Finales einmal festgelegt, im Finale gesperrt.
+- Messung (31.12.): 23 Bot-Spiele bis zum Finale (Summe Chips ~2.200, Jackpot ~850), dann je 400 Bosskämpfe mit der echten Logik. Bei 75 %: gemischtes Laden und 65 % richtig → fällt in Frage 2–4 verteilt, überlebt 29 %. Zum Ende mutiger, 65 % richtig → meist Frage 3, überlebt 9 %. Nur 20 % laden → überlebt fast immer. 100 % war zu schwer (überlebt 25–55 %), die alte Regel zu leicht (fällt 75–94 % bis Frage 2).
 - Pro Boss-Frage: Raketen laden (Timer wie beim Wetten, einloggen und lösen) → Frage (Multiple Choice, erste Abgabe zählt) → Abschuss.
 - Treffer: Schaden = geladene Chips, die Chips kommen zurück. Das schnellste richtige Team macht ×1,5 (★).
 - Daneben: Die Chips landen in Ronnys Schatz.
@@ -319,7 +322,7 @@ Das Handy ist Fernbedienung, der Beamer erklärt. Auf dem Handy nur, was man zum
 Auch der Beamer bleibt schlank: Kopfzeile nur „Runde x/y · Frage a/b“, Jackpot und Uhr (die Rundenregel steht nur beim Rundenstart). Rundenstart: „Runde 1“ und „8 Fragen“. Ansage: Fragetyp groß, Kategorie darunter (sie ist das Einzige, worauf man vor der Frage wetten kann). Wetten: nur „Machen Sie Ihre Einsätze!“ und die Quoten. Keine Erklärsätze unter den Überschriften, kein Kategorie-Kicker über Fragen.
 
 ## 8d. Wett-Menü „Chipbox“ (Standard)
-Standard seit dem iPhone-Test; das klassische Menü ist in der Moderation unter Einstellungen weiter wählbar. Oben ein Filzfach mit Chips 5/10/25, freie Chips und ↺. Darunter eine Zeile pro Team: die eigene („Selbstwette“) und alle anderen („Seitenwette“, grau). Chips aus dem Fach auf eine Zeile ziehen oder Chip antippen und dann die Zeile antippen. Es gibt nur eine Seitenwette: Zieht man auf ein anderes Team, wandert sie dorthin. Liegen Chips auf einer Seitenwette, erscheint ein Schalter richtig/falsch mit Quote.
+Standard seit dem iPhone-Test; das klassische Menü ist in der Moderation unter Einstellungen weiter wählbar. Oben ein Filzfach mit Chips 5/10/25, freie Chips und ↺. Darunter eine Zeile pro Team: die eigene („Selbstwette“) und alle anderen („Seitenwette“, grau). Chips aus dem Fach auf eine Zeile ziehen oder Chip antippen und dann die Zeile antippen. Es gibt nur eine Wette: Legt man einen Chip auf eine andere Zeile, wandert die ganze Wette dorthin (auch von der eigenen Zeile weg). Liegen Chips auf einer Seitenwette, erscheint ein Schalter richtig/falsch mit Quote.
 
 ## 8e. Fragen-Dateien
 Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (`game.json` = echter Katalog, `test.json` = Rechenaufgaben zum Testen). Die Wahl wird gespeichert und überlebt Neustarts.

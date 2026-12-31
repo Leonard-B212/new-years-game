@@ -17,6 +17,7 @@
 
 const MIN_HP = 150;
 const CRIT = 1.5;
+const HP_SHARE = 0.75; // Boss-Leben = 75 % aller Team-Chips (vorläufig, siehe Messung)
 const TIMED = ['load', 'question', 'allInBet', 'allInQuestion'];
 
 function invalid(msg) { const e = new Error(msg); e.userFacing = true; throw e; }
@@ -26,7 +27,11 @@ const finaleMethods = {
 
   finaleStart() {
     const g = this.state.game;
-    const hp = Math.max(MIN_HP, g.jackpot);
+    // Leben wächst mit den Chips im Spiel, sonst fällt Ronny bei reichen Teams in der ersten Frage.
+    // Anteil aller Team-Chips (settings.finaleHpShare), mindestens der Jackpot und MIN_HP.
+    const share = this.state.settings.bossShare ?? this.content.settings.finaleHpShare ?? HP_SHARE;
+    const allChips = this.state.teams.reduce((s, t) => s + t.chips, 0);
+    const hp = Math.max(MIN_HP, g.jackpot, Math.round(allChips * share));
     g.step = 'finale';
     g.cur = null;
     g.rule = null; // Rundenregeln gelten im Finale nicht

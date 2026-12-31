@@ -124,7 +124,7 @@ class Engine {
     const stepIdx = this.stepsOf(type).indexOf(g.step);
     if (stepIdx >= this.stepsOf(type).indexOf('question')) base.question = type.publicQuestion(q, cur);
     if (g.step === 'bet') base.odds = cur.oddsPreview;
-    if (g.step === 'raise') base.raiseInfo = { answers: this.anonymousAnswers(), betting: Object.keys(cur.lockedBets).filter((id) => cur.lockedBets[id] > 0).map(Number) };
+    if (g.step === 'raise') base.raiseInfo = { answers: this.anonymousAnswers(), betting: this.teamIds().filter((id) => this.stakeOf(id) > 0) };
     if (g.step === 'reveal') base.result = cur.result;
     if (q.type === 'chain') base.chain = this.chainPublic();
     if (q.type === 'fuse') { base.fuse = this.fusePublic(); delete base.question; }
@@ -264,9 +264,10 @@ class Engine {
     const t = this.team(teamId);
     const a = Math.floor(Number(amount) || 0);
     const min = this.minBet(teamId);
-    if (a < min || a > t.chips) throw new GameError(`Einsatz muss zwischen ${min} und ${t.chips} liegen.`);
+    if (a < 0 || a > t.chips) throw new GameError(`Einsatz muss zwischen 0 und ${t.chips} liegen.`);
     let sb = null;
     if (side && Number(side.amount) > 0) {
+      if (a > 0) throw new GameError('Entweder auf euch oder auf ein anderes Team setzen.');
       const target = Number(side.target);
       const sa = Math.floor(Number(side.amount));
       if (target === teamId || !this.team(target)) throw new GameError('Ungültiges Ziel für die Seitenwette.');
@@ -274,6 +275,7 @@ class Engine {
       if (sa > t.chips - a) throw new GameError('So viele Chips hast du nicht.');
       sb = { target, pick: side.pick, amount: sa };
     }
+    if (a + (sb ? sb.amount : 0) < Math.min(min, t.chips)) throw new GameError(`Mindestens ${min} Chips setzen.`);
     return { amount: a, side: sb };
   }
 
@@ -312,9 +314,16 @@ class Engine {
     this.store.save(this.state);
   }
 
+  // Eine Wette pro Frage: entweder auf sich selbst (lockedBets) oder auf ein anderes Team (lockedSide)
+  stakeOf(teamId) {
+    const cur = this.state.game && this.state.game.cur;
+    if (!cur) return 0;
+    return (cur.lockedBets[teamId] || 0) + (cur.lockedSide[teamId] ? cur.lockedSide[teamId].amount : 0);
+  }
+
   raise(teamId, choice) {
     const g = this.requireStep('raise');
-    const stake = g.cur.lockedBets[teamId] || 0;
+    const stake = this.stakeOf(teamId);
     if (stake <= 0) throw new GameError('Ihr habt keinen Einsatz gesetzt.');
     if (!['stay', 'double', 'fold'].includes(choice)) throw new GameError('Ungültige Wahl.');
     if (choice === 'fold' && this.hasRule('noFold')) throw new GameError('Kein Zurück: Aussteigen ist diese Runde verboten.');
@@ -393,7 +402,7 @@ class Engine {
       if (leaving === 'raise') this.applyRaises();
       let next = this.stepsOf(type)[this.stepsOf(type).indexOf(leaving) + 1];
       // Nachlegen überspringen, wenn niemand etwas gesetzt hat
-      if (next === 'raise' && !Object.values(g.cur.lockedBets).some((b) => b > 0)) next = 'reveal';
+      if (next === 'raise' && !this.teamIds().some((id) => this.stakeOf(id) > 0)) next = 'reveal';
       if (!next) {
         // Zwischen zwei Fragen kann Ronny ein Zufallsereignis ausrufen
         if (leaving === 'reveal' && this.rollEvent()) { this.eventStart(); this.resumeTimers(); } else this.afterSlot();
@@ -530,23 +539,44 @@ class Engine {
       return;
     }
     const need = g.step === 'raise'
-      ? Object.keys(g.cur.lockedBets).filter((id) => g.cur.lockedBets[id] > 0).length
+      ? this.teamIds().filter((id) => this.stakeOf(id) > 0).length
       : this.state.teams.length;
     if (this.submittedIds().length >= need) this.advance();
   }
 
-  // Quote für Seitenwetten: Auf Schwächere zu setzen zahlt mehr.
+  // Quote für Seitenwetten nach Trefferquote: Wie oft lag das Team bei Wettfragen bisher „richtig“?
+  // Start (noch keine Treffer): Schätzung aus dem Chipstand, 4 Teams → Erster ×2,5, Letzter ×3,6.
+  // Mit jeder Wettfrage zählt die echte Trefferquote mehr (wie 3 gedachte Fragen Vorwissen).
+  // Gleichstände und leichte Fragen treiben die Trefferquote hoch und drücken die Quote von selbst.
+  // Im Schnitt ~0,9 zurück, etwas unter der Selbstwette, damit die eigene Antwort das Spiel bleibt.
   computeOdds() {
+    const g = this.state.game;
+    const stats = (g && g.oddsStats) || { qs: 0, hits: {} };
     const teams = this.state.teams.slice().sort((a, b) => b.chips - a.chips);
-    const n = teams.length;
+    const n = Math.max(teams.length, 2);
+    const PRIOR = 3;
     const odds = {};
     teams.forEach((t) => {
       const rank = 1 + teams.filter((o) => o.chips > t.chips).length;
-      const f = n > 1 ? (rank - 1) / (n - 1) : 0;
+      const f = teams.length > 1 ? (rank - 1) / (teams.length - 1) : 0;
+      const p0 = 1 / (n * (0.7 + 0.3 * f)); // Erster trifft öfter als der Letzte
+      const p = ((stats.hits[t.id] || 0) + PRIOR * p0) / (stats.qs + PRIOR);
       const extra = this.hasRule('side3') ? 1 : 0; // Rundenregel: eine Quote mehr
-      odds[t.id] = { right: Math.round((2 + extra + 0.5 * f) * 10) / 10, wrong: Math.round((2 + extra + 0.5 * (1 - f)) * 10) / 10 };
+      const r1 = (v) => Math.round(v * 10) / 10;
+      odds[t.id] = {
+        right: r1(Math.min(5, Math.max(1.2, 0.9 / p)) + extra),
+        wrong: r1(Math.min(4, Math.max(1.1, 0.9 / (1 - p))) + extra),
+      };
     });
     return odds;
+  }
+
+  // Trefferquote für die Quoten mitzählen (nur Fragen mit Wetten)
+  countOddsStats(scores) {
+    const g = this.state.game;
+    const st = g.oddsStats || (g.oddsStats = { qs: 0, hits: {} });
+    st.qs += 1;
+    for (const [id, sc] of Object.entries(scores)) if (sc && sc.correct) st.hits[id] = (st.hits[id] || 0) + 1;
   }
 
   // Nicht abgegebene Auswahl wird zur Antwort, zählt aber als langsamste
@@ -563,11 +593,14 @@ class Engine {
     const cur = g.cur;
     for (const t of this.state.teams) {
       const b = cur.bets[t.id] || cur.betDrafts[t.id] || { amount: 0, side: null };
-      const amount = Math.min(Math.max(b.amount, this.minBet(t.id)), t.chips);
+      const min = this.minBet(t.id);
+      const hasSide = !!(b.side && this.team(b.side.target) && b.side.amount > 0);
+      // Eine Wette: mit Seitenwette nichts auf sich selbst; Pflichteinsatz gilt für die eine Wette
+      const amount = hasSide ? 0 : Math.min(Math.max(b.amount, min), t.chips);
       t.chips -= amount;
       cur.lockedBets[t.id] = amount;
-      if (b.side && this.team(b.side.target)) {
-        const sa = Math.min(b.side.amount, t.chips);
+      if (hasSide) {
+        const sa = Math.min(Math.max(b.side.amount, min), t.chips);
         if (sa > 0) {
           t.chips -= sa;
           const odds = cur.oddsPreview[b.side.target] ? cur.oddsPreview[b.side.target][b.side.pick] : 2;
@@ -582,16 +615,18 @@ class Engine {
     const cur = g.cur;
     for (const [id, choice] of Object.entries(cur.raises)) {
       const t = this.team(Number(id));
-      const stake = cur.lockedBets[id] || 0;
+      const side = cur.lockedSide[id];
+      const stake = this.stakeOf(Number(id)); // gilt für die eine Wette, egal ob auf sich oder ein anderes Team
       if (!t || stake <= 0) continue;
       if (choice === 'double' && t.chips >= stake) {
         t.chips -= stake;
-        cur.lockedBets[id] = stake * 2;
+        if (side) side.amount = stake * 2; else cur.lockedBets[id] = stake * 2;
       } else if (choice === 'fold') {
         const refund = Math.floor(stake / 2);
         t.chips += refund;
         g.jackpot += stake - refund;
         cur.lockedBets[id] = 0;
+        if (side) delete cur.lockedSide[id];
         cur.folded = cur.folded || {};
         cur.folded[id] = stake;
       }
@@ -634,6 +669,7 @@ class Engine {
       teams[id].side = { ...sb, win, payout };
       teams[id].delta += payout - sb.amount;
     }
+    if (type.withBets) this.countOddsStats(scores);
     cur.result = { solution: type.solution(q, cur), teams };
   }
 
@@ -720,17 +756,20 @@ class Engine {
       } else if (g.step === 'chain') {
         this.chainBot(teamId);
       } else if (g.step === 'bet' && !g.cur.bets[teamId]) {
-        const amount = Math.max(this.minBet(teamId), Math.random() < 0.7 ? Math.floor(Math.random() * Math.min(30, t.chips)) : 0);
+        const min = Math.min(this.minBet(teamId), t.chips);
         const others = this.state.teams.filter((o) => o.id !== teamId);
-        const side = others.length && Math.random() < 0.3 && t.chips - amount > 5
-          ? { target: others[Math.floor(Math.random() * others.length)].id, pick: Math.random() < 0.5 ? 'right' : 'wrong', amount: 5 }
-          : null;
-        this.placeBet(teamId, { amount, side });
+        if (others.length && Math.random() < 0.3 && t.chips >= Math.max(5, min)) {
+          const target = others[Math.floor(Math.random() * others.length)].id;
+          this.placeBet(teamId, { amount: 0, side: { target, pick: Math.random() < 0.5 ? 'right' : 'wrong', amount: Math.max(5, min) } });
+        } else {
+          const amount = Math.max(min, Math.random() < 0.7 ? Math.floor(Math.random() * Math.min(30, t.chips)) : 0);
+          this.placeBet(teamId, { amount });
+        }
       } else if (g.step === 'question' && !g.cur.answers[teamId]) {
         this.answer(teamId, TYPES[q.type].botAnswer(q, g.cur));
-      } else if (g.step === 'raise' && !g.cur.raises[teamId] && (g.cur.lockedBets[teamId] || 0) > 0) {
+      } else if (g.step === 'raise' && !g.cur.raises[teamId] && this.stakeOf(teamId) > 0) {
         const r = Math.random();
-        let choice = r < 0.7 ? 'stay' : r < 0.9 && t.chips >= g.cur.lockedBets[teamId] ? 'double' : 'fold';
+        let choice = r < 0.7 ? 'stay' : r < 0.9 && t.chips >= this.stakeOf(teamId) ? 'double' : 'fold';
         if (choice === 'fold' && this.hasRule('noFold')) choice = 'stay';
         this.raise(teamId, choice);
       }
@@ -754,6 +793,13 @@ class Engine {
       case 'volume':
         s.settings.volume = Math.max(0, Math.min(1, Number(args.value) || 0));
         break;
+      case 'bossLevel': { // Boss-Leben: Anteil aller Team-Chips, wird beim Start des Finales einmal festgelegt
+        const v = Number(args.value);
+        if (![0.6, 0.75, 0.9].includes(v)) throw new GameError('Ungültige Stufe.');
+        if (s.game && s.game.step === 'finale') throw new GameError('Das Finale läuft schon.');
+        s.settings.bossShare = v;
+        break;
+      }
       case 'betUi':
         s.settings.betUi = args.mode === 'classic' ? 'classic' : 'box';
         break;

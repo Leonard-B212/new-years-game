@@ -223,6 +223,14 @@ function draftFor(g) {
   return draft;
 }
 
+// Eine Wette pro Frage: entweder auf euch (bet) oder auf ein anderes Team (side*). Pflichteinsatz gilt für die eine Wette.
+function normBet(d) {
+  const chips = me.team.chips;
+  const min = Math.min(me.minBet || 0, chips);
+  if (d.sideTarget) { d.bet = 0; d.sideAmount = Math.max(min, Math.min(d.sideAmount, chips)); }
+  else { d.sideAmount = 0; d.bet = Math.max(min, Math.min(d.bet, chips)); }
+}
+
 // Aktuellen Wett-Entwurf still an den Server melden (zählt bei Zeitablauf)
 function betPayload(d) {
   return { amount: d.bet, side: d.sideTarget && d.sideAmount > 0 ? { target: d.sideTarget, pick: d.sidePick, amount: d.sideAmount } : null };
@@ -539,13 +547,12 @@ let sideOpen = false; // Seitenwette aufgeklappt (nur Anzeige)
 
 // ---------- Wetten, Alternative „Chipbox“ ----------
 // Oben ein Fach mit Chips, darunter eine Zeile pro Team. Chips aus dem Fach auf eine Zeile ziehen
-// (oder Chip antippen, dann Zeile antippen). Eigene Zeile = Selbstwette, andere = Seitenwette (nur eine gleichzeitig).
+// (oder Chip antippen, dann Zeile antippen). Eigene Zeile = Selbstwette, andere = Seitenwette. Immer nur eine Wette: ein Chip auf einer anderen Zeile nimmt alles mit.
 let boxPick = 10; // zuletzt gewählter Chipwert fürs Antippen
 const BOX_CHIPS = [5, 10, 25];
 function boxView(g) {
   const d = draftFor(g);
   const chips = me.team.chips;
-  const minBet = me.minBet || 0;
   const locked = !!me.bet;
   if (locked) {
     d.bet = me.bet.amount;
@@ -553,8 +560,7 @@ function boxView(g) {
     d.sidePick = me.bet.side ? me.bet.side.pick : d.sidePick;
     d.sideAmount = me.bet.side ? me.bet.side.amount : 0;
   }
-  d.bet = Math.max(minBet, Math.min(d.bet, chips));
-  d.sideAmount = Math.min(d.sideAmount, chips - d.bet);
+  if (!locked) normBet(d);
   const free = chips - d.bet - d.sideAmount;
   const dis = locked ? 'disabled' : '';
   const self = state.teams.find((x) => x.id === me.team.id) || me.team;
@@ -625,17 +631,17 @@ function bindSort(d) {
 function boxDrop(g, rowKey, value) {
   const d = draftFor(g);
   const chips = me.team.chips;
-  const free = chips - d.bet - d.sideAmount;
+  // Eine Wette: Chip auf eine andere Zeile legen nimmt die ganze Wette mit dorthin
+  const total = d.bet + (d.sideTarget ? d.sideAmount : 0);
+  const next = Math.min(chips, total + value);
   if (rowKey === 'self') {
-    d.bet = Math.min(chips - d.sideAmount, d.bet + Math.min(value, free));
+    d.sideTarget = null; d.sideAmount = 0; d.bet = next;
   } else {
     const id = Number(rowKey);
-    if (d.sideTarget !== id) { // Seitenwette wandert zum neuen Team
-      d.sideTarget = id;
-      if (!d.sidePick) d.sidePick = 'right';
-    }
-    d.sideAmount = Math.min(chips - d.bet, d.sideAmount + Math.min(value, free));
+    if (d.sideTarget !== id && !d.sidePick) d.sidePick = 'right';
+    d.sideTarget = id; d.bet = 0; d.sideAmount = next;
   }
+  normBet(d);
   sendDraft({ t: 'betDraft', ...betPayload(d) });
   render();
 }
@@ -645,7 +651,7 @@ function bindBox(g) {
   if (!document.querySelector('.bxtray')) return;
   const d = draftFor(g);
   const $$ = (sel, fn) => view.querySelectorAll(sel).forEach((el) => { el.onclick = (ev) => fn(el, ev); });
-  $$('[data-bxreset]', () => { d.bet = Math.min(me.team.chips, me.minBet || 0); d.sideTarget = null; d.sideAmount = 0; sendDraft({ t: 'betDraft', ...betPayload(d) }); render(); });
+  $$('[data-bxreset]', () => { d.bet = 0; d.sideTarget = null; d.sideAmount = 0; normBet(d); sendDraft({ t: 'betDraft', ...betPayload(d) }); render(); });
   $$('[data-bxpick]', (el, ev) => { ev.stopPropagation(); d.sidePick = d.sidePick === 'right' ? 'wrong' : 'right'; sendDraft({ t: 'betDraft', ...betPayload(d) }); render(); });
   $$('[data-bxrow]', (el, ev) => { if (ev && ev.target.closest('[data-bxpick]')) return; boxDrop(g, el.dataset.bxrow, boxPick); });
   document.querySelectorAll('[data-bxchip]').forEach((el) => {
@@ -694,9 +700,7 @@ function amountPicker({ value, add, reset, max, steps = [5, 10, 25], dis = '', l
 function betView(g) {
   const d = draftFor(g);
   const chips = me.team.chips;
-  const minBet = me.minBet || 0; // Rundenregel Pflichteinsatz
-  d.bet = Math.max(minBet, Math.min(d.bet, chips));
-  d.sideAmount = Math.min(d.sideAmount, chips - d.bet);
+  if (!me.bet) normBet(d);
   const others = state.teams.filter((t) => t.id !== me.team.id);
   const target = d.sideTarget ? state.teams.find((t) => t.id === d.sideTarget) : null;
   const odds = target && g.odds ? g.odds[d.sideTarget] : null;
@@ -715,12 +719,12 @@ function betView(g) {
       <button class="pchip" data-${attr}="${max}" ${dis} style="background:#0b0b0d;color:#d4af37;border:5px dashed #d4af37;font-size:12px">ALLES</button></div>`;
   const total = d.bet + (sideOn ? d.sideAmount : 0);
   return `
-    <div class="card betcard">
+    ${!showSide ? `<div class="card betcard">
       <div class="bettitle"><span>Selbstwette</span><button class="reset" data-breset ${dis} aria-label="Zurücksetzen">↺</button></div>
       <div class="betval">${fmt(d.bet)}</div>
       ${chipRow('badd', chips)}
     </div>
-    ${!showSide ? `<button class="sideopen" id="sideOpen" ${dis}>+ Seitenwette</button>` : `
+    <button class="sideopen" id="sideOpen" ${dis}>Lieber auf ein anderes Team</button>` : `
     <div class="card betcard sidecard">
       <div class="bettitle"><span>Seitenwette</span><button class="reset" data-sideoff ${dis} aria-label="Seitenwette entfernen">✕</button></div>
       <div class="sideteams">${others.map((t) => `<button class="steam ${d.sideTarget === t.id ? 'on' : ''}" data-target="${t.id}" ${dis}>${C(t, 40)}<span>${esc(t.name)}</span></button>`).join('')}</div>
@@ -728,7 +732,7 @@ function betView(g) {
         <div class="pick" style="margin-top:10px"><button class="choice ${d.sidePick === 'right' ? 'on' : ''}" data-pickside="right" ${dis}>richtig ${odds ? oddsTxt(odds.right) : ''}</button>
           <button class="choice ${d.sidePick === 'wrong' ? 'on' : ''}" data-pickside="wrong" ${dis}>falsch ${odds ? oddsTxt(odds.wrong) : ''}</button></div>
         <div class="betval" style="font-size:44px;margin-top:12px">${fmt(d.sideAmount)}</div>
-        ${chipRow('sadd', chips - d.bet)}` : ''}
+        ${chipRow('sadd', chips)}` : ''}
     </div>`}
     <div class="grow"></div>
     <button class="btn full ${locked ? 'locked' : ''}" id="sendBet">${locked ? `✓ ${fmt(total)} eingeloggt` : `${fmt(total)} Chips einloggen`}</button>`;
@@ -991,13 +995,14 @@ function chainRevealView(g) {
 
 // ---------- Nachlegen ----------
 function raiseView(g) {
-  const stake = me.lockedBet || 0;
+  const side = me.side;
+  const stake = me.lockedBet || (side ? side.amount : 0);
   if (stake <= 0) return `<div class="center card"><p class="big">Kein Einsatz gesetzt.</p><p class="muted">Die anderen entscheiden gerade, ob sie nachlegen.</p></div>`;
   const can = me.team.chips >= stake;
   const c = me.raise;
   // Oben groß der Einsatz, unten im Daumenbereich drei große Knöpfe
   const opt = (id, label, sub, dis = false) => `<button class="choice rsel ${c === id ? 'on' : ''}" data-raise="${id}" ${dis ? 'disabled' : ''}><b>${label}</b>${sub ? `<span>${sub}</span>` : ''}</button>`;
-  return `<div class="qtext" style="flex-direction:column;gap:6px"><span class="muted caps" style="font-size:14px">Euer Einsatz</span>
+  return `<div class="qtext" style="flex-direction:column;gap:6px"><span class="muted caps" style="font-size:14px">${side ? `Wette auf ${esc(teamName(side.target))} · ${side.pick === 'right' ? 'richtig' : 'falsch'}` : 'Euer Einsatz'}</span>
       <span class="deco" style="font-size:72px;color:var(--gold);line-height:1">${fmt(stake)}</span></div>
     <div class="rgrid">${opt('double', 'Verdoppeln', `−${fmt(stake)}`, !can)}${opt('stay', 'Bleiben', '')}
       ${g.rule && g.rule.id === 'noFold' ? '' : opt('fold', 'Aussteigen', `+${fmt(Math.floor(stake / 2))} zurück`)}</div>
@@ -1033,8 +1038,8 @@ const TIPS = {
   bet: [
     { sel: '.top .chip-count', text: 'Das sind eure Chips. Wer am Ende die meisten hat, gewinnt.' },
     { sel: '.bxtray', text: 'Euer Chipfach. Tippt einen Chip an oder zieht ihn nach unten auf eine Zeile. Mit ↺ fangt ihr von vorn an.' },
-    { sel: '[data-bxrow="self"]', text: 'Selbstwette: Hier setzt ihr auf eure eigene Antwort. Liegt ihr richtig, gibt es die Chips doppelt zurück, sonst sind sie weg.' },
-    { sel: '.bxrow:not([data-bxrow="self"])', text: 'Seitenwette, freiwillig: Chips auf ein anderes Team. Dann wählt ihr, ob es richtig oder falsch liegt. Die Quote steht dabei.' },
+    { sel: '[data-bxrow="self"]', text: 'Selbstwette: Chips auf eure eigene Antwort. Liegt ihr richtig, gibt es die Chips doppelt zurück, sonst sind sie weg.' },
+    { sel: '.bxrow:not([data-bxrow="self"])', text: 'Oder ihr setzt stattdessen auf ein anderes Team: Liegt es richtig oder falsch? Immer nur eine Wette, ein Chip auf einer anderen Zeile nimmt alles mit.' },
     { sel: '#sendBet', text: 'Fertig? Einloggen. Bis die Zeit um ist, könnt ihr noch umentscheiden.' },
   ],
   trivia: [{ sel: '.agrid, .alist', text: 'Antwort antippen und abgeben. Je schneller ihr richtig liegt, desto mehr Chips gibt es.' }],
@@ -1043,7 +1048,7 @@ const TIPS = {
   timeline: [{ sel: '.months', text: 'Tippt den Monat an und gebt ab. Wer am nächsten dran ist, gewinnt.' }],
   raise: [
     { sel: '.qtext .deco', text: 'Euer Einsatz. Auf dem Beamer seht ihr jetzt, was die anderen getippt haben, nur ohne Namen.' },
-    { sel: '.rgrid', text: 'Ihr seid euch sicher? Verdoppeln legt den Einsatz noch mal drauf. Eher nicht? Aussteigen gibt euch die Hälfte zurück. Bleiben ändert nichts.' },
+    { sel: '.rgrid', text: 'Gilt für eure Wette, egal auf wen. Ihr seid euch sicher? Verdoppeln legt den Einsatz noch mal drauf. Eher nicht? Aussteigen gibt euch die Hälfte zurück. Bleiben ändert nichts.' },
   ],
   chainGuess: [
     { sel: '.card', text: 'Euer Topf. Den gibt euch die Bank, ihr riskiert also keine eigenen Chips.' },
@@ -1152,13 +1157,13 @@ function bind(g) {
   const d = g ? draftFor(g) : null;
   const chips = me.team.chips;
   const betChanged = () => { sendDraft({ t: 'betDraft', ...betPayload(d) }); render(); };
-  $$('[data-badd]', (el) => { d.bet = Math.max(me.minBet || 0, Math.min(chips, d.bet + Number(el.dataset.badd))); d.sideAmount = Math.min(d.sideAmount, chips - d.bet); betChanged(); });
-  $$('[data-breset]', () => { d.bet = Math.min(chips, me.minBet || 0); betChanged(); });
-  $$('[data-target]', (el) => { d.sideTarget = Number(el.dataset.target); betChanged(); });
+  $$('[data-badd]', (el) => { d.bet = Math.min(chips, d.bet + Number(el.dataset.badd)); normBet(d); betChanged(); });
+  $$('[data-breset]', () => { d.bet = 0; normBet(d); betChanged(); });
+  $$('[data-target]', (el) => { if (!d.sideTarget) { d.sideAmount = d.bet; d.bet = 0; } d.sideTarget = Number(el.dataset.target); normBet(d); betChanged(); });
   $$('[data-pickside]', (el) => { d.sidePick = el.dataset.pickside; betChanged(); });
-  $$('[data-sadd]', (el) => { d.sideAmount = Math.max(0, Math.min(chips - d.bet, d.sideAmount + Number(el.dataset.sadd))); betChanged(); });
+  $$('[data-sadd]', (el) => { d.sideAmount = Math.min(chips, d.sideAmount + Number(el.dataset.sadd)); normBet(d); betChanged(); });
   $$('[data-sreset]', () => { d.sideAmount = 0; betChanged(); });
-  $$('[data-sideoff]', () => { sideOpen = false; d.sideTarget = null; d.sideAmount = 0; betChanged(); });
+  $$('[data-sideoff]', () => { sideOpen = false; d.bet = d.sideAmount; d.sideTarget = null; normBet(d); betChanged(); });
   const so = document.getElementById('sideOpen');
   if (so) so.onclick = () => { sideOpen = true; render(); };
   bindBox(g);

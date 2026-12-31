@@ -39,31 +39,70 @@ test('Speed-Trivia: schnellste richtige Antwort bekommt 30', () => {
   e.clearTimers();
 });
 
-test('Zahlenstrahl: Einsatz, Seitenwette, Verdoppeln, Auszahlung', () => {
+test('Zahlenstrahl: Seitenwette statt Selbstwette, Verdoppeln, Auszahlung', () => {
   const { e, a, b, g } = setup();
   e.control('next'); e.answer(a.id, 1); e.answer(b.id, 0); // Trivia: Alpha 130
   e.control('next'); // → estimate announce
   assert.equal(g().step, 'announce');
   assert.equal(e.publicState().game.question, undefined); // Frage noch geheim
   e.control('next'); // → bet
-  e.placeBet(a.id, { amount: 20, side: { target: b.id, pick: 'wrong', amount: 10 } });
+  // Eine Wette: entweder auf sich oder auf ein anderes Team
+  assert.throws(() => e.placeBet(a.id, { amount: 20, side: { target: b.id, pick: 'wrong', amount: 10 } }), GameError);
+  e.placeBet(a.id, { amount: 0, side: { target: b.id, pick: 'wrong', amount: 20 } });
   e.placeBet(b.id, { amount: 0 });
   assert.equal(g().step, 'question');
-  assert.equal(e.team(a.id).chips, 100); // 130 - 20 - 10
+  assert.equal(e.team(a.id).chips, 110); // 130 - 20
   assert.equal(e.publicState().game.question.text, 'E?');
   e.answer(a.id, '1.200'); // Tausenderpunkt wird verstanden
   e.answer(b.id, 500);
-  assert.equal(g().step, 'raise'); // nur Alpha hat gesetzt
+  assert.equal(g().step, 'raise'); // Nachlegen gilt auch für die Seitenwette
   assert.deepEqual(e.publicState().game.raiseInfo.answers, [500, 1200]);
+  assert.deepEqual(e.publicState().game.raiseInfo.betting, [a.id]);
   e.raise(a.id, 'double');
   assert.equal(g().step, 'reveal');
-  // Alpha: 100 - 20 (Verdoppeln) + 20 Basis + 80 (40 × 2) + 20 (Seitenwette 10 × 2,0) = 200
-  assert.equal(e.team(a.id).chips, 200);
+  // 2 Teams, Beta ist Letzter: „falsch“ zahlt ×1,8. Alpha: 110 - 20 (Verdoppeln) + 20 Basis + 72 (40 × 1,8) = 182
+  assert.equal(g().cur.lockedSide[a.id].odds, 1.8);
+  assert.equal(e.team(a.id).chips, 182);
   assert.equal(e.team(b.id).chips, 110); // Platz 2: +10 Basis
   assert.equal(g().jackpot, 0);
   const r = g().cur.result.teams[a.id];
-  assert.equal(r.delta, 70); // 130 → 200
+  assert.equal(r.delta, 52); // 130 → 182
   assert.equal(r.side.win, true);
+  assert.equal(r.side.amount, 40);
+  e.clearTimers();
+});
+
+test('Quoten: Start nach Chipstand, dann nach Trefferquote', () => {
+  const e = new Engine(store, content);
+  const ts = ['A', 'B', 'C', 'D'].map((n) => e.join(n));
+  e.control('start');
+  ts.forEach((t, i) => { e.team(t.id).chips = 200 - i * 30; });
+  let o = e.computeOdds();
+  assert.deepEqual(o[ts[0].id], { right: 2.5, wrong: 1.4 }); // Erster
+  assert.deepEqual(o[ts[3].id], { right: 3.6, wrong: 1.2 }); // Letzter
+  // Nach 6 Wettfragen: A lag 5× richtig, D nie
+  e.state.game.oddsStats = { qs: 6, hits: { [ts[0].id]: 5 } };
+  o = e.computeOdds();
+  assert.ok(o[ts[0].id].right <= 1.5, `A richtig ${o[ts[0].id].right}`);
+  assert.ok(o[ts[0].id].wrong >= 2.5, `A falsch ${o[ts[0].id].wrong}`);
+  assert.equal(o[ts[3].id].right, 5); // Obergrenze
+  assert.equal(o[ts[3].id].wrong, 1.1);
+  e.clearTimers();
+});
+
+test('Seitenwette aussteigen: Hälfte zurück, Wette weg', () => {
+  const { e, a, b, g } = setup();
+  e.control('next'); e.answer(a.id, 3); e.answer(b.id, 3);
+  e.control('next'); e.control('next'); // → bet
+  e.placeBet(a.id, { amount: 0, side: { target: b.id, pick: 'right', amount: 30 } });
+  e.placeBet(b.id, { amount: 0 });
+  e.answer(a.id, 1000); e.answer(b.id, 900);
+  e.raise(a.id, 'fold');
+  assert.equal(g().step, 'reveal');
+  assert.equal(g().jackpot, 15);
+  assert.equal(e.team(a.id).chips, 100 - 30 + 15 + 20);
+  assert.equal(g().cur.result.teams[a.id].side, undefined);
+  assert.equal(g().cur.result.teams[a.id].delta, 5); // +20 Basis, -15 Aussteigen
   e.clearTimers();
 });
 
@@ -90,14 +129,14 @@ test('Sortieren: prozentuale Auszahlung, Seitenwette nur bei 4/4', () => {
   assert.equal(g().step, 'announce');
   e.control('next');
   const before = e.team(a.id).chips;
-  e.placeBet(a.id, { amount: 20, side: { target: b.id, pick: 'right', amount: 10 } });
+  e.placeBet(a.id, { amount: 0, side: { target: b.id, pick: 'right', amount: 10 } });
   e.placeBet(b.id, { amount: 0 });
   e.answer(a.id, [0, 1, 3, 2]); // 2 von 4
   e.answer(b.id, [0, 1, 2, 3]); // 4 von 4
   e.raise(a.id, 'stay');
-  // Alpha: -20 -10 + 10 Basis + 20 (20 × 2 × 50 %) + Seitenwette gewonnen (Beta 4/4)
+  // Alpha: -10 + 10 Basis + Seitenwette gewonnen (Beta 4/4)
   const odds = g().cur.lockedSide[a.id].odds;
-  assert.equal(e.team(a.id).chips, before - 30 + 10 + 20 + Math.round(10 * odds));
+  assert.equal(e.team(a.id).chips, before - 10 + 10 + Math.round(10 * odds));
   assert.equal(g().cur.result.teams[b.id].correct, true);
   e.clearTimers();
 });
@@ -449,7 +488,7 @@ test('Rundenregeln: doppelte Gewinne, Pflichteinsatz, Kein Zurück, Steuer, Robi
   // Runde 6: Seitenwetten eine Quote mehr
   assert.equal(g().rule.id, 'side3');
   next(2);
-  assert.ok(Object.values(g().cur.oddsPreview).every((o) => o.right >= 3 && o.wrong >= 3));
+  assert.ok(Object.values(g().cur.oddsPreview).every((o) => o.right >= 2.2 && o.wrong >= 2.1)); // +1 auf die Untergrenzen ×1,2 / ×1,1
   e.clearTimers();
 });
 
@@ -889,4 +928,30 @@ test('Proberunde: Handy-Tipps pro Team gemerkt, nur in der Proberunde, Zurückse
   const { e: e2, a: a2 } = setup();
   assert.equal(e2.privateState(a2.id).tips, undefined, 'im echten Spiel keine Tipps');
   e2.clearTimers();
+});
+
+test('Boss-Leben: 75 % aller Team-Chips (mind. Jackpot und 150), Stufe nur vor dem Finale änderbar', () => {
+  const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b', 'c'], correct });
+  const fc = { title: 'Test', settings: { events: false, rules: false, finaleCutscene: false }, rounds: [{ slots: [Q(0)] }],
+    finale: { boss: [Q(0), Q(1)], allIn: Q(1) } };
+  const run = (level, chips, jackpot) => {
+    const e = new Engine(store, fc);
+    const ts = chips.map((c, i) => e.join('T' + i));
+    if (level) e.control('bossLevel', { value: level });
+    e.control('start');
+    ts.forEach((t, i) => { e.team(t.id).chips = chips[i]; });
+    e.state.game.jackpot = jackpot;
+    e.finaleStart();
+    const hp = e.state.game.finale.hp;
+    assert.throws(() => e.control('bossLevel', { value: 0.6 }), GameError); // im Finale gesperrt
+    e.clearTimers();
+    return hp;
+  };
+  assert.equal(run(null, [600, 500, 600, 500], 400), 1650); // Standard 75 % von 2200
+  assert.equal(run(0.6, [600, 500, 600, 500], 400), 1320);
+  assert.equal(run(0.9, [600, 500, 600, 500], 400), 1980);
+  assert.equal(run(null, [300, 200], 900), 900); // Jackpot größer → Jackpot
+  assert.equal(run(null, [50, 50], 0), 150); // Mindestleben
+  const e = new Engine(store, fc);
+  assert.throws(() => e.control('bossLevel', { value: 5 }), GameError);
 });
