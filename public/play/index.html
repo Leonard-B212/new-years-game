@@ -138,6 +138,8 @@
   .ware { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--gold-dim); padding: 10px 12px; }
   .ware .ic { font-size: 30px; width: 40px; text-align: center; }
   .ware .lb { font-weight: 800; }
+  .ilist { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+  .ilist .ware .tx { font-size: 14px; color: var(--text-muted); line-height: 1.35; margin-top: 2px; }
   .ware .tx { font-size: 13px; color: var(--text-muted); }
   .ware .buy { margin-left: auto; white-space: nowrap; padding: 10px 12px; }
   .ware.sold { opacity: .45; }
@@ -332,6 +334,12 @@ function draw() {
           <div class="huge" style="font-size:30px;color:var(--gold);margin:6px 0">${esc(g.rule.label)}</div><p style="margin:0">${esc(g.rule.text)}</p></div>` : '<p class="muted">Schaut auf den Beamer.</p>'}</div>`; break;
     case 'roundEnd': {
       const rank = 1 + state.teams.filter((t) => t.chips > me.team.chips).length;
+      // Proberunde: Items zum Durchlesen am Handy (auf dem Beamer ist die Schrift dafür zu klein)
+      if (g.tutorial) {
+        body = `<div class="ilist"><p class="muted caps" style="text-align:center;margin:4px 0">Diese Items gibt es</p>
+          ${Object.values(ITEM_INFO).map((i) => `<div class="ware"><span class="ic">${i.icon}</span><div style="flex:1;min-width:0"><div class="lb">${esc(i.label)}</div><div class="tx">${esc(i.text)}</div></div></div>`).join('')}</div>`;
+        break;
+      }
       body = `<div class="center"><p class="muted caps">Nach Runde ${g.round}</p><div class="huge" style="color:var(--gold)">Platz ${rank}</div><p class="big">${fmt(me.team.chips)} Chips</p></div>`; break;
     }
     case 'announce':
