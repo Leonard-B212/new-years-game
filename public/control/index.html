@@ -197,7 +197,8 @@ function render() {
   const inFinale = state.game && state.game.step === 'finale';
   let body = '';
   if (tab === 'spiel' && state.phase === 'lobby') {
-    body = `<div class="card"><div class="muted">Beitritt</div><div class="url">${esc(joinUrl)}</div>
+    body = `<div class="card"><div class="muted">Beamer</div>${seg('qr', [[0, 'Startbild'], [1, 'QR-Code']], state.settings.lobbyQr ? 1 : 0)}
+        <div class="muted" style="margin-top:10px">Beitritt</div><div class="url">${esc(joinUrl)}</div>
         <div class="muted" style="margin-top:10px">Fragen</div>
         ${contentFiles.length > 1 ? seg('content', contentFiles.map((f) => [esc(f), esc(f.replace(/\.json$/, ''))]), contentFile) : `<b>${esc(contentFile.replace(/\.json$/, ''))}</b>`}</div>
       <h2>Teams (${state.teams.length}/${state.maxTeams})</h2><div class="card">${teams}</div>
@@ -229,6 +230,7 @@ function render() {
   view.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => { error = ''; act(b.dataset.act); }; });
   view.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => { if (confirm('Team entfernen?')) act('kick', { teamId: Number(b.dataset.kick) }); }; });
   view.querySelectorAll('[data-confirm]').forEach((b) => { b.onclick = () => { if (confirm(b.dataset.msg)) act(b.dataset.confirm); }; });
+  view.querySelectorAll('[data-qr]').forEach((b) => { b.onclick = () => act('lobbyQr', { value: b.dataset.qr === '1' }); });
   view.querySelectorAll('[data-boss]').forEach((b) => { b.onclick = () => act('bossLevel', { value: Number(b.dataset.boss) }); });
   view.querySelectorAll('[data-vol]').forEach((b) => { b.onclick = () => act('volume', { value: Number(b.dataset.vol) }); });
   view.querySelectorAll('[data-betui]').forEach((b) => { b.onclick = () => act('betUi', { mode: b.dataset.betui }); });

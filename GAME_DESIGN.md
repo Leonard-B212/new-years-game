@@ -316,6 +316,10 @@ Voraussetzung: Der Schwarzmarkt läuft vorher, damit alle den Dealer kennen.
 
 **Umgesetzt:** Phasen `cut1`–`cut4` vor dem Intro (abschaltbar mit `"finaleCutscene": false`). Ab `cut4` eigene Nachtbühne ohne Spieltisch, Mörser mit Teamfarbe und Chip unten, Arcade-Lebensbalken oben, Fragen und Texte in einem Kasten rechts. Bei der Siegerehrung nach dem Finale: Nachthimmel mit Feuerwerk, Ronny mit Pflaster.
 
+## 8b2. Startbild vor der Lobby
+
+Damit der Beamer schon an sein kann, bevor es losgeht: Nachthimmel wie im Finale (Sterne, Mond, Stadt), goldener Doppelrahmen, „Raketen-Roulette“ groß mit Schimmer, „Silvester 2026“, Ronny in der Mitte (blinzelt, alle ~25 s ein Looping). Alle 2–4 s steigt eine Rakete und platzt links oder rechts neben Ronny, manchmal eine kleine Salve, selten klein über dem Titel. Kein Ton, kein QR-Code. Moderation, Lobby: „Beamer: Startbild | QR-Code“. Nach Serverstart und „Alles löschen“ steht das Startbild, „Spiel zurücksetzen“ behält die Wahl.
+
 ## 8c. Handy-Menüs: Grundsatz
 Das Handy ist Fernbedienung, der Beamer erklärt. Auf dem Handy nur, was man zum Handeln braucht: Überschrift in einem Wort („Selbstwette“, „Seitenwette“), große Zahl, Chips, ein Knopf, der sagt, was passiert („15 Chips einloggen“). Keine Kategorien, keine Erklärsätze, keine Regelhinweise in der Kopfzeile. Kopfzeile: Team, Chips, Akte/Taschen, Uhr.
 
