@@ -17,40 +17,40 @@
         },
         {
           "type": "estimate",
-          "category": "Geografie",
-          "text": "Wie lang ist die Chinesische Mauer mit allen Abschnitten in Kilometern?",
-          "answer": 21196,
-          "unit": "km",
+          "category": "Essen",
+          "text": "Wie viele Kaffeebohnen braucht man ungefähr für einen Espresso?",
+          "answer": 50,
+          "unit": "Bohnen",
           "min": 0,
-          "max": 50000
+          "max": 500
         },
         {
           "type": "trivia",
-          "category": "Geografie",
-          "text": "Welche Stadt liegt auf zwei Kontinenten?",
+          "category": "Sport",
+          "text": "Wie viele Figuren hat jeder Spieler beim Schach zu Beginn?",
           "options": [
-            "Kairo",
-            "Istanbul",
-            "Moskau",
-            "Athen"
+            "12",
+            "14",
+            "16",
+            "18"
           ],
-          "correct": 1
+          "correct": 2
         },
         {
           "type": "sort",
-          "category": "Geografie",
-          "text": "Sortiert die Flüsse nach Länge: längster zuerst",
+          "category": "Spiele",
+          "text": "Sortiert nach Erscheinungsjahr: ältestes Videospiel zuerst",
           "items": [
-            "Nil",
-            "Jangtse",
-            "Wolga",
-            "Donau"
+            "Pong",
+            "Tetris",
+            "Super Mario Bros.",
+            "Minecraft"
           ],
           "labels": [
-            "6.650 km",
-            "6.300 km",
-            "3.530 km",
-            "2.850 km"
+            "1972",
+            "1984",
+            "1985",
+            "2011"
           ]
         },
         {
@@ -62,15 +62,15 @@
         },
         {
           "type": "trivia",
-          "category": "Geografie",
-          "text": "Welches Land in Afrika hat die meisten Einwohner?",
+          "category": "Silvester",
+          "text": "Nach wem ist Silvester benannt?",
           "options": [
-            "Ägypten",
-            "Äthiopien",
-            "Nigeria",
-            "Südafrika"
+            "Papst Gregor I.",
+            "Papst Silvester I.",
+            "Papst Leo I.",
+            "Papst Johannes I."
           ],
-          "correct": 2
+          "correct": 1
         },
         {
           "type": "chain",
@@ -128,40 +128,41 @@
         },
         {
           "type": "estimate",
-          "category": "Essen",
-          "text": "Wie viele Kaffeebohnen braucht man ungefähr für einen Espresso?",
-          "answer": 50,
-          "unit": "Bohnen",
-          "min": 0,
-          "max": 500
+          "category": "Sport",
+          "text": "In welchem Jahr fand die erste Fußball-Weltmeisterschaft statt?",
+          "answer": 1930,
+          "unit": "",
+          "min": 1880,
+          "max": 1970,
+          "year": true
         },
         {
           "type": "trivia",
-          "category": "Essen",
-          "text": "Welche dieser „Nüsse“ ist botanisch gar keine Nuss?",
+          "category": "Musik",
+          "text": "Welche Sängerin veröffentlichte das Album „21“?",
           "options": [
-            "Haselnuss",
-            "Esskastanie",
-            "Erdnuss",
-            "Eichel"
+            "Adele",
+            "Rihanna",
+            "Beyoncé",
+            "Lady Gaga"
           ],
-          "correct": 2
+          "correct": 0
         },
         {
           "type": "sort",
-          "category": "Essen",
-          "text": "Sortiert nach Erfindungsjahr: ältestes zuerst",
+          "category": "Silvester",
+          "text": "Sortiert die Sektflaschen nach Größe: kleinste zuerst",
           "items": [
-            "Pizza Margherita",
-            "Currywurst",
-            "Nutella",
-            "Red Bull"
+            "Magnum",
+            "Jeroboam",
+            "Methusalem",
+            "Nebukadnezar"
           ],
           "labels": [
-            "1889",
-            "1949",
-            "1964",
-            "1987"
+            "1,5 Liter",
+            "3 Liter",
+            "6 Liter",
+            "15 Liter"
           ]
         },
         {
@@ -173,13 +174,13 @@
         },
         {
           "type": "trivia",
-          "category": "Essen",
-          "text": "Welches Land erntet die meisten Kaffeebohnen?",
+          "category": "Geografie",
+          "text": "Welches Land in Afrika hat die meisten Einwohner?",
           "options": [
-            "Kolumbien",
-            "Vietnam",
-            "Brasilien",
-            "Äthiopien"
+            "Ägypten",
+            "Äthiopien",
+            "Nigeria",
+            "Südafrika"
           ],
           "correct": 2
         },
@@ -239,41 +240,41 @@
         },
         {
           "type": "estimate",
-          "category": "Sport",
-          "text": "In welchem Jahr fand die erste Fußball-Weltmeisterschaft statt?",
-          "answer": 1930,
+          "category": "Musik",
+          "text": "In welchem Jahr erschien das erste Album der Beatles?",
+          "answer": 1963,
           "unit": "",
-          "min": 1880,
-          "max": 1970,
+          "min": 1940,
+          "max": 2000,
           "year": true
         },
         {
           "type": "trivia",
-          "category": "Sport",
-          "text": "Wie viele Figuren hat jeder Spieler beim Schach zu Beginn?",
+          "category": "Welt",
+          "text": "Welches Tier steht im chinesischen Kalender für das Jahr 2026?",
           "options": [
-            "12",
-            "14",
-            "16",
-            "18"
+            "Drache",
+            "Schlange",
+            "Pferd",
+            "Ziege"
           ],
           "correct": 2
         },
         {
           "type": "sort",
-          "category": "Sport",
-          "text": "Sortiert nach Gründungsjahr: ältester Verein zuerst",
+          "category": "Geografie",
+          "text": "Sortiert die Flüsse nach Länge: längster zuerst",
           "items": [
-            "Hamburger SV",
-            "FC Bayern München",
-            "FC Schalke 04",
-            "Borussia Dortmund"
+            "Nil",
+            "Jangtse",
+            "Wolga",
+            "Donau"
           ],
           "labels": [
-            "1887",
-            "1900",
-            "1904",
-            "1909"
+            "6.650 km",
+            "6.300 km",
+            "3.530 km",
+            "2.850 km"
           ]
         },
         {
@@ -285,15 +286,15 @@
         },
         {
           "type": "trivia",
-          "category": "Sport",
-          "text": "Welcher Fahrer hat wie Lewis Hamilton sieben Formel-1-Titel?",
+          "category": "Essen",
+          "text": "Welches Land erntet die meisten Kaffeebohnen?",
           "options": [
-            "Sebastian Vettel",
-            "Michael Schumacher",
-            "Ayrton Senna",
-            "Max Verstappen"
+            "Kolumbien",
+            "Vietnam",
+            "Brasilien",
+            "Äthiopien"
           ],
-          "correct": 1
+          "correct": 2
         },
         {
           "type": "chain",
@@ -351,41 +352,40 @@
         },
         {
           "type": "estimate",
-          "category": "Musik",
-          "text": "In welchem Jahr erschien das erste Album der Beatles?",
-          "answer": 1963,
-          "unit": "",
-          "min": 1940,
-          "max": 2000,
-          "year": true
+          "category": "Welt",
+          "text": "Wie viele Sekunden hat ein Jahr (ohne Schaltjahr), in Millionen?",
+          "answer": 31.5,
+          "unit": "Millionen",
+          "min": 0,
+          "max": 100
         },
         {
           "type": "trivia",
-          "category": "Musik",
-          "text": "Welche Sängerin veröffentlichte das Album „21“?",
+          "category": "Geografie",
+          "text": "Welche Stadt liegt auf zwei Kontinenten?",
           "options": [
-            "Adele",
-            "Rihanna",
-            "Beyoncé",
-            "Lady Gaga"
+            "Kairo",
+            "Istanbul",
+            "Moskau",
+            "Athen"
           ],
-          "correct": 0
+          "correct": 1
         },
         {
           "type": "sort",
-          "category": "Spiele",
-          "text": "Sortiert nach Erscheinungsjahr: ältestes Videospiel zuerst",
+          "category": "Essen",
+          "text": "Sortiert nach Erfindungsjahr: ältestes zuerst",
           "items": [
-            "Pong",
-            "Tetris",
-            "Super Mario Bros.",
-            "Minecraft"
+            "Pizza Margherita",
+            "Currywurst",
+            "Nutella",
+            "Red Bull"
           ],
           "labels": [
-            "1972",
-            "1984",
-            "1985",
-            "2011"
+            "1889",
+            "1949",
+            "1964",
+            "1987"
           ]
         },
         {
@@ -397,15 +397,15 @@
         },
         {
           "type": "trivia",
-          "category": "Serien",
-          "text": "Wie heißt das Café in der Serie „Friends“?",
+          "category": "Sport",
+          "text": "Welcher Fahrer hat wie Lewis Hamilton sieben Formel-1-Titel?",
           "options": [
-            "Central Perk",
-            "Monk’s Café",
-            "MacLaren’s",
-            "Luke’s"
+            "Sebastian Vettel",
+            "Michael Schumacher",
+            "Ayrton Senna",
+            "Max Verstappen"
           ],
-          "correct": 0
+          "correct": 1
         },
         {
           "type": "chain",
@@ -463,40 +463,40 @@
         },
         {
           "type": "estimate",
-          "category": "Welt",
-          "text": "Wie viele Sekunden hat ein Jahr (ohne Schaltjahr), in Millionen?",
-          "answer": 31.5,
-          "unit": "Millionen",
+          "category": "Geografie",
+          "text": "Wie lang ist die Chinesische Mauer mit allen Abschnitten in Kilometern?",
+          "answer": 21196,
+          "unit": "km",
           "min": 0,
-          "max": 100
+          "max": 50000
         },
         {
           "type": "trivia",
-          "category": "Welt",
-          "text": "Welches Tier steht im chinesischen Kalender für das Jahr 2026?",
+          "category": "Essen",
+          "text": "Welche dieser „Nüsse“ ist botanisch gar keine Nuss?",
           "options": [
-            "Drache",
-            "Schlange",
-            "Pferd",
-            "Ziege"
+            "Haselnuss",
+            "Esskastanie",
+            "Erdnuss",
+            "Eichel"
           ],
           "correct": 2
         },
         {
           "type": "sort",
-          "category": "Silvester",
-          "text": "Sortiert die Sektflaschen nach Größe: kleinste zuerst",
+          "category": "Sport",
+          "text": "Sortiert nach Gründungsjahr: ältester Verein zuerst",
           "items": [
-            "Magnum",
-            "Jeroboam",
-            "Methusalem",
-            "Nebukadnezar"
+            "Hamburger SV",
+            "FC Bayern München",
+            "FC Schalke 04",
+            "Borussia Dortmund"
           ],
           "labels": [
-            "1,5 Liter",
-            "3 Liter",
-            "6 Liter",
-            "15 Liter"
+            "1887",
+            "1900",
+            "1904",
+            "1909"
           ]
         },
         {
@@ -508,15 +508,15 @@
         },
         {
           "type": "trivia",
-          "category": "Silvester",
-          "text": "Nach wem ist Silvester benannt?",
+          "category": "Serien",
+          "text": "Wie heißt das Café in der Serie „Friends“?",
           "options": [
-            "Papst Gregor I.",
-            "Papst Silvester I.",
-            "Papst Leo I.",
-            "Papst Johannes I."
+            "Central Perk",
+            "Monk’s Café",
+            "MacLaren’s",
+            "Luke’s"
           ],
-          "correct": 1
+          "correct": 0
         },
         {
           "type": "chain",

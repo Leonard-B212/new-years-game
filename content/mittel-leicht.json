@@ -17,40 +17,41 @@
         },
         {
           "type": "estimate",
-          "category": "Geografie",
-          "text": "Wie viele Kilometer sind Berlin und München Luftlinie voneinander entfernt?",
-          "answer": 504,
-          "unit": "km",
-          "min": 0,
-          "max": 2000
+          "category": "Essen",
+          "text": "In welchem Jahr eröffnete die erste McDonald’s-Filiale in Deutschland?",
+          "answer": 1971,
+          "unit": "",
+          "min": 1940,
+          "max": 2010,
+          "year": true
         },
         {
           "type": "trivia",
-          "category": "Geografie",
-          "text": "Zu welchem Bundesland gehört die Hauptstadt Wiesbaden?",
+          "category": "Sport",
+          "text": "Welche Farbe hat das Trikot des Gesamtführenden bei der Tour de France?",
           "options": [
-            "Hessen",
-            "Rheinland-Pfalz",
-            "Saarland",
-            "Thüringen"
+            "Gelb",
+            "Grün",
+            "Rot",
+            "Weiß"
           ],
           "correct": 0
         },
         {
           "type": "sort",
-          "category": "Geografie",
-          "text": "Sortiert nach Fläche: größtes Land zuerst",
+          "category": "Film",
+          "text": "Sortiert die Filme nach Kinostart: frühester zuerst",
           "items": [
-            "Russland",
-            "Kanada",
-            "China",
-            "Brasilien"
+            "Der weiße Hai",
+            "Zurück in die Zukunft",
+            "Matrix",
+            "Inception"
           ],
           "labels": [
-            "17,1 Mio. km²",
-            "10,0 Mio. km²",
-            "9,6 Mio. km²",
-            "8,5 Mio. km²"
+            "1975",
+            "1985",
+            "1999",
+            "2010"
           ]
         },
         {
@@ -62,15 +63,15 @@
         },
         {
           "type": "trivia",
-          "category": "Geografie",
-          "text": "Welcher Ozean ist der größte?",
+          "category": "Silvester",
+          "text": "Was bedeutet der Trinkspruch „Prosit“ wörtlich?",
           "options": [
-            "Atlantik",
-            "Indischer Ozean",
-            "Pazifik",
-            "Arktischer Ozean"
+            "Auf die Gesundheit",
+            "Es möge nützen",
+            "Frohes Fest",
+            "Gutes Gelingen"
           ],
-          "correct": 2
+          "correct": 1
         },
         {
           "type": "chain",
@@ -128,41 +129,41 @@
         },
         {
           "type": "estimate",
-          "category": "Essen",
-          "text": "In welchem Jahr eröffnete die erste McDonald’s-Filiale in Deutschland?",
-          "answer": 1971,
+          "category": "Sport",
+          "text": "In welchem Jahr wurde Deutschland im eigenen Land Fußball-Weltmeister?",
+          "answer": 1974,
           "unit": "",
-          "min": 1940,
-          "max": 2010,
+          "min": 1930,
+          "max": 2020,
           "year": true
         },
         {
           "type": "trivia",
-          "category": "Essen",
-          "text": "Aus welchem Land kommt der Feta-Käse?",
+          "category": "Musik",
+          "text": "Aus welchem Land kommt die Band ABBA?",
           "options": [
-            "Türkei",
-            "Griechenland",
-            "Italien",
-            "Bulgarien"
+            "Norwegen",
+            "Dänemark",
+            "Schweden",
+            "Finnland"
           ],
-          "correct": 1
+          "correct": 2
         },
         {
           "type": "sort",
-          "category": "Essen",
-          "text": "Sortiert nach Größe: kleinste Frucht zuerst",
+          "category": "Feiertage",
+          "text": "Sortiert nach Datum: frühester Tag im Jahr zuerst",
           "items": [
-            "Heidelbeere",
-            "Erdbeere",
-            "Apfel",
-            "Wassermelone"
+            "Heilige Drei Könige",
+            "Valentinstag",
+            "Tag der Arbeit",
+            "Halloween"
           ],
           "labels": [
-            "etwa 1 cm",
-            "etwa 3 cm",
-            "etwa 8 cm",
-            "etwa 30 cm"
+            "6. Januar",
+            "14. Februar",
+            "1. Mai",
+            "31. Oktober"
           ]
         },
         {
@@ -174,15 +175,15 @@
         },
         {
           "type": "trivia",
-          "category": "Getränke",
-          "text": "Was kommt neben Aperol und Soda in einen Aperol Spritz?",
+          "category": "Geografie",
+          "text": "Welcher Ozean ist der größte?",
           "options": [
-            "Prosecco",
-            "Gin",
-            "Rum",
-            "Bier"
+            "Atlantik",
+            "Indischer Ozean",
+            "Pazifik",
+            "Arktischer Ozean"
           ],
-          "correct": 0
+          "correct": 2
         },
         {
           "type": "chain",
@@ -240,41 +241,41 @@
         },
         {
           "type": "estimate",
-          "category": "Sport",
-          "text": "In welchem Jahr wurde Deutschland im eigenen Land Fußball-Weltmeister?",
-          "answer": 1974,
+          "category": "Film",
+          "text": "In welchem Jahr kam „Der König der Löwen“ (Zeichentrick) ins Kino?",
+          "answer": 1994,
           "unit": "",
-          "min": 1930,
+          "min": 1960,
           "max": 2020,
           "year": true
         },
         {
           "type": "trivia",
-          "category": "Sport",
-          "text": "Welche Farbe hat das Trikot des Gesamtführenden bei der Tour de France?",
+          "category": "Silvester",
+          "text": "In welchem Land heißt Silvester „Hogmanay“?",
           "options": [
-            "Gelb",
-            "Grün",
-            "Rot",
-            "Weiß"
+            "Irland",
+            "Schottland",
+            "Wales",
+            "Island"
           ],
-          "correct": 0
+          "correct": 1
         },
         {
           "type": "sort",
-          "category": "Sport",
-          "text": "Sortiert nach Länge des Spielfelds: kürzestes zuerst",
+          "category": "Geografie",
+          "text": "Sortiert nach Fläche: größtes Land zuerst",
           "items": [
-            "Tischtennisplatte",
-            "Tennisplatz",
-            "Basketballfeld",
-            "Fußballfeld"
+            "Russland",
+            "Kanada",
+            "China",
+            "Brasilien"
           ],
           "labels": [
-            "2,74 m",
-            "23,77 m",
-            "28 m",
-            "etwa 105 m"
+            "17,1 Mio. km²",
+            "10,0 Mio. km²",
+            "9,6 Mio. km²",
+            "8,5 Mio. km²"
           ]
         },
         {
@@ -286,15 +287,15 @@
         },
         {
           "type": "trivia",
-          "category": "Sport",
-          "text": "Wie lange dauert ein Handballspiel (reguläre Spielzeit)?",
+          "category": "Getränke",
+          "text": "Was kommt neben Aperol und Soda in einen Aperol Spritz?",
           "options": [
-            "40 Minuten",
-            "60 Minuten",
-            "80 Minuten",
-            "90 Minuten"
+            "Prosecco",
+            "Gin",
+            "Rum",
+            "Bier"
           ],
-          "correct": 1
+          "correct": 0
         },
         {
           "type": "chain",
@@ -352,41 +353,40 @@
         },
         {
           "type": "estimate",
-          "category": "Film",
-          "text": "In welchem Jahr kam „Der König der Löwen“ (Zeichentrick) ins Kino?",
-          "answer": 1994,
-          "unit": "",
-          "min": 1960,
-          "max": 2020,
-          "year": true
+          "category": "Silvester",
+          "text": "Um wie viel Uhr deutscher Zeit beginnt in Sydney das neue Jahr?",
+          "answer": 14,
+          "unit": "Uhr",
+          "min": 0,
+          "max": 24
         },
         {
           "type": "trivia",
-          "category": "Musik",
-          "text": "Aus welchem Land kommt die Band ABBA?",
+          "category": "Geografie",
+          "text": "Zu welchem Bundesland gehört die Hauptstadt Wiesbaden?",
           "options": [
-            "Norwegen",
-            "Dänemark",
-            "Schweden",
-            "Finnland"
+            "Hessen",
+            "Rheinland-Pfalz",
+            "Saarland",
+            "Thüringen"
           ],
-          "correct": 2
+          "correct": 0
         },
         {
           "type": "sort",
-          "category": "Film",
-          "text": "Sortiert die Filme nach Kinostart: frühester zuerst",
+          "category": "Essen",
+          "text": "Sortiert nach Größe: kleinste Frucht zuerst",
           "items": [
-            "Der weiße Hai",
-            "Zurück in die Zukunft",
-            "Matrix",
-            "Inception"
+            "Heidelbeere",
+            "Erdbeere",
+            "Apfel",
+            "Wassermelone"
           ],
           "labels": [
-            "1975",
-            "1985",
-            "1999",
-            "2010"
+            "etwa 1 cm",
+            "etwa 3 cm",
+            "etwa 8 cm",
+            "etwa 30 cm"
           ]
         },
         {
@@ -398,15 +398,15 @@
         },
         {
           "type": "trivia",
-          "category": "Spiele",
-          "text": "Welche Farbe hat Pac-Man?",
+          "category": "Sport",
+          "text": "Wie lange dauert ein Handballspiel (reguläre Spielzeit)?",
           "options": [
-            "Gelb",
-            "Rot",
-            "Blau",
-            "Grün"
+            "40 Minuten",
+            "60 Minuten",
+            "80 Minuten",
+            "90 Minuten"
           ],
-          "correct": 0
+          "correct": 1
         },
         {
           "type": "chain",
@@ -464,40 +464,40 @@
         },
         {
           "type": "estimate",
-          "category": "Silvester",
-          "text": "Um wie viel Uhr deutscher Zeit beginnt in Sydney das neue Jahr?",
-          "answer": 14,
-          "unit": "Uhr",
+          "category": "Geografie",
+          "text": "Wie viele Kilometer sind Berlin und München Luftlinie voneinander entfernt?",
+          "answer": 504,
+          "unit": "km",
           "min": 0,
-          "max": 24
+          "max": 2000
         },
         {
           "type": "trivia",
-          "category": "Silvester",
-          "text": "In welchem Land heißt Silvester „Hogmanay“?",
+          "category": "Essen",
+          "text": "Aus welchem Land kommt der Feta-Käse?",
           "options": [
-            "Irland",
-            "Schottland",
-            "Wales",
-            "Island"
+            "Türkei",
+            "Griechenland",
+            "Italien",
+            "Bulgarien"
           ],
           "correct": 1
         },
         {
           "type": "sort",
-          "category": "Feiertage",
-          "text": "Sortiert nach Datum: frühester Tag im Jahr zuerst",
+          "category": "Sport",
+          "text": "Sortiert nach Länge des Spielfelds: kürzestes zuerst",
           "items": [
-            "Heilige Drei Könige",
-            "Valentinstag",
-            "Tag der Arbeit",
-            "Halloween"
+            "Tischtennisplatte",
+            "Tennisplatz",
+            "Basketballfeld",
+            "Fußballfeld"
           ],
           "labels": [
-            "6. Januar",
-            "14. Februar",
-            "1. Mai",
-            "31. Oktober"
+            "2,74 m",
+            "23,77 m",
+            "28 m",
+            "etwa 105 m"
           ]
         },
         {
@@ -509,15 +509,15 @@
         },
         {
           "type": "trivia",
-          "category": "Silvester",
-          "text": "Was bedeutet der Trinkspruch „Prosit“ wörtlich?",
+          "category": "Spiele",
+          "text": "Welche Farbe hat Pac-Man?",
           "options": [
-            "Auf die Gesundheit",
-            "Es möge nützen",
-            "Frohes Fest",
-            "Gutes Gelingen"
+            "Gelb",
+            "Rot",
+            "Blau",
+            "Grün"
           ],
-          "correct": 1
+          "correct": 0
         },
         {
           "type": "chain",
