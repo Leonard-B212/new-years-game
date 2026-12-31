@@ -1240,9 +1240,9 @@ function render(state) {
         return t ? `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td><td class="oc">${q(o.right)}</td><td class="oc">${q(o.wrong)}</td></tr>` : '';
       }).join('');
       body = `<div class="center" style="flex-direction:row;gap:50px;align-items:center">
-        <div style="flex:1"><h1 class="title" style="font-size:76px;margin-bottom:6px">Machen Sie Ihre Einsätze!</h1>
-          ${g.typeLabel ? `<div class="subtitle" style="margin-bottom:18px">Nächste Frage: <b style="color:var(--gold)">${esc([g.typeLabel, g.category].filter(Boolean).join(' · '))}</b></div>` : ''}
-          <table class="res odds"><tr><th class="caps small" style="text-align:left">Seitenwette auf …</th><th class="caps small oc">liegt richtig</th><th class="caps small oc">liegt falsch</th></tr>${odds}</table></div>
+        <div style="flex:1"><h1 class="title" style="font-size:76px;margin-bottom:18px">Machen Sie Ihre Einsätze!</h1>
+          <table class="res odds"><tr><th class="caps small" style="text-align:left">Seitenwette auf …</th><th class="caps small oc">liegt richtig</th><th class="caps small oc">liegt falsch</th></tr>${odds}</table>
+          ${g.typeLabel ? `<div style="margin-top:14px;font-size:22px;color:var(--text-muted)">Nächste Frage: ${esc([g.typeLabel, g.category].filter(Boolean).join(' · '))}</div>` : ''}</div>
         ${g.tutorial ? guideCard('bet') : ronnyBox(ronnyLine('bet', seed), 240)}</div>`;
       break;
     }
