@@ -180,6 +180,9 @@
   @keyframes annIn { 0% { opacity: 0; transform: translate(-50%, -40px) } 8% { opacity: 1; transform: translate(-50%, 0) } 88% { opacity: 1 } 100% { opacity: 0 } }
 
   /* Startbild vor der Lobby: Nachthimmel mit Feuerwerk */
+  /* Hinweis, solange der Browser den Ton noch sperrt (vor dem ersten Klick auf dieser Seite) */
+  .soundhint { position: absolute; right: 18px; bottom: 14px; z-index: 60; background: rgba(11,11,13,.85); border: 1px solid var(--gold-dim); color: var(--gold-soft);
+    font-size: 15px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
   .curtain { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #04060f; transition: opacity .8s ease; }
   .curtain.out { opacity: 0; }
   .curtain .sky { position: absolute; inset: 0; }
@@ -326,8 +329,8 @@
   wake();
 }
 import { connect, esc, syncClock, secondsLeft, fmt, fmtNum, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
-import { chip, ronny, ronnyLine, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, mortarSvg, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
-import { sfx, hiss, setVolume } from '/shared/sound.js';
+import { chip, ronny, ronnyLine, sparks, once, onceAnim, towerFor, boeller, firework, resetOnce, ITEM_INFO, mortarSvg, rouletteWheel, wheelAngle, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
+import { sfx, hiss, setVolume, soundLocked } from '/shared/sound.js';
 
 const view = document.getElementById('view');
 let joinUrl = '';
@@ -375,8 +378,8 @@ function table(inner, felt = true) {
 }
 
 function solutionCard(g, text, sub = '') {
-  const key = `card/${g.round}/${g.slot}`;
-  return `<div class="cardwrap"><div class="card ${once(key, 'flip')}">
+  const a = onceAnim(`card/${g.round}/${g.slot}`, 'flip', 900);
+  return `<div class="cardwrap"><div class="card ${a.cls}" ${a.style}>
     <div class="face front"><span class="s">A ♥</span><span class="c">${esc(text)}</span><span class="s" style="align-self:flex-end">♥ A</span></div>
     <div class="face back"></div></div>${sub ? `<div class="small" style="text-align:center;margin-top:10px;max-width:220px">${esc(sub)}</div>` : ''}</div>`;
 }
@@ -711,6 +714,16 @@ function showCurtain(state) {
   view.parentNode.appendChild(curtainEl);
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) { curtainRocket(); curtainLoop(); }
 }
+// Ton gesperrt? Kleiner Hinweis unten rechts, bis jemand einmal auf den Beamer klickt
+const soundHint = document.createElement('div');
+soundHint.className = 'soundhint';
+soundHint.textContent = '🔇 Einmal klicken für Ton';
+setInterval(() => {
+  const show = soundLocked();
+  if (show && !soundHint.isConnected) view.parentNode.appendChild(soundHint);
+  if (!show && soundHint.isConnected) soundHint.remove();
+}, 1000);
+
 // Ab und zu ein Looping auf dem Startbild
 setInterval(() => { if (curtainEl && Math.random() < 0.5) curtainEl.querySelectorAll('svg.ronny-bob').forEach((r) => play(r, 'rloop', 1700)); }, 25000);
 
