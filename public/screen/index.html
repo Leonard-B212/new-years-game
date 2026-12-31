@@ -181,7 +181,7 @@
 
   /* Startbild vor der Lobby: Nachthimmel mit Feuerwerk */
   /* Hinweis, solange der Browser den Ton noch sperrt (vor dem ersten Klick auf dieser Seite) */
-  .soundhint { position: absolute; right: 18px; bottom: 14px; z-index: 60; background: rgba(11,11,13,.85); border: 1px solid var(--gold-dim); color: var(--gold-soft);
+  .soundhint { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 60; background: rgba(11,11,13,.85); border: 1px solid var(--gold-dim); color: var(--gold-soft);
     font-size: 15px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
   .curtain { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #04060f; transition: opacity .8s ease; }
   .curtain.out { opacity: 0; }
@@ -1240,7 +1240,8 @@ function render(state) {
         return t ? `<tr><td><span class="who">${C(state, t, 36)}${esc(t.name)}</span></td><td class="oc">${q(o.right)}</td><td class="oc">${q(o.wrong)}</td></tr>` : '';
       }).join('');
       body = `<div class="center" style="flex-direction:row;gap:50px;align-items:center">
-        <div style="flex:1"><h1 class="title" style="font-size:76px;margin-bottom:18px">Machen Sie Ihre Einsätze!</h1>
+        <div style="flex:1"><h1 class="title" style="font-size:76px;margin-bottom:6px">Machen Sie Ihre Einsätze!</h1>
+          ${g.typeLabel ? `<div class="subtitle" style="margin-bottom:18px">Nächste Frage: <b style="color:var(--gold)">${esc([g.typeLabel, g.category].filter(Boolean).join(' · '))}</b></div>` : ''}
           <table class="res odds"><tr><th class="caps small" style="text-align:left">Seitenwette auf …</th><th class="caps small oc">liegt richtig</th><th class="caps small oc">liegt falsch</th></tr>${odds}</table></div>
         ${g.tutorial ? guideCard('bet') : ronnyBox(ronnyLine('bet', seed), 240)}</div>`;
       break;
