@@ -27,14 +27,14 @@
         {
           "type": "trivia",
           "category": "Geografie",
-          "text": "Welches Tier ist das Wappentier von Bayern?",
+          "text": "Zu welchem Bundesland gehört die Hauptstadt Wiesbaden?",
           "options": [
-            "Adler",
-            "Bär",
-            "Löwe",
-            "Hirsch"
+            "Hessen",
+            "Rheinland-Pfalz",
+            "Saarland",
+            "Thüringen"
           ],
-          "correct": 2
+          "correct": 0
         },
         {
           "type": "sort",
@@ -117,12 +117,12 @@
         {
           "type": "trivia",
           "category": "Essen",
-          "text": "Woraus wird Hummus hauptsächlich gemacht?",
+          "text": "Aus welchem Fleisch besteht ein echtes Wiener Schnitzel?",
           "options": [
-            "Linsen",
-            "Kichererbsen",
-            "Bohnen",
-            "Erbsen"
+            "Schwein",
+            "Kalb",
+            "Huhn",
+            "Pute"
           ],
           "correct": 1
         },

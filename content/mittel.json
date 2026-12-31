@@ -18,11 +18,11 @@
         {
           "type": "estimate",
           "category": "Geografie",
-          "text": "Wie hoch ist der Mount Everest in Metern?",
-          "answer": 8849,
+          "text": "Wie tief ist der Bodensee an seiner tiefsten Stelle in Metern?",
+          "answer": 251,
           "unit": "m",
           "min": 0,
-          "max": 15000
+          "max": 2000
         },
         {
           "type": "trivia",
@@ -63,14 +63,14 @@
         {
           "type": "trivia",
           "category": "Geografie",
-          "text": "Welches Land hat die längste Küstenlinie der Welt?",
+          "text": "Auf welchem Kontinent liegen die meisten Länder?",
           "options": [
-            "Kanada",
-            "Russland",
-            "Norwegen",
-            "Australien"
+            "Asien",
+            "Afrika",
+            "Europa",
+            "Südamerika"
           ],
-          "correct": 0
+          "correct": 1
         },
         {
           "type": "chain",
@@ -116,15 +116,15 @@
       "slots": [
         {
           "type": "trivia",
-          "category": "Essen",
-          "text": "Welche dieser Früchte ist botanisch eine Beere?",
+          "category": "Getränke",
+          "text": "Aus welchem Getreide wird schottischer Single Malt Whisky gebrannt?",
           "options": [
-            "Erdbeere",
-            "Himbeere",
-            "Banane",
-            "Kirsche"
+            "Weizen",
+            "Gerste",
+            "Roggen",
+            "Mais"
           ],
-          "correct": 2
+          "correct": 1
         },
         {
           "type": "estimate",
@@ -139,14 +139,14 @@
         {
           "type": "trivia",
           "category": "Essen",
-          "text": "Aus welcher Pflanze wird Tequila hergestellt?",
+          "text": "Welche Zutat macht Pesto alla genovese grün?",
           "options": [
-            "Kaktus",
-            "Zuckerrohr",
-            "Agave",
-            "Mais"
+            "Petersilie",
+            "Basilikum",
+            "Spinat",
+            "Rucola"
           ],
-          "correct": 2
+          "correct": 1
         },
         {
           "type": "sort",
@@ -251,7 +251,7 @@
         {
           "type": "trivia",
           "category": "Sport",
-          "text": "Wie viele Punkte gibt ein Treffer ins Bullseye beim Darts?",
+          "text": "Wie viele Punkte gibt beim Darts ein Treffer in die innere Mitte (Bullseye)?",
           "options": [
             "25",
             "50",
@@ -398,13 +398,13 @@
         },
         {
           "type": "trivia",
-          "category": "Serien",
-          "text": "Wie heißt die Hauptfigur in „Breaking Bad“?",
+          "category": "Film",
+          "text": "Welcher Zauberer ruft in „Der Herr der Ringe“: „Du kannst nicht vorbei!“?",
           "options": [
-            "Walter White",
-            "Jesse Pinkman",
-            "Saul Goodman",
-            "Hank Schrader"
+            "Gandalf",
+            "Saruman",
+            "Dumbledore",
+            "Merlin"
           ],
           "correct": 0
         },
@@ -427,8 +427,8 @@
               "value": 208
             },
             {
-              "label": "Sherlock",
-              "value": 13
+              "label": "Dark",
+              "value": 26
             },
             {
               "label": "The Office (US)",
@@ -477,7 +477,7 @@
           "text": "Was isst man in Spanien traditionell um Mitternacht an Silvester?",
           "options": [
             "Linsen",
-            "12 Weintrauben",
+            "Weintrauben",
             "Berliner",
             "Heringe"
           ],
@@ -577,24 +577,24 @@
       {
         "type": "trivia",
         "category": "Finale",
-        "text": "Wie viele Knochen hat ein erwachsener Mensch?",
+        "text": "Welches ist das größte Organ des Menschen?",
         "options": [
-          "186",
-          "206",
-          "226",
-          "256"
+          "Leber",
+          "Lunge",
+          "Haut",
+          "Darm"
         ],
-        "correct": 1
+        "correct": 2
       },
       {
         "type": "trivia",
         "category": "Finale",
         "text": "Wer malte „Die Sternennacht“?",
         "options": [
-          "Claude Monet",
-          "Vincent van Gogh",
-          "Pablo Picasso",
-          "Salvador Dalí"
+          "Monet",
+          "Van Gogh",
+          "Picasso",
+          "Dalí"
         ],
         "correct": 1
       },
@@ -618,7 +618,7 @@
       "options": [
         "Englisch",
         "Spanisch",
-        "Mandarin-Chinesisch",
+        "Mandarin",
         "Hindi"
       ],
       "correct": 2

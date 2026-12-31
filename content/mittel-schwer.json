@@ -6,12 +6,12 @@
         {
           "type": "trivia",
           "category": "Geografie",
-          "text": "Welches ist der tiefste See der Welt?",
+          "text": "Welches ist der größte See, der vollständig in Deutschland liegt?",
           "options": [
-            "Kaspisches Meer",
-            "Baikalsee",
-            "Tanganjikasee",
-            "Bodensee"
+            "Chiemsee",
+            "Müritz",
+            "Bodensee",
+            "Ammersee"
           ],
           "correct": 1
         },
@@ -78,8 +78,8 @@
           "text": "Liegt die Hauptstadt höher oder tiefer (über dem Meer)?",
           "unit": "m über dem Meer",
           "start": {
-            "label": "La Paz",
-            "value": 3640
+            "label": "Mexiko-Stadt",
+            "value": 2240
           },
           "steps": [
             {

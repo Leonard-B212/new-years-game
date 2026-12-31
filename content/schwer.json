@@ -63,12 +63,12 @@
         {
           "type": "trivia",
           "category": "Geografie",
-          "text": "Wie heißt die Hauptstadt von Neuseeland?",
+          "text": "Wie heißt die Hauptstadt von Kasachstan?",
           "options": [
-            "Auckland",
-            "Wellington",
-            "Christchurch",
-            "Queenstown"
+            "Almaty",
+            "Astana",
+            "Taschkent",
+            "Bischkek"
           ],
           "correct": 1
         },
@@ -139,14 +139,14 @@
         {
           "type": "trivia",
           "category": "Getränke",
-          "text": "Aus welchem Obst wird Calvados gebrannt?",
+          "text": "Woraus wird Grappa gebrannt?",
           "options": [
-            "Birnen",
-            "Äpfel",
-            "Pflaumen",
-            "Kirschen"
+            "Traubentrester",
+            "Kartoffeln",
+            "Getreide",
+            "Pflaumen"
           ],
-          "correct": 1
+          "correct": 0
         },
         {
           "type": "sort",
