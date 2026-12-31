@@ -929,3 +929,29 @@ test('Proberunde: Handy-Tipps pro Team gemerkt, nur in der Proberunde, Zurückse
   assert.equal(e2.privateState(a2.id).tips, undefined, 'im echten Spiel keine Tipps');
   e2.clearTimers();
 });
+
+test('Boss-Leben: 75 % aller Team-Chips (mind. Jackpot und 150), Stufe nur vor dem Finale änderbar', () => {
+  const Q = (correct) => ({ type: 'trivia', text: 'B?', options: ['a', 'b', 'c'], correct });
+  const fc = { title: 'Test', settings: { events: false, rules: false, finaleCutscene: false }, rounds: [{ slots: [Q(0)] }],
+    finale: { boss: [Q(0), Q(1)], allIn: Q(1) } };
+  const run = (level, chips, jackpot) => {
+    const e = new Engine(store, fc);
+    const ts = chips.map((c, i) => e.join('T' + i));
+    if (level) e.control('bossLevel', { value: level });
+    e.control('start');
+    ts.forEach((t, i) => { e.team(t.id).chips = chips[i]; });
+    e.state.game.jackpot = jackpot;
+    e.finaleStart();
+    const hp = e.state.game.finale.hp;
+    assert.throws(() => e.control('bossLevel', { value: 0.6 }), GameError); // im Finale gesperrt
+    e.clearTimers();
+    return hp;
+  };
+  assert.equal(run(null, [600, 500, 600, 500], 400), 1650); // Standard 75 % von 2200
+  assert.equal(run(0.6, [600, 500, 600, 500], 400), 1320);
+  assert.equal(run(0.9, [600, 500, 600, 500], 400), 1980);
+  assert.equal(run(null, [300, 200], 900), 900); // Jackpot größer → Jackpot
+  assert.equal(run(null, [50, 50], 0), 150); // Mindestleben
+  const e = new Engine(store, fc);
+  assert.throws(() => e.control('bossLevel', { value: 5 }), GameError);
+});

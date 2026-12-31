@@ -279,7 +279,9 @@ Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mi
 
 **Umgesetzt:**
 - Kommt nach dem Zwischenstand der letzten Runde, wenn `content/game.json` einen Block `finale` hat: `{ "boss": [4× trivia], "allIn": trivia }`.
-- Ronnys Leben = Jackpot beim Start des Finales, mindestens 150. Falsche Antworten machen den Schatz größer, aber nicht das Leben.
+- Ronnys Leben = **75 % aller Team-Chips** beim Start des Finales, mindestens der Jackpot und mindestens 150. Falsche Antworten machen den Schatz größer, aber nicht das Leben. Vorher war das Leben nur der Jackpot: Bei reichen Teams fiel Ronny fast immer in Frage 1–2.
+- Moderation, Einstellungen: **Boss Leicht / Mittel / Schwer** = 60 / 75 / 90 %. Wird beim Start des Finales einmal festgelegt, im Finale gesperrt.
+- Messung (31.12.): 23 Bot-Spiele bis zum Finale (Summe Chips ~2.200, Jackpot ~850), dann je 400 Bosskämpfe mit der echten Logik. Bei 75 %: gemischtes Laden und 65 % richtig → fällt in Frage 2–4 verteilt, überlebt 29 %. Zum Ende mutiger, 65 % richtig → meist Frage 3, überlebt 9 %. Nur 20 % laden → überlebt fast immer. 100 % war zu schwer (überlebt 25–55 %), die alte Regel zu leicht (fällt 75–94 % bis Frage 2).
 - Pro Boss-Frage: Raketen laden (Timer wie beim Wetten, einloggen und lösen) → Frage (Multiple Choice, erste Abgabe zählt) → Abschuss.
 - Treffer: Schaden = geladene Chips, die Chips kommen zurück. Das schnellste richtige Team macht ×1,5 (★).
 - Daneben: Die Chips landen in Ronnys Schatz.
