@@ -66,7 +66,7 @@ const server = http.createServer(async (req, res) => {
 // ---------- WebSocket ----------
 const clients = new Set(); // { ws, role, teamId, authed }
 const store = new Store(DATA_FILE);
-// Fragen-Dateien: alle .json im Ordner der Startdatei. In der Lobby umschaltbar (z. B. game.json ↔ test.json).
+// Fragen-Dateien: alle .json im Ordner der Startdatei. In der Lobby umschaltbar (z. B. game.json ↔ tutorial.json).
 const CONTENT_DIR = path.dirname(CONTENT_FILE);
 const contentFiles = () => fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith('.json')).sort();
 function readContent(file) {

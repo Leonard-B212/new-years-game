@@ -225,7 +225,17 @@ export function sparks(n = 14, radius = 120) {
 // Animation nur beim ersten Zeichnen eines Moments abspielen (die Ansichten zeichnen bei jedem Update neu)
 const played = new Set();
 // Nach einem Sprung (Entwickler-Werkzeuge) sollen alle Animationen wieder abspielen
-export function resetOnce() { played.clear(); }
+export function resetOnce() { played.clear(); since.clear(); }
+// Wie once(), aber robust gegen Neuzeichnen: Kommt während der Animation ein neuer Zustand, läuft sie
+// am neu gezeichneten Element an derselben Stelle weiter (negative animation-delay), statt abzubrechen.
+// Gibt Klasse und Style-Attribut zurück, z. B. class="card ${a.cls}" ${a.style}.
+const since = new Map();
+export function onceAnim(key, cls, ms) {
+  const now = performance.now();
+  if (!since.has(key)) since.set(key, now);
+  const t = now - since.get(key);
+  return t < ms ? { cls, style: `style="animation-delay:-${Math.round(t)}ms"` } : { cls: '', style: '' };
+}
 export function once(key, cls) {
   if (played.has(key)) return '';
   played.add(key);

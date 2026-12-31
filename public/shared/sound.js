@@ -21,6 +21,9 @@ function applyGain() { if (master) master.gain.value = volume * 0.5; }
 export function unlock() { const c = ac(); if (c && c.state === 'suspended') c.resume(); }
 ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, unlock, { capture: true }));
 
+// Läuft der Ton schon? (Vor dem ersten Klick auf der Seite nicht.) Für den Hinweis auf dem Beamer.
+export const soundLocked = () => volume > 0 && !(ctx && ctx.state === 'running');
+
 export function setVolume(v) { volume = Math.max(0, Math.min(1, Number(v))); applyGain(); }
 const ready = () => ctx && ctx.state === 'running' && volume > 0;
 

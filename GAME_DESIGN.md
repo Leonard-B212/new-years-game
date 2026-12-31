@@ -332,7 +332,7 @@ Auch der Beamer bleibt schlank: Kopfzeile nur „Runde x/y · Frage a/b“, Jack
 Standard seit dem iPhone-Test; das klassische Menü ist in der Moderation unter Einstellungen weiter wählbar. Oben ein Filzfach mit Chips 5/10/25, freie Chips und ↺. Darunter eine Zeile pro Team: die eigene („Selbstwette“) und alle anderen („Seitenwette“, grau). Chips aus dem Fach auf eine Zeile ziehen oder Chip antippen und dann die Zeile antippen. Es gibt nur eine Wette: Legt man einen Chip auf eine andere Zeile, wandert die ganze Wette dorthin (auch von der eigenen Zeile weg). Liegen Chips auf einer Seitenwette, erscheint ein Schalter richtig/falsch mit Quote.
 
 ## 8e. Fragen-Dateien
-Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (`game.json` = echter Katalog, `test.json` = Rechenaufgaben zum Testen). Die Wahl wird gespeichert und überlebt Neustarts.
+Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (`game.json` = echter Katalog, `tutorial.json` = Proberunde; die Rechenaufgaben `test.json` sind am 31.12. rausgeflogen). Die Wahl wird gespeichert und überlebt Neustarts.
 
 ## 9. To-do
 
