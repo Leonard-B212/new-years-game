@@ -190,7 +190,7 @@ Der Dealer **Nicht-Ronny** (Ronny mit Hut, Scherzbrille, Nase und Riesenschnauze
 Verworfen: Extra-Rakete fürs Finale (würde das Finale verraten).
 
 ### 7.3 Ronnys Rundenregel (Rundenstart)
-Ronny zieht eine Regel für die Runde, z. B.: „Doppelte Einsätze“, „Seitenwetten zahlen dreifach“, „Steuerrunde: Führender zahlt 10 % in den Jackpot“, „Kein Aussteigen erlaubt“.
+Ronny zieht eine Regel für die Runde, z. B.: „Doppelte Einsätze“, „Seitenwetten zahlen dreifach“, „Kein Aussteigen erlaubt“.
 
 **Umgesetzt:** Beim Rundenstart zieht Ronny zufällig eine Regel. Jede kommt einmal dran, bevor sich etwas wiederholt.
 
@@ -198,14 +198,15 @@ Ronny zieht eine Regel für die Runde, z. B.: „Doppelte Einsätze“, „Seite
 |---|---|
 | Doppelte Gewinne | Alle Grundgewinne ×2, auch der Starttopf bei Höher oder tiefer |
 | Seitenwetten-Rausch | Seitenwetten-Quoten +1 |
-| Steuerrunde | Am Rundenende zahlt der Führende 10 % in den Jackpot |
+| Versicherung | Verlorene Einsätze (Selbst- und Seitenwette) kommen zur Hälfte zurück, nur die andere Hälfte geht in den Jackpot |
+| High Roller | Selbstwetten zahlen ×1,5 mehr: Platz 1 ×3 statt ×2, Platz 2 ×1,5 statt ×1 |
 | Kein Zurück | Aussteigen in der Nachlegen-Phase verboten |
 | Pflichteinsatz | Bei Wettfragen mindestens 10 Chips auf sich selbst |
-| Robin Hood | Am Rundenende gibt der Führende 10 % an den Letzten |
+| Aufs Haus | 10 Gratis-Chips pro Wettfrage, landen automatisch auf der einen Wette (Chipbox zeigt „+10“) |
 
 - Feste Regel pro Runde: `"rule": "tax"` in der Runde in `content/game.json` (oder `"none"`).
 - Alle Regeln aus: `"rules": false` in `settings`.
-- Anzeige: Regelkarte beim Rundenstart auf Beamer und Handy, danach als Hinweis oben. Was Steuer bzw. Robin Hood bewirkt haben, sagt Ronny beim Zwischenstand.
+- Anzeige: Regelkarte beim Rundenstart auf Beamer und Handy, danach als Hinweis oben. Steuerrunde und Robin Hood sind nach dem Testabend (30.12.) rausgeflogen: Den Führenden einfach zu bestrafen fanden alle blöd.
 
 ### 7.4 Zufallsereignisse (umgesetzt)
 Der echte Ronny ruft nach der Auflösung einer Frage ein Ereignis aus: „Ereignis!“, eine verdeckte Karte fällt auf den Tisch und dreht sich um (Name und Regel, Handys zeigen nur die Kartenrückseite). Nach 7,5 s geht es von selbst zum eigentlichen Ereignis-Schirm (Sofort-Ereignisse direkt zum Ergebnis), der Moderator kann früher weiterklicken. Chance pro Frage `eventChance` (Standard 15 %), höchstens eins pro Runde, nie nach der letzten Frage einer Runde, nie im Finale oder in einer Pause. Der Moderator kann bei jeder Auflösung manuell auslösen (Entwicklerwerkzeuge: bestimmtes Ereignis). Abschalten mit `settings.events: false`. Beträge steigen pro Runde um 20 %. Verluste gehen in den Jackpot.

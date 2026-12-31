@@ -1,19 +1,22 @@
 'use strict';
 // Ronnys Rundenregel. Zu Beginn jeder Runde zieht Ronny eine Regel, die für die ganze Runde gilt.
 // Jede Regel kommt pro Spiel höchstens einmal, bis alle einmal dran waren.
-// Eine Runde in content/game.json kann die Regel fest vorgeben: "rule": "tax" (oder "none").
+// Eine Runde in content/game.json kann die Regel fest vorgeben: "rule": "high" (oder "none").
+// Steuerrunde und Robin Hood sind nach dem Testabend (30.12.) rausgeflogen: Den Führenden einfach zu bestrafen fanden alle blöd.
 //
 // Die Methoden werden in Engine.prototype gemischt (this = Engine).
 
 const RULES = {
   double: { label: 'Doppelte Gewinne', text: 'Alle Grundgewinne zählen doppelt, auch der Starttopf bei Höher oder tiefer.' },
   side3: { label: 'Seitenwetten-Rausch', text: 'Wetten auf andere Teams zahlen eine ganze Quote mehr.' },
-  tax: { label: 'Steuerrunde', text: 'Am Ende der Runde zahlt der Führende 10 % seiner Chips in den Jackpot.' },
   noFold: { label: 'Kein Zurück', text: 'Aussteigen ist verboten. Wer setzt, zieht durch.' },
   minBet: { label: 'Pflichteinsatz', text: 'Bei jeder Wettfrage müsst ihr mindestens 10 Chips setzen.' },
-  robin: { label: 'Robin Hood', text: 'Am Ende der Runde gibt der Führende 10 % seiner Chips an den Letzten.' },
+  insure: { label: 'Versicherung', text: 'Verlorene Einsätze kommen diese Runde zur Hälfte zurück.' },
+  high: { label: 'High Roller', text: 'Selbstwetten zahlen anderthalbmal so viel: ×3 statt ×2.' },
+  house: { label: 'Aufs Haus', text: 'Ronny spendiert bei jeder Wettfrage 10 Chips, die ihr mitsetzt.' },
 };
 const MIN_BET = 10;
+const HOUSE_CHIPS = 10; // Aufs Haus: Gratis-Chips pro Wettfrage, landen immer auf der Wette
 
 const ruleMethods = {
   rule() {
@@ -43,27 +46,6 @@ const ruleMethods = {
     const t = this.team(teamId);
     return t ? Math.min(MIN_BET, t.chips) : 0;
   },
-
-  // Beim Rundenende: Steuer bzw. Robin Hood anwenden, Ergebnis für die Anzeige merken
-  applyRoundEndRule() {
-    const g = this.state.game;
-    if (!g.rule || g.rule.effects) return;
-    const sorted = this.state.teams.slice().sort((a, b) => b.chips - a.chips);
-    const lead = sorted[0];
-    const last = sorted[sorted.length - 1];
-    if (!lead) return;
-    if (g.rule.id === 'tax') {
-      const amount = Math.floor(lead.chips * 0.1);
-      lead.chips -= amount;
-      g.jackpot += amount;
-      g.rule.effects = { text: `${lead.name} zahlt ${amount} Chips Steuern in den Jackpot.`, from: lead.id, amount };
-    } else if (g.rule.id === 'robin' && last && last.id !== lead.id) {
-      const amount = Math.floor(lead.chips * 0.1);
-      lead.chips -= amount;
-      last.chips += amount;
-      g.rule.effects = { text: `${lead.name} gibt ${amount} Chips an ${last.name}.`, from: lead.id, to: last.id, amount };
-    }
-  },
 };
 
-module.exports = { ruleMethods, RULES, MIN_BET };
+module.exports = { ruleMethods, RULES, MIN_BET, HOUSE_CHIPS };

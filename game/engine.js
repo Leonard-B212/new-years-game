@@ -13,7 +13,7 @@ const { TYPES } = require('./types');
 const { chainMethods } = require('./chain');
 const { fuseMethods } = require('./fuse');
 const { rouletteMethods } = require('./roulette');
-const { ruleMethods } = require('./rules');
+const { ruleMethods, HOUSE_CHIPS } = require('./rules');
 const { finaleMethods } = require('./finale');
 const { marketMethods } = require('./market');
 const { eventMethods } = require('./events');
@@ -155,6 +155,7 @@ class Engine {
       me.selection = cur.selections[teamId] ?? null;
       me.betDraft = cur.betDrafts[teamId] || null;
       me.raise = cur.raises[teamId] || null;
+      if (this.hasRule('house')) me.house = HOUSE_CHIPS; // Aufs Haus: Gratis-Chips auf der Wette
       if (cur.result) me.result = cur.result.teams[teamId] || null;
       if (cur.chain) me.chain = this.chainPrivate(teamId);
     }
@@ -464,7 +465,6 @@ class Engine {
       g.step = 'roundEnd';
       g.deadline = null;
       g.cur = null;
-      this.applyRoundEndRule();
     } else {
       g.slot += 1;
       this.enterSlot();
@@ -607,6 +607,13 @@ class Engine {
           cur.lockedSide[t.id] = { ...b.side, amount: sa, odds };
         }
       }
+      // Rundenregel „Aufs Haus“: Gratis-Chips kommen auf die eine Wette (Seitenwette oder Selbstwette)
+      if (this.hasRule('house')) {
+        cur.house = cur.house || {};
+        cur.house[t.id] = HOUSE_CHIPS;
+        if (cur.lockedSide[t.id]) cur.lockedSide[t.id].amount += HOUSE_CHIPS;
+        else cur.lockedBets[t.id] += HOUSE_CHIPS;
+      }
     }
   }
 
@@ -644,17 +651,22 @@ class Engine {
     for (const t of this.state.teams) {
       const sc = { ...scores[t.id] };
       if (this.hasRule('double')) sc.base *= 2; // Rundenregel: doppelte Grundgewinne
+      if (this.hasRule('high')) sc.multiplier *= 1.5; // Rundenregel High Roller: ×3 statt ×2
       const bet = cur.lockedBets[t.id] || 0;
       const returned = Math.round(bet * sc.multiplier);
       t.chips += sc.base + returned;
       // Schutzengel aus dem Schwarzmarkt: verlorener Einsatz kommt zurück
       const angel = returned < bet ? this.angelRefund(t.id, bet - returned) : 0;
-      if (returned < bet) g.jackpot += bet - returned - angel;
+      // Rundenregel Versicherung: vom Rest kommt die Hälfte zurück
+      const insured = returned < bet && this.hasRule('insure') ? Math.floor((bet - returned - angel) / 2) : 0;
+      t.chips += insured;
+      if (returned < bet) g.jackpot += bet - returned - angel - insured;
       const folded = cur.folded ? cur.folded[t.id] || 0 : 0;
+      const house = cur.house ? cur.house[t.id] || 0 : 0; // Gratis-Chips: stecken im Einsatz, waren aber nie eigene
       teams[t.id] = {
         answer: cur.answers[t.id] ? cur.answers[t.id].value : null,
-        correct: sc.correct, detail: sc.detail, base: sc.base, bet, returned, folded, angel,
-        delta: sc.base + returned + angel - bet - (folded ? folded - Math.floor(folded / 2) : 0),
+        correct: sc.correct, detail: sc.detail, base: sc.base, bet, returned, folded, angel, insured, house,
+        delta: sc.base + returned + angel + insured + house - bet - (folded ? folded - Math.floor(folded / 2) : 0),
       };
     }
     // Seitenwetten
@@ -664,10 +676,11 @@ class Engine {
       if (!t || !target) continue;
       const win = (sb.pick === 'right') === target.correct;
       const payout = win ? Math.round(sb.amount * sb.odds) : 0;
-      t.chips += payout;
-      if (!win) g.jackpot += sb.amount;
-      teams[id].side = { ...sb, win, payout };
-      teams[id].delta += payout - sb.amount;
+      const insured = !win && this.hasRule('insure') ? Math.floor(sb.amount / 2) : 0;
+      t.chips += payout + insured;
+      if (!win) g.jackpot += sb.amount - insured;
+      teams[id].side = { ...sb, win, payout, insured };
+      teams[id].delta += payout + insured - sb.amount;
     }
     if (type.withBets) this.countOddsStats(scores);
     cur.result = { solution: type.solution(q, cur), teams };

@@ -430,14 +430,12 @@ test('Entwickler-Werkzeuge: springen und zurück, nur wenn eingeschaltet', () =>
   e.clearTimers();
 });
 
-test('Rundenregeln: doppelte Gewinne, Pflichteinsatz, Kein Zurück, Steuer, Robin Hood, Quote +1', () => {
+test('Rundenregeln: doppelte Gewinne, Pflichteinsatz, Kein Zurück, Quote +1', () => {
   const T = (rule, slots) => ({ rule, slots });
   const rc = { title: 'Test', settings: { events: false, betSeconds: 60, raiseSeconds: 60, roulette: false, market: false }, rounds: [
     T('double', [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }]),
     T('minBet', [{ type: 'estimate', text: 'E?', answer: 10 }]),
     T('noFold', [{ type: 'estimate', text: 'E?', answer: 10 }]),
-    T('tax', [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }]),
-    T('robin', [{ type: 'trivia', text: 'T?', options: ['a', 'b'], correct: 0 }]),
     T('side3', [{ type: 'estimate', text: 'E?', answer: 10 }]),
   ] };
   const e = new Engine(store, rc);
@@ -466,26 +464,7 @@ test('Rundenregeln: doppelte Gewinne, Pflichteinsatz, Kein Zurück, Steuer, Robi
   assert.equal(g().step, 'raise');
   assert.throws(() => e.raise(b.id, 'fold'), GameError);
   next(); next(2);
-  // Runde 4: Steuerrunde
-  assert.equal(g().rule.id, 'tax');
-  const before = e.team(a.id).chips;
-  const jackBefore = g().jackpot;
-  next(); e.answer(a.id, 0); e.answer(b.id, 1); next();
-  assert.equal(g().step, 'roundEnd');
-  const lead = before + 30;
-  assert.equal(e.team(a.id).chips, lead - Math.floor(lead * 0.1));
-  assert.equal(g().jackpot, jackBefore + Math.floor(lead * 0.1));
-  assert.ok(g().rule.effects.text.includes('Alpha'));
-  next();
-  // Runde 5: Robin Hood
-  assert.equal(g().rule.id, 'robin');
-  const la = e.team(a.id).chips + 30; const lb = e.team(b.id).chips;
-  next(); e.answer(a.id, 0); e.answer(b.id, 1); next();
-  const give = Math.floor(la * 0.1);
-  assert.equal(e.team(a.id).chips, la - give);
-  assert.equal(e.team(b.id).chips, lb + give);
-  next();
-  // Runde 6: Seitenwetten eine Quote mehr
+  // Runde 4: Seitenwetten eine Quote mehr
   assert.equal(g().rule.id, 'side3');
   next(2);
   assert.ok(Object.values(g().cur.oddsPreview).every((o) => o.right >= 2.2 && o.wrong >= 2.1)); // +1 auf die Untergrenzen ×1,2 / ×1,1
@@ -954,4 +933,61 @@ test('Boss-Leben: 75 % aller Team-Chips (mind. Jackpot und 150), Stufe nur vor d
   assert.equal(run(null, [50, 50], 0), 150); // Mindestleben
   const e = new Engine(store, fc);
   assert.throws(() => e.control('bossLevel', { value: 5 }), GameError);
+});
+
+test('Rundenregeln: Versicherung, High Roller, Aufs Haus', () => {
+  const E = { type: 'estimate', text: 'E?', answer: 100 };
+  const rc = { title: 'Test', settings: { events: false, betSeconds: 60, raiseSeconds: 60, roulette: false, market: false }, rounds: [
+    { rule: 'insure', slots: [E] }, { rule: 'high', slots: [E] }, { rule: 'house', slots: [E] }] };
+  const e = new Engine(store, rc);
+  const [A, B, C, D] = ['A', 'B', 'C', 'D'].map((n) => e.join(n));
+  e.control('start');
+  const g = () => e.state.game;
+  const next = (n = 1) => { for (let i = 0; i < n; i++) e.control('next'); };
+  const answerAll = (vals) => [A, B, C, D].forEach((t, i) => e.answer(t.id, vals[i]));
+  const stayAll = () => [A, B, C, D].forEach((t) => { if (e.stakeOf(t.id) > 0) e.raise(t.id, 'stay'); });
+  const chips = () => [A, B, C, D].map((t) => e.team(t.id).chips);
+
+  // Runde 1: Versicherung – verlorene Selbst- und Seitenwette kommen zur Hälfte zurück
+  assert.equal(g().rule.id, 'insure');
+  next(2);
+  e.placeBet(A.id, { amount: 20 }); e.placeBet(B.id, { amount: 20 }); e.placeBet(C.id, { amount: 20 });
+  e.placeBet(D.id, { amount: 0, side: { target: A.id, pick: 'wrong', amount: 20 } });
+  answerAll([100, 110, 200, 300]); stayAll();
+  assert.equal(g().step, 'reveal');
+  // A Platz 1: +20 Basis +40 · B Platz 2: +10, Einsatz zurück · C Platz 3: -20, +10 Versicherung · D: Seitenwette verloren, +10 zurück
+  assert.deepEqual(chips(), [140, 110, 90, 90]);
+  assert.equal(g().jackpot, 20);
+  assert.equal(g().cur.result.teams[C.id].insured, 10);
+  assert.equal(g().cur.result.teams[D.id].side.insured, 10);
+  assert.equal(g().cur.result.teams[D.id].delta, -10);
+  next(2);
+
+  // Runde 2: High Roller – Selbstwette auf Platz 1 zahlt ×3
+  assert.equal(g().rule.id, 'high');
+  next(2);
+  e.placeBet(A.id, { amount: 20 }); e.placeBet(B.id, { amount: 0 }); e.placeBet(C.id, { amount: 0 }); e.placeBet(D.id, { amount: 0 });
+  answerAll([100, 110, 200, 300]); stayAll();
+  assert.equal(e.team(A.id).chips, 140 - 20 + 20 + 60);
+  next(2);
+
+  // Runde 3: Aufs Haus – 10 Gratis-Chips liegen auf jeder Wette
+  assert.equal(g().rule.id, 'house');
+  next(2);
+  const before = chips();
+  e.placeBet(A.id, { amount: 0 });
+  e.placeBet(B.id, { amount: 0, side: { target: A.id, pick: 'right', amount: 10 } });
+  e.placeBet(C.id, { amount: 0 }); e.placeBet(D.id, { amount: 0 });
+  assert.equal(g().cur.lockedBets[A.id], 10);
+  assert.equal(g().cur.lockedSide[B.id].amount, 20);
+  assert.equal(e.team(A.id).chips, before[0]); // Gratis-Chips kosten nichts
+  answerAll([100, 110, 200, 300]); stayAll();
+  const r = g().cur.result.teams;
+  assert.equal(e.team(A.id).chips, before[0] + 20 + 20); // Basis + 10 × 2
+  assert.equal(r[A.id].delta, 40);
+  const odds = g().cur.lockedSide[B.id].odds;
+  assert.equal(e.team(B.id).chips, before[1] - 10 + 10 + Math.round(20 * odds));
+  assert.equal(e.team(C.id).chips, before[2]); // Platz 3: nur die Gratis-Chips verloren
+  assert.equal(r[C.id].delta, 0);
+  e.clearTimers();
 });

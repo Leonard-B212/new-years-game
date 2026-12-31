@@ -62,6 +62,7 @@
   .bxrow:first-child { border-width: 3px; }
   .bxlbl { color: var(--text-muted); font-size: 17px; }
   .bxval { margin-left: auto; font-family: var(--font-display); font-size: 34px; color: var(--gold); }
+  .bxhouse { border: 1px dashed var(--gold); color: var(--gold); border-radius: 999px; padding: 2px 8px; font-weight: 800; font-size: 13px; }
   .bxpick { border: 1px solid var(--gold-dim); background: transparent; color: var(--ivory); border-radius: 14px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
   .bxpick.right { border-color: var(--good); color: var(--good); } .bxpick.wrong { border-color: var(--bad); color: var(--bad); }
   .bettitle { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--gold-dim); font-weight: 800; font-size: 18px; letter-spacing: .04em; }
@@ -568,9 +569,11 @@ function boxView(g) {
   const row = (t, isSelf) => {
     const val = isSelf ? d.bet : d.sideTarget === t.id ? d.sideAmount : 0;
     const o = !isSelf && g.odds ? g.odds[t.id] : null;
+    const active = isSelf ? !d.sideTarget : d.sideTarget === t.id;
+    const house = me.house && active ? `<span class="bxhouse">+${me.house}</span>` : '';
     const pick = !isSelf && val > 0 ? `<button class="bxpick ${d.sidePick}" data-bxpick ${dis}>${d.sidePick === 'right' ? 'richtig' : 'falsch'}${o ? ` ${q(d.sidePick === 'right' ? o.right : o.wrong)}` : ''}</button>` : '';
     return `<div class="bxrow ${val > 0 ? 'on' : ''}" data-bxrow="${isSelf ? 'self' : t.id}">${C(t, 44)}
-      <span class="bxlbl">${isSelf ? 'Selbstwette' : 'Seitenwette'}</span>${pick}<span class="bxval">${val ? fmt(val) : ''}</span></div>`;
+      <span class="bxlbl">${isSelf ? 'Selbstwette' : 'Seitenwette'}</span>${pick}${house}<span class="bxval">${val ? fmt(val) : ''}</span></div>`;
   };
   const total = d.bet + (d.sideTarget ? d.sideAmount : 0);
   return `
