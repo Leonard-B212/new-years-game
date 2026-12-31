@@ -1,0 +1,627 @@
+{
+  "title": "Raketen-Roulette · Schwer",
+  "rounds": [
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Welches dieser Länder hat keinen Zugang zum Meer?",
+          "options": [
+            "Paraguay",
+            "Uruguay",
+            "Kolumbien",
+            "Ecuador"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "estimate",
+          "category": "Geografie",
+          "text": "An wie viele Länder grenzt Deutschland?",
+          "answer": 9,
+          "unit": "Länder",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Welches ist die größte Wüste der Welt?",
+          "options": [
+            "Sahara",
+            "Gobi",
+            "Antarktis",
+            "Kalahari"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "sort",
+          "category": "Geografie",
+          "text": "Sortiert nach Fläche: größter See zuerst",
+          "items": [
+            "Kaspisches Meer",
+            "Oberer See",
+            "Victoriasee",
+            "Baikalsee"
+          ],
+          "labels": [
+            "371.000 km²",
+            "82.100 km²",
+            "68.800 km²",
+            "31.500 km²"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war die totale Mondfinsternis?",
+          "month": 3,
+          "fact": "3. März 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Wie heißt die Hauptstadt von Neuseeland?",
+          "options": [
+            "Auckland",
+            "Wellington",
+            "Christchurch",
+            "Queenstown"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Länder",
+          "text": "Ist das Land größer oder kleiner?",
+          "unit": "km²",
+          "start": {
+            "label": "Russland",
+            "value": 17098246
+          },
+          "steps": [
+            {
+              "label": "Monaco",
+              "value": 2
+            },
+            {
+              "label": "Australien",
+              "value": 7692024
+            },
+            {
+              "label": "Deutschland",
+              "value": 357588
+            },
+            {
+              "label": "Liechtenstein",
+              "value": 160
+            },
+            {
+              "label": "Indien",
+              "value": 3287263
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Hauptstädte außerhalb Europas",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Getränke",
+          "text": "Aus welchem Land stammt der Vorläufer des Gins, der Genever?",
+          "options": [
+            "England",
+            "Niederlande",
+            "Schottland",
+            "Belgien"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Getränke",
+          "text": "In welchem Jahr wurde das bayerische Reinheitsgebot für Bier erlassen?",
+          "answer": 1516,
+          "unit": "",
+          "min": 1000,
+          "max": 2000,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Getränke",
+          "text": "Aus welchem Obst wird Calvados gebrannt?",
+          "options": [
+            "Birnen",
+            "Äpfel",
+            "Pflaumen",
+            "Kirschen"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Essen",
+          "text": "Sortiert nach Gewicht: leichtestes Ei zuerst",
+          "items": [
+            "Wachtelei",
+            "Hühnerei",
+            "Gänseei",
+            "Straußenei"
+          ],
+          "labels": [
+            "etwa 10 g",
+            "etwa 60 g",
+            "etwa 170 g",
+            "etwa 1,4 kg"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war die Landtagswahl in Rheinland-Pfalz?",
+          "month": 3,
+          "fact": "22. März 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Essen",
+          "text": "Nach welcher japanischen Stadt ist ein berühmtes Rindfleisch benannt?",
+          "options": [
+            "Osaka",
+            "Kobe",
+            "Kyoto",
+            "Nagoya"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Eiweiß",
+          "text": "Hat es mehr oder weniger Eiweiß (pro 100 g)?",
+          "unit": "g Eiweiß pro 100 g",
+          "start": {
+            "label": "Parmesan",
+            "value": 35
+          },
+          "steps": [
+            {
+              "label": "Reis (roh)",
+              "value": 7
+            },
+            {
+              "label": "Hähnchenbrust",
+              "value": 23
+            },
+            {
+              "label": "Ei",
+              "value": 13
+            },
+            {
+              "label": "Thunfisch (Dose)",
+              "value": 26
+            },
+            {
+              "label": "Apfel",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Rebsorten und Weine",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Wie viele Punkte ist die schwarze Kugel beim Snooker wert?",
+          "options": [
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "estimate",
+          "category": "Sport",
+          "text": "In welchem Jahr fand der erste Ironman auf Hawaii statt?",
+          "answer": 1978,
+          "unit": "",
+          "min": 1950,
+          "max": 2010,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Wie oft wurde Brasilien Fußball-Weltmeister?",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "sort",
+          "category": "Sport",
+          "text": "Sortiert nach Gewicht: leichtester zuerst",
+          "items": [
+            "Federball",
+            "Golfball",
+            "Baseball",
+            "Bowlingkugel"
+          ],
+          "labels": [
+            "etwa 5 g",
+            "etwa 46 g",
+            "etwa 145 g",
+            "bis 7,26 kg"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat begannen die Commonwealth Games in Glasgow?",
+          "month": 7,
+          "fact": "23. Juli 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Wo fanden 1924 die ersten Olympischen Winterspiele statt?",
+          "options": [
+            "St. Moritz",
+            "Chamonix",
+            "Lake Placid",
+            "Oslo"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Tore und Netze",
+          "text": "Hängt das Ziel höher oder tiefer?",
+          "unit": "m Höhe",
+          "start": {
+            "label": "Basketballkorb",
+            "value": 3.05
+          },
+          "steps": [
+            {
+              "label": "Eishockeytor",
+              "value": 1.22
+            },
+            {
+              "label": "Volleyballnetz (Männer)",
+              "value": 2.43
+            },
+            {
+              "label": "Handballtor",
+              "value": 2
+            },
+            {
+              "label": "Fußballtor",
+              "value": 2.44
+            },
+            {
+              "label": "Hockeytor (Feld)",
+              "value": 2.14
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Olympische Wintersportarten",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Film",
+          "text": "Wer spielte den Joker in „The Dark Knight“?",
+          "options": [
+            "Jack Nicholson",
+            "Heath Ledger",
+            "Joaquin Phoenix",
+            "Jared Leto"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Film",
+          "text": "In welchem Jahr kam der erste James-Bond-Film ins Kino?",
+          "answer": 1962,
+          "unit": "",
+          "min": 1930,
+          "max": 2000,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Musik",
+          "text": "Welcher Komponist verlor im Laufe seines Lebens das Gehör?",
+          "options": [
+            "Mozart",
+            "Beethoven",
+            "Bach",
+            "Chopin"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Musik",
+          "text": "Sortiert nach Erscheinungsjahr: ältester Song zuerst",
+          "items": [
+            "Yesterday",
+            "Bohemian Rhapsody",
+            "Smells Like Teen Spirit",
+            "Hey Ya!"
+          ],
+          "labels": [
+            "1965",
+            "1975",
+            "1991",
+            "2003"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war die Landtagswahl in Sachsen-Anhalt?",
+          "month": 9,
+          "fact": "6. September 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Serien",
+          "text": "Wie viele Staffeln hat „Game of Thrones“?",
+          "options": [
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "chain",
+          "category": "Komponisten",
+          "text": "Wurde der Komponist später (höher) oder früher (tiefer) geboren?",
+          "unit": "Geburtsjahr",
+          "start": {
+            "label": "Mozart",
+            "value": 1756
+          },
+          "steps": [
+            {
+              "label": "Vivaldi",
+              "value": 1678
+            },
+            {
+              "label": "Beethoven",
+              "value": 1770
+            },
+            {
+              "label": "Bach",
+              "value": 1685
+            },
+            {
+              "label": "Wagner",
+              "value": 1813
+            },
+            {
+              "label": "Chopin",
+              "value": 1810
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Instrumente im Orchester",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Welt",
+          "text": "Wie viele Zeitzonen gibt es weltweit ungefähr, halbe und Viertelstunden mitgezählt?",
+          "options": [
+            "24",
+            "30",
+            "38",
+            "48"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "estimate",
+          "category": "Weltall",
+          "text": "Wie viele Minuten braucht die ISS für eine Erdumrundung?",
+          "answer": 92,
+          "unit": "Minuten",
+          "min": 0,
+          "max": 600
+        },
+        {
+          "type": "trivia",
+          "category": "Welt",
+          "text": "Nach welchem Papst ist der heute übliche Kalender benannt?",
+          "options": [
+            "Julius",
+            "Gregor",
+            "Leo",
+            "Pius"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Geschichte",
+          "text": "Sortiert nach Erfindung: älteste zuerst",
+          "items": [
+            "Schwarzpulver",
+            "Buchdruck",
+            "Glühbirne",
+            "Internet"
+          ],
+          "labels": [
+            "9. Jahrhundert",
+            "um 1450",
+            "1879",
+            "1969"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat wurde das Berliner Abgeordnetenhaus gewählt?",
+          "month": 9,
+          "fact": "20. September 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Silvester",
+          "text": "Nach welchem römischen Gott ist der Januar benannt?",
+          "options": [
+            "Jupiter",
+            "Janus",
+            "Juno",
+            "Mars"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Planeten",
+          "text": "Ist der Planet größer oder kleiner?",
+          "unit": "km Durchmesser",
+          "start": {
+            "label": "Jupiter",
+            "value": 139820
+          },
+          "steps": [
+            {
+              "label": "Merkur",
+              "value": 4879
+            },
+            {
+              "label": "Saturn",
+              "value": 116460
+            },
+            {
+              "label": "Mars",
+              "value": 6779
+            },
+            {
+              "label": "Neptun",
+              "value": 49244
+            },
+            {
+              "label": "Erde",
+              "value": 12742
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Chemische Elemente",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    }
+  ],
+  "finale": {
+    "boss": [
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Wie heißt der längste Knochen des Menschen?",
+        "options": [
+          "Schienbein",
+          "Oberschenkelknochen",
+          "Oberarmknochen",
+          "Wadenbein"
+        ],
+        "correct": 1
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Wie lange braucht das Sonnenlicht ungefähr bis zur Erde?",
+        "options": [
+          "8 Sekunden",
+          "8 Minuten",
+          "8 Stunden",
+          "1 Tag"
+        ],
+        "correct": 1
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Welches chemische Element hat das Symbol „K“?",
+        "options": [
+          "Kalzium",
+          "Kalium",
+          "Krypton",
+          "Kobalt"
+        ],
+        "correct": 1
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "In welchem Jahr eroberten die Osmanen Konstantinopel?",
+        "options": [
+          "1066",
+          "1453",
+          "1492",
+          "1517"
+        ],
+        "correct": 1
+      }
+    ],
+    "allIn": {
+      "type": "trivia",
+      "category": "Finale",
+      "text": "Wie viele Planeten unseres Sonnensystems haben Ringe?",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "6"
+      ],
+      "correct": 2
+    }
+  }
+}

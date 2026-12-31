@@ -1,0 +1,626 @@
+{
+  "title": "Raketen-Roulette · Mittel-schwer",
+  "rounds": [
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Welches ist der tiefste See der Welt?",
+          "options": [
+            "Kaspisches Meer",
+            "Baikalsee",
+            "Tanganjikasee",
+            "Bodensee"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Geografie",
+          "text": "Wie lang ist die Chinesische Mauer mit allen Abschnitten in Kilometern?",
+          "answer": 21196,
+          "unit": "km",
+          "min": 0,
+          "max": 50000
+        },
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Welche Stadt liegt auf zwei Kontinenten?",
+          "options": [
+            "Kairo",
+            "Istanbul",
+            "Moskau",
+            "Athen"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Geografie",
+          "text": "Sortiert die Flüsse nach Länge: längster zuerst",
+          "items": [
+            "Nil",
+            "Jangtse",
+            "Wolga",
+            "Donau"
+          ],
+          "labels": [
+            "6.650 km",
+            "6.300 km",
+            "3.530 km",
+            "2.850 km"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat waren die Paralympischen Winterspiele in Mailand und Cortina?",
+          "month": 3,
+          "fact": "6. bis 15. März 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Welches Land in Afrika hat die meisten Einwohner?",
+          "options": [
+            "Ägypten",
+            "Äthiopien",
+            "Nigeria",
+            "Südafrika"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "chain",
+          "category": "Hauptstädte",
+          "text": "Liegt die Hauptstadt höher oder tiefer (über dem Meer)?",
+          "unit": "m über dem Meer",
+          "start": {
+            "label": "La Paz",
+            "value": 3640
+          },
+          "steps": [
+            {
+              "label": "Amsterdam",
+              "value": -2
+            },
+            {
+              "label": "Quito",
+              "value": 2850
+            },
+            {
+              "label": "Berlin",
+              "value": 34
+            },
+            {
+              "label": "Bogotá",
+              "value": 2640
+            },
+            {
+              "label": "Madrid",
+              "value": 667
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Länder in Asien",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Essen",
+          "text": "Aus welchem Land stammt der Käse Roquefort?",
+          "options": [
+            "Italien",
+            "Spanien",
+            "Frankreich",
+            "Schweiz"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "estimate",
+          "category": "Essen",
+          "text": "Wie viele Kaffeebohnen braucht man ungefähr für einen Espresso?",
+          "answer": 50,
+          "unit": "Bohnen",
+          "min": 0,
+          "max": 500
+        },
+        {
+          "type": "trivia",
+          "category": "Essen",
+          "text": "Welche dieser „Nüsse“ ist botanisch gar keine Nuss?",
+          "options": [
+            "Haselnuss",
+            "Esskastanie",
+            "Erdnuss",
+            "Eichel"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "sort",
+          "category": "Essen",
+          "text": "Sortiert nach Erfindungsjahr: ältestes zuerst",
+          "items": [
+            "Pizza Margherita",
+            "Currywurst",
+            "Nutella",
+            "Red Bull"
+          ],
+          "labels": [
+            "1889",
+            "1949",
+            "1964",
+            "1987"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war Pfingstsonntag?",
+          "month": 5,
+          "fact": "24. Mai 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Essen",
+          "text": "Welches Land erntet die meisten Kaffeebohnen?",
+          "options": [
+            "Kolumbien",
+            "Vietnam",
+            "Brasilien",
+            "Äthiopien"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "chain",
+          "category": "Zucker",
+          "text": "Hat es mehr oder weniger Zucker (pro 100 g)?",
+          "unit": "g Zucker pro 100 g",
+          "start": {
+            "label": "Nutella",
+            "value": 56
+          },
+          "steps": [
+            {
+              "label": "Milch",
+              "value": 4.8
+            },
+            {
+              "label": "Ketchup",
+              "value": 22
+            },
+            {
+              "label": "Cola",
+              "value": 10.6
+            },
+            {
+              "label": "Gummibärchen",
+              "value": 46
+            },
+            {
+              "label": "Apfel",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Gewürze und Kräuter",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "In welcher Sportart wird der Stanley Cup vergeben?",
+          "options": [
+            "Basketball",
+            "Eishockey",
+            "Baseball",
+            "American Football"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Sport",
+          "text": "In welchem Jahr fand die erste Fußball-Weltmeisterschaft statt?",
+          "answer": 1930,
+          "unit": "",
+          "min": 1880,
+          "max": 1970,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Wie viele Figuren hat jeder Spieler beim Schach zu Beginn?",
+          "options": [
+            "12",
+            "14",
+            "16",
+            "18"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "sort",
+          "category": "Sport",
+          "text": "Sortiert nach Gründungsjahr: ältester Verein zuerst",
+          "items": [
+            "Hamburger SV",
+            "FC Bayern München",
+            "FC Schalke 04",
+            "Borussia Dortmund"
+          ],
+          "labels": [
+            "1887",
+            "1900",
+            "1904",
+            "1909"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat startete die Tour de France in Barcelona?",
+          "month": 7,
+          "fact": "4. Juli 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Welcher Fahrer hat wie Lewis Hamilton sieben Formel-1-Titel?",
+          "options": [
+            "Sebastian Vettel",
+            "Michael Schumacher",
+            "Ayrton Senna",
+            "Max Verstappen"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Olympia",
+          "text": "Wurde die Sportart später (höher) oder früher (tiefer) olympisch?",
+          "unit": "erstes Olympia-Jahr",
+          "start": {
+            "label": "Basketball",
+            "value": 1936
+          },
+          "steps": [
+            {
+              "label": "Skateboarding",
+              "value": 2020
+            },
+            {
+              "label": "Fußball",
+              "value": 1900
+            },
+            {
+              "label": "Beachvolleyball",
+              "value": 1996
+            },
+            {
+              "label": "Tischtennis",
+              "value": 1988
+            },
+            {
+              "label": "Breaking",
+              "value": 2024
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Formel-1-Fahrer",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Film",
+          "text": "Wer führte bei „Pulp Fiction“ Regie?",
+          "options": [
+            "Martin Scorsese",
+            "Quentin Tarantino",
+            "Steven Spielberg",
+            "David Fincher"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Musik",
+          "text": "In welchem Jahr erschien das erste Album der Beatles?",
+          "answer": 1963,
+          "unit": "",
+          "min": 1940,
+          "max": 2000,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Musik",
+          "text": "Welche Sängerin veröffentlichte das Album „21“?",
+          "options": [
+            "Adele",
+            "Rihanna",
+            "Beyoncé",
+            "Lady Gaga"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "sort",
+          "category": "Spiele",
+          "text": "Sortiert nach Erscheinungsjahr: ältestes Videospiel zuerst",
+          "items": [
+            "Pong",
+            "Tetris",
+            "Super Mario Bros.",
+            "Minecraft"
+          ],
+          "labels": [
+            "1972",
+            "1984",
+            "1985",
+            "2011"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat begannen die Asienspiele in Aichi und Nagoya?",
+          "month": 9,
+          "fact": "19. September 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Serien",
+          "text": "Wie heißt das Café in der Serie „Friends“?",
+          "options": [
+            "Central Perk",
+            "Monk’s Café",
+            "MacLaren’s",
+            "Luke’s"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "chain",
+          "category": "Oscars",
+          "text": "Hat der Film mehr oder weniger Oscars gewonnen?",
+          "unit": "Oscars",
+          "start": {
+            "label": "Der Herr der Ringe: Die Rückkehr des Königs",
+            "value": 11
+          },
+          "steps": [
+            {
+              "label": "Der Pate",
+              "value": 3
+            },
+            {
+              "label": "Schindlers Liste",
+              "value": 7
+            },
+            {
+              "label": "Forrest Gump",
+              "value": 6
+            },
+            {
+              "label": "Oppenheimer",
+              "value": 7
+            },
+            {
+              "label": "La La Land",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Netflix-Serien",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Welt",
+          "text": "Welches Land hat die meisten Zeitzonen (mit Überseegebieten)?",
+          "options": [
+            "Russland",
+            "USA",
+            "Frankreich",
+            "China"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "estimate",
+          "category": "Welt",
+          "text": "Wie viele Sekunden hat ein Jahr (ohne Schaltjahr), in Millionen?",
+          "answer": 31.5,
+          "unit": "Millionen",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "type": "trivia",
+          "category": "Welt",
+          "text": "Welches Tier steht im chinesischen Kalender für das Jahr 2026?",
+          "options": [
+            "Drache",
+            "Schlange",
+            "Pferd",
+            "Ziege"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "sort",
+          "category": "Silvester",
+          "text": "Sortiert die Sektflaschen nach Größe: kleinste zuerst",
+          "items": [
+            "Magnum",
+            "Jeroboam",
+            "Methusalem",
+            "Nebukadnezar"
+          ],
+          "labels": [
+            "1,5 Liter",
+            "3 Liter",
+            "6 Liter",
+            "15 Liter"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat wurden die Nobelpreise verliehen?",
+          "month": 12,
+          "fact": "10. Dezember 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Silvester",
+          "text": "Nach wem ist Silvester benannt?",
+          "options": [
+            "Papst Gregor I.",
+            "Papst Silvester I.",
+            "Papst Leo I.",
+            "Papst Johannes I."
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Zeitzonen",
+          "text": "Ist die Uhr dort weiter (höher) oder zurück (tiefer)?",
+          "unit": "Stunden zu UTC im Dezember",
+          "start": {
+            "label": "Deutschland",
+            "value": 1
+          },
+          "steps": [
+            {
+              "label": "Japan",
+              "value": 9
+            },
+            {
+              "label": "Großbritannien",
+              "value": 0
+            },
+            {
+              "label": "Indien",
+              "value": 5.5
+            },
+            {
+              "label": "New York",
+              "value": -5
+            },
+            {
+              "label": "Sydney",
+              "value": 11
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Länder in Afrika",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    }
+  ],
+  "finale": {
+    "boss": [
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Wie heißt die Hauptstadt von Kanada?",
+        "options": [
+          "Toronto",
+          "Vancouver",
+          "Ottawa",
+          "Montreal"
+        ],
+        "correct": 2
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Welches ist das häufigste Element im Universum?",
+        "options": [
+          "Sauerstoff",
+          "Helium",
+          "Wasserstoff",
+          "Kohlenstoff"
+        ],
+        "correct": 2
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Wer komponierte „Die Zauberflöte“?",
+        "options": [
+          "Ludwig van Beethoven",
+          "Wolfgang Amadeus Mozart",
+          "Johann Sebastian Bach",
+          "Joseph Haydn"
+        ],
+        "correct": 1
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Wie viele Sterne hat die Flagge der USA?",
+        "options": [
+          "13",
+          "48",
+          "50",
+          "52"
+        ],
+        "correct": 2
+      }
+    ],
+    "allIn": {
+      "type": "trivia",
+      "category": "Finale",
+      "text": "In welchem Jahr wurde die Bundesrepublik Deutschland gegründet?",
+      "options": [
+        "1945",
+        "1949",
+        "1955",
+        "1961"
+      ],
+      "correct": 1
+    }
+  }
+}
