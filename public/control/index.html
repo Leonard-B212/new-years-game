@@ -25,6 +25,22 @@
   .error { background: var(--bad); color: #fff; padding: 10px 12px; border-radius: var(--radius); margin-bottom: 10px; }
   .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .url { word-break: break-all; font-size: 14px; }
+  body { padding-bottom: calc(env(safe-area-inset-bottom) + 86px); }
+  /* Reiter unten wie in einer App */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); background: #0b0b0d; border-top: 1px solid var(--gold-dim); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
+  .tabs button { background: none; border: 0; color: var(--text-muted); font: inherit; font-weight: 800; font-size: 14px; letter-spacing: .18em; text-transform: uppercase; padding: 18px 0; cursor: pointer; }
+  .tabs button.on { color: var(--gold); box-shadow: inset 0 3px 0 var(--gold); }
+  /* Einstellungen: ein Wort links, gleich breite Umschalter rechts */
+  .set { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .set:last-child { border-bottom: 0; }
+  .set > span { font-weight: 700; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+  .seg .btn { padding: 9px 2px; font-size: 12px; letter-spacing: .08em; min-width: 0; }
+  .mrow { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .mrow:first-child { border-top: 0; }
+  .mrow .name { flex: 1; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ico { width: 44px; height: 40px; padding: 0; font-size: 18px; }
+  .danger-zone { margin-top: 28px; display: grid; gap: 10px; }
 </style>
 </head>
 <body>
@@ -38,6 +54,7 @@ const view = document.getElementById('view');
 let authed = false, state = null, joinUrl = '', error = '';
 let contentFile = '', contentFiles = [];
 let bustPick = null; // Team, dessen Auftrag gerade als enttarnt markiert wird (wer hat enttarnt?)
+let tab = 'spiel'; // Reiter: spiel · teams · setup (nur Anzeige)
 
 const act = (action, args) => net.send({ t: 'action', action, args });
 
@@ -69,7 +86,7 @@ function devCard() {
       <button class="btn secondary" data-act="devChips" style="flex:1">+100 Chips für alle</button></div>${rows}</div>`;
 }
 
-// Geheimaufträge: Text erst sichtbar, wenn aufgedeckt (der Moderator spielt mit)
+// Geheimaufträge kompakt: pro Team eine Zeile, ✓ erfüllt, ✗ enttarnt. Text erst sichtbar, wenn aufgedeckt (der Moderator spielt mit)
 function missionCard() {
   const ms = state.missions;
   if (!ms || state.phase !== 'playing') return '';
@@ -77,24 +94,20 @@ function missionCard() {
   const rows = ms.teams.map((m) => {
     const t = state.teams.find((x) => x.id === m.team);
     if (!t) return '';
-    let right = '';
+    let right;
     if (m.status === 'open' && bustPick === m.team) {
-      right = `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end"><span class="muted" style="align-self:center">Enttarnt von:</span>
-        ${state.teams.filter((o) => o.id !== m.team).map((o) => `<button class="btn" style="padding:8px 10px" data-mbust="${m.team}" data-mby="${o.id}">${esc(o.name)}</button>`).join('')}
-        <button class="btn secondary" style="padding:8px 10px" data-mcancel>Abbrechen</button></div>`;
+      right = `<span class="muted">von</span>${state.teams.filter((o) => o.id !== m.team).map((o) => `<button class="btn secondary" style="padding:4px" data-mbust="${m.team}" data-mby="${o.id}" aria-label="${esc(o.name)}">${chip(o, state.teams, 30)}</button>`).join('')}
+        <button class="btn secondary ico" data-mcancel aria-label="Abbrechen">↩</button>`;
     } else if (m.status === 'open') {
-      right = `<div style="display:flex;gap:6px"><button class="btn" style="padding:8px 12px" data-mdone="${m.team}">Erfüllt</button>
-        <button class="btn secondary" style="padding:8px 12px" data-mpick="${m.team}">Enttarnt</button></div>`;
+      right = `<button class="btn ico" data-mdone="${m.team}" aria-label="Erfüllt">✓</button><button class="btn secondary ico" data-mpick="${m.team}" aria-label="Enttarnt">✗</button>`;
     } else {
-      right = `<button class="btn secondary" style="padding:6px 10px;font-size:13px" data-mundo="${m.team}">Zurücknehmen</button>`;
+      right = `<span style="font-weight:800;color:var(--${m.status === 'done' ? 'good' : 'bad'})">${m.status === 'done' ? `✓ +${ms.reward}` : `✗ ${name(m.by)}`}</span>
+        <button class="btn secondary ico" data-mundo="${m.team}" aria-label="Zurücknehmen">↺</button>`;
     }
-    const status = m.status === 'open' ? '<span class="muted">geheim</span>'
-      : m.status === 'done' ? `<b style="color:var(--good)">erfüllt +${ms.reward}</b>` : `<b style="color:var(--bad)">enttarnt von ${name(m.by)} (+${ms.bustReward})</b>`;
-    return `<div style="padding:8px 0;border-top:1px solid var(--gold-dim)"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${chip(t, state.teams, 26)}
-        <b>${esc(t.name)}</b> ${status}<span style="margin-left:auto">${right}</span></div>
-      ${m.text ? `<div class="muted" style="margin-top:4px">${esc(m.text)}</div>` : ''}</div>`;
+    return `<div class="mrow">${chip(t, state.teams, 28)}<span class="name">${esc(t.name)}</span>${right}</div>
+      ${m.text ? `<div class="muted" style="margin:-2px 0 6px 36px;font-size:13px">${esc(m.text)}</div>` : ''}`;
   }).join('');
-  return `<h2>Geheimaufträge</h2><div class="card">${rows}</div>`;
+  return `<h2>Aufträge</h2><div class="card" style="padding:6px 14px">${rows}</div>`;
 }
 
 // Spielsteuerung. Zeigt bewusst KEINE Lösungen vor der Auflösung, der Moderator spielt mit.
@@ -121,7 +134,7 @@ function gameCard() {
     label = { intro: 'Raketen laden', load: 'Laden beenden', question: 'Feuer!', shot: last ? 'Zum Ergebnis' : 'Nächste Boss-Frage',
       bossEnd: fi.hasAllIn ? 'All-In starten' : 'Zur Siegerehrung', allInBet: 'Einsätze schließen', allInQuestion: 'Auflösen', allInReveal: 'Zur Siegerehrung' }[fi.phase] || 'Weiter';
   }
-  const stepName = fi ? `Finale · ${{ intro: 'Ronny hebt ab', load: `Boss-Frage ${fi.q}: Raketen laden`, question: `Boss-Frage ${fi.q}`, shot: `Abschuss · Leben ${fi.hp}/${fi.maxHp}`,
+  const stepName = fi ? `Finale · ${{ cut1: 'Geständnis', cut2: 'Geständnis', cut3: 'Geständnis', cut4: 'Sprengung', intro: 'Ronny hebt ab', load: `Boss-Frage ${fi.q}: Raketen laden`, question: `Boss-Frage ${fi.q}`, shot: `Abschuss · Leben ${fi.hp}/${fi.maxHp}`,
     bossEnd: fi.result && fi.result.fallen ? 'Ronny ist gefallen' : 'Ronny ist abgehauen', allInBet: 'All-In: Einsätze', allInQuestion: 'All-In: Frage', allInReveal: 'All-In: Auflösung' }[fi.phase]}` : null;
   const rl = g.step === 'roulette' ? g.roulette : null;
   if (rl) label = rl.phase === 'bet' ? 'Rien ne va plus · drehen' : rl.phase === 'spin' ? 'Kugel liegt' : `Pause beenden · Runde ${g.round + 1}`;
@@ -155,7 +168,7 @@ function gameCard() {
       <button class="btn secondary" data-act="next" style="width:100%;margin-top:8px">${label}</button></div>`
     : `<button class="btn" data-act="next" style="width:100%;margin-top:12px;padding:18px;font-size:20px">${label}</button></div>`}
     ${g.paused ? `<button class="btn" data-act="resume" style="width:100%;margin-top:10px;padding:16px;font-size:20px;background:var(--good)">Pause beenden · Uhr läuft weiter</button>`
-      : `<button class="btn secondary" data-act="pause" style="width:100%;margin-top:10px">Pause (alle Uhren anhalten)</button>`}`;
+      : `<button class="btn secondary" data-act="pause" style="width:100%;margin-top:10px">Pause</button>`}`;
 }
 
 function render() {
@@ -180,55 +193,39 @@ function render() {
       <button class="x" data-kick="${t.id}" aria-label="${esc(t.name)} entfernen">✕</button></div>`).join('')
     || '<p class="muted" style="margin:0">Noch keine Teams.</p>';
 
-  view.innerHTML = `
-    <h1>Moderation</h1>${err}
-    <div class="card"><div class="muted">Phase</div><div style="font-size:20px;font-weight:700">${state.phase === 'lobby' ? 'Lobby (Beitritt offen)' : state.phase === 'end' ? 'Spiel beendet' : 'Spiel läuft'}</div>
-      <div class="muted" style="margin-top:8px">Beitritt</div><div class="url">${esc(joinUrl)}</div>
-      <div class="muted" style="margin-top:8px">Fragen</div>
-      ${state.phase === 'lobby' && contentFiles.length > 1
-        ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${contentFiles.map((f) => `<button class="btn ${f === contentFile ? '' : 'secondary'}" style="padding:8px 12px" data-content="${esc(f)}">${esc(f.replace(/\.json$/, ''))}</button>`).join('')}</div>`
-        : `<div style="font-weight:700">${esc(contentFile.replace(/\.json$/, ''))}</div>`}</div>
+  const seg = (attr, items, cur, dis = '') => `<div class="seg">${items.map(([v, l]) => `<button class="btn ${cur === v ? '' : 'secondary'}" data-${attr}="${v}" ${dis}>${l}</button>`).join('')}</div>`;
+  const inFinale = state.game && state.game.step === 'finale';
+  let body = '';
+  if (tab === 'spiel' && state.phase === 'lobby') {
+    body = `<div class="card"><div class="muted">Beitritt</div><div class="url">${esc(joinUrl)}</div>
+        <div class="muted" style="margin-top:10px">Fragen</div>
+        ${contentFiles.length > 1 ? seg('content', contentFiles.map((f) => [esc(f), esc(f.replace(/\.json$/, ''))]), contentFile) : `<b>${esc(contentFile.replace(/\.json$/, ''))}</b>`}</div>
+      <h2>Teams (${state.teams.length}/${state.maxTeams})</h2><div class="card">${teams}</div>
+      <button class="btn" data-act="start" style="width:100%;margin-top:14px;padding:18px;font-size:20px">Spiel starten</button>`;
+  } else if (tab === 'spiel') {
+    body = `${gameCard()}${missionCard()}`;
+  } else if (tab === 'teams') {
+    body = `<h2>Teams (${state.teams.length}/${state.maxTeams})</h2><div class="card">${teams}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn secondary" data-act="addBot">+ Bot</button>
+        <button class="btn secondary" data-act="removeBots">Bots entfernen</button></div>`;
+  } else {
+    body = `<h2>Setup</h2><div class="card" style="padding:4px 14px">
+        <div class="set"><span>Töne</span>${seg('vol', [[0, 'Aus'], [0.3, 'Leise'], [0.6, 'Mittel'], [1, 'Laut']], state.settings.volume ?? 0.6)}</div>
+        <div class="set"><span>Boss</span>${seg('boss', [[0.6, '60 %'], [0.75, '75 %'], [0.9, '90 %']], state.settings.bossShare ?? 0.75, inFinale ? 'disabled' : '')}</div>
+        <div class="set"><span>Wetten</span>${seg('betui', [['box', 'Chipbox'], ['classic', 'Klassisch']], state.settings.betUi || 'box')}</div>
+        <div class="set"><span>App</span>${seg('req', [[1, 'Pflicht'], [0, 'Frei']], state.settings.requireApp ? 1 : 0)}</div>
+        <div class="set"><span>Springen</span>${seg('dev', [[1, 'An'], [0, 'Aus']], state.settings.devTools ? 1 : 0)}</div></div>
+      ${state.dev ? devCard() : ''}
+      <div class="danger-zone">
+        ${state.phase !== 'lobby' ? '<button class="btn secondary" data-confirm="backToLobby" data-msg="Spiel abbrechen und zurück zur Lobby?">Zurück zur Lobby</button>' : ''}
+        <button class="btn secondary" data-confirm="reset" data-msg="Chips und Phase zurücksetzen? Teams bleiben.">Spiel zurücksetzen</button>
+        <button class="btn danger" data-confirm="resetAll" data-msg="Wirklich ALLES löschen, inklusive aller Teams?">Alles löschen</button></div>`;
+  }
+  view.innerHTML = `<h1>Moderation</h1>${err}${body}
+    <nav class="tabs">${[['spiel', 'Spiel'], ['teams', 'Teams'], ['setup', 'Setup']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav>`;
 
-    <h2>Spiel</h2>
-    ${gameCard()}
-    <div class="row" style="margin-top:10px">
-      ${state.phase === 'lobby'
-        ? '<button class="btn" data-act="start">Spiel starten</button>'
-        : '<button class="btn secondary" data-act="backToLobby">Zurück zur Lobby</button>'}
-    </div>
-
-    ${missionCard()}
-
-    <h2>Teams (${state.teams.length}/${state.maxTeams})</h2>
-    <div class="card">${teams}</div>
-    <div class="row" style="margin-top:10px">
-      <button class="btn secondary" data-act="addBot">+ Bot-Team</button>
-      <button class="btn secondary" data-act="removeBots">Bots entfernen</button>
-    </div>
-
-    <h2>Einstellungen</h2>
-    <div class="card toggle"><span>iPhones müssen die App installieren</span>
-      <button class="btn ${state.settings.requireApp ? '' : 'secondary'}" data-req="${state.settings.requireApp ? 0 : 1}">${state.settings.requireApp ? 'An' : 'Aus'}</button></div>
-
-    <div class="card toggle" style="margin-top:10px"><span>Töne</span>
-      <span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${[[0, 'Aus'], [0.3, 'Leise'], [0.6, 'Mittel'], [1, 'Laut']].map(([v, l]) => `<button class="btn ${(state.settings.volume ?? 0.6) === v ? '' : 'secondary'}" style="padding:8px 8px;font-size:12px" data-vol="${v}">${l}</button>`).join('')}</span></div>
-
-    <div class="card toggle" style="margin-top:10px"><span>Boss</span>
-      <span style="display:flex;gap:6px">${[[0.6, 'Leicht'], [0.75, 'Mittel'], [0.9, 'Schwer']].map(([v, l]) => `<button class="btn ${(state.settings.bossShare ?? 0.75) === v ? '' : 'secondary'}" style="padding:8px 12px" data-boss="${v}" ${state.game && state.game.step === 'finale' ? 'disabled' : ''}>${l}</button>`).join('')}</span></div>
-
-    <div class="card toggle" style="margin-top:10px"><span>Wett-Menü am Handy</span>
-      <span style="display:flex;gap:6px">${[['box', 'Chipbox'], ['classic', 'Klassisch']].map(([m, l]) => `<button class="btn ${(state.settings.betUi || 'box') === m ? '' : 'secondary'}" style="padding:8px 12px" data-betui="${m}">${l}</button>`).join('')}</span></div>
-
-    <div class="card toggle" style="margin-top:10px"><span>Entwickler-Werkzeuge (Springen)</span>
-      <button class="btn ${state.settings.devTools ? '' : 'secondary'}" data-dev="${state.settings.devTools ? 0 : 1}">${state.settings.devTools ? 'An' : 'Aus'}</button></div>
-    ${state.dev ? devCard() : ''}
-
-    <h2>Zurücksetzen</h2>
-    <div class="row">
-      <button class="btn secondary" data-confirm="reset" data-msg="Chips und Phase zurücksetzen? Teams bleiben.">Spiel zurücksetzen</button>
-      <button class="btn danger" data-confirm="resetAll" data-msg="Wirklich ALLES löschen, inklusive aller Teams?">Alles löschen</button>
-    </div>`;
-
+  view.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; window.scrollTo(0, 0); render(); }; });
   view.querySelectorAll('[data-act]').forEach((b) => { b.onclick = () => { error = ''; act(b.dataset.act); }; });
   view.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => { if (confirm('Team entfernen?')) act('kick', { teamId: Number(b.dataset.kick) }); }; });
   view.querySelectorAll('[data-confirm]').forEach((b) => { b.onclick = () => { if (confirm(b.dataset.msg)) act(b.dataset.confirm); }; });
