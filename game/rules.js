@@ -1,7 +1,7 @@
 'use strict';
 // Ronnys Rundenregel. Zu Beginn jeder Runde zieht Ronny eine Regel, die für die ganze Runde gilt.
 // Jede Regel kommt pro Spiel höchstens einmal, bis alle einmal dran waren.
-// Eine Runde in content/game.json kann die Regel fest vorgeben: "rule": "high" (oder "none").
+// Eine Runde in content/leicht.json kann die Regel fest vorgeben: "rule": "high" (oder "none").
 // Steuerrunde und Robin Hood sind nach dem Testabend (30.12.) rausgeflogen: Den Führenden einfach zu bestrafen fanden alle blöd.
 //
 // Die Methoden werden in Engine.prototype gemischt (this = Engine).

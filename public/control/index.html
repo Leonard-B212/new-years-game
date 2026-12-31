@@ -52,7 +52,7 @@ import { chip, ITEM_INFO } from '/shared/ui.js';
 const PIN_KEY = 'nyg_control_pin';
 const view = document.getElementById('view');
 let authed = false, state = null, joinUrl = '', error = '';
-let contentFile = '', contentFiles = [];
+let contentFile = '', contentFiles = [], hasTutorial = false;
 let bustPick = null; // Team, dessen Auftrag gerade als enttarnt markiert wird (wer hat enttarnt?)
 let tab = 'spiel'; // Reiter: spiel · teams · setup (nur Anzeige)
 
@@ -113,6 +113,7 @@ function missionCard() {
 // Spielsteuerung. Zeigt bewusst KEINE Lösungen vor der Auflösung, der Moderator spielt mit.
 function gameCard() {
   const g = state.game;
+  if (state.phase === 'end' && state.settings.tutorialRun) return '<div class="card"><b>Probe geschafft.</b><button class="btn" data-act="reset" style="width:100%;margin-top:12px;padding:18px;font-size:18px">Zur Lobby · echtes Spiel</button></div>';
   if (state.phase === 'end') return '<div class="card"><b>Spiel beendet.</b></div>';
   if (!g) return '';
   const where = g.slot ? `Runde ${g.round}/${g.rounds} · Frage ${g.slot}/${g.slots}` : `Runde ${g.round}/${g.rounds}`;
@@ -200,9 +201,11 @@ function render() {
     body = `<div class="card"><div class="muted">Beamer</div>${seg('qr', [[0, 'Startbild'], [1, 'QR-Code']], state.settings.lobbyQr ? 1 : 0)}
         <div class="muted" style="margin-top:10px">Beitritt</div><div class="url">${esc(joinUrl)}</div>
         <div class="muted" style="margin-top:10px">Fragen</div>
-        ${contentFiles.length > 1 ? seg('content', contentFiles.map((f) => [esc(f), esc(f.replace(/\.json$/, ''))]), contentFile) : `<b>${esc(contentFile.replace(/\.json$/, ''))}</b>`}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${contentFiles.map((f) => `<button class="btn ${f === contentFile ? '' : 'secondary'}" style="padding:9px 14px;font-size:13px" data-content="${esc(f)}">${esc(f.replace(/\.json$/, ''))}</button>`).join('')}</div></div>
       <h2>Teams (${state.teams.length}/${state.maxTeams})</h2><div class="card">${teams}</div>
-      <button class="btn" data-act="start" style="width:100%;margin-top:14px;padding:18px;font-size:20px">Spiel starten</button>`;
+      <div class="row" style="margin-top:14px">
+        ${hasTutorial ? '<button class="btn secondary" data-act="startTutorial" style="padding:18px">Probe starten</button>' : ''}
+        <button class="btn" data-act="start" style="padding:18px;font-size:18px">Spiel starten</button></div>`;
   } else if (tab === 'spiel') {
     body = `${gameCard()}${missionCard()}`;
   } else if (tab === 'teams') {
@@ -251,7 +254,7 @@ const net = connect('control', {
   onOpen: () => { const pin = localStorage.getItem(PIN_KEY); if (pin) net.send({ t: 'auth', pin }); else render(); },
   onMessage: (msg) => {
     if (msg.t === 'auth') { authed = msg.ok; error = msg.ok ? '' : 'Falsche PIN.'; if (!msg.ok) localStorage.removeItem(PIN_KEY); render(); }
-    else if (msg.t === 'state') { syncClock(msg.now); state = msg.state; joinUrl = msg.joinUrl || joinUrl; contentFile = msg.contentFile || contentFile; contentFiles = msg.contentFiles || contentFiles; render(); }
+    else if (msg.t === 'state') { syncClock(msg.now); state = msg.state; joinUrl = msg.joinUrl || joinUrl; contentFile = msg.contentFile || contentFile; contentFiles = msg.contentFiles || contentFiles; hasTutorial = !!msg.hasTutorial; render(); }
     else if (msg.t === 'error') { error = msg.message; render(); }
   },
 });

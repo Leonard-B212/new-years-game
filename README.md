@@ -44,7 +44,7 @@ Ohne `PUBLIC_URL` rät der Server seine LAN-IP. In der Moderation lassen sich Bo
 
 **Mehrere Teams in einem Browser:** `/play?test` öffnen. Im Testmodus merkt sich jeder Tab sein eigenes Team (statt eins pro Browser), und die iPhone-App-Pflicht ist aus.
 
-**Testfragen:** `content/game.json` enthält vorerst Rechenaufgaben, damit die Lösungen beim Testen klar sind. Der echte Fragenkatalog kommt am Ende.
+**Fragen:** Jede `.json` in `content/` ist ein Katalog, in der Lobby wählbar (Start: `content/leicht.json`). Die Proberunde `content/tutorial.json` läuft über „Probe starten“.
 
 ## Handys
 

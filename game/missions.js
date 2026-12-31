@@ -5,7 +5,7 @@
 // und wählt die Enttarner → +30 für sie, der Auftrag ist verbrannt. Falsch raten kostet nichts.
 // Ein Auftrag pro Team, kein Ersatz. Der Text ist geheim (auch für /control, weil der Moderator
 // mitspielt), bis er erfüllt oder enttarnt ist. Bei der Siegerehrung werden alle aufgedeckt.
-// Abschaltbar mit settings.missions = false, eigene Liste über `missions` in content/game.json.
+// Abschaltbar mit settings.missions = false, eigene Liste über `missions` in content/leicht.json.
 //
 // Die Methoden werden in Engine.prototype gemischt (this = Engine).
 
