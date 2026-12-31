@@ -179,6 +179,19 @@
     padding: 14px 26px; font-size: 30px; font-weight: 700; box-shadow: 0 12px 40px rgba(0,0,0,.6); animation: annIn 7s ease both; max-width: 1300px; }
   @keyframes annIn { 0% { opacity: 0; transform: translate(-50%, -40px) } 8% { opacity: 1; transform: translate(-50%, 0) } 88% { opacity: 1 } 100% { opacity: 0 } }
 
+  /* Startbild vor der Lobby: Nachthimmel mit Feuerwerk */
+  .curtain { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #04060f; transition: opacity .8s ease; }
+  .curtain.out { opacity: 0; }
+  .curtain .sky { position: absolute; inset: 0; }
+  .curtain .cframe { position: absolute; inset: 26px; border: 3px solid var(--gold); pointer-events: none; }
+  .curtain .cframe::after { content: ''; position: absolute; inset: 9px; border: 1px solid var(--gold-dim); }
+  .curtain .ctitle { position: absolute; left: 0; right: 0; top: 150px; text-align: center; }
+  .curtain .ctitle .title { font-size: 150px; white-space: nowrap; margin: 0; text-shadow: 0 0 40px rgba(212,175,55,.25); }
+  .curtain .ctitle .caps { color: var(--gold-soft); font-size: 26px; letter-spacing: .45em; margin-top: 14px; }
+  .curtain .cronny { position: absolute; left: 50%; top: 455px; transform: translateX(-50%); }
+  .crocket { position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 12px 3px rgba(255,214,120,.8), 0 14px 10px -2px rgba(255,200,90,.45), 0 30px 14px -6px rgba(255,180,60,.2); }
+  .cburst { position: absolute; width: 0; height: 0; }
+
   /* Finale: Nachtbühne */
   .night { position: relative; width: 1488px; height: 828px; overflow: hidden; border: 2px solid var(--gold-dim); }
   .night .sky { position: absolute; inset: 0; }
@@ -583,7 +596,7 @@ setInterval(() => {
 
 // ---------- Ronny lebt ----------
 // Lebenszeichen: alle 6–12 s blinzelt er oder schaut sich kurz um (nur der normale Ronny, nicht Boss/Dealer).
-const liveRonnys = () => [...view.querySelectorAll('svg.ronny-bob')].filter((s) => s.querySelector('.reyes'));
+const liveRonnys = () => [...view.parentNode.querySelectorAll('svg.ronny-bob')].filter((s) => s.querySelector('.reyes'));
 function play(el, cls, ms) {
   el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls);
   setTimeout(() => el.classList.remove(cls), ms);
@@ -644,6 +657,62 @@ function checkMoments(state) {
     if (hit) moment('loop', `roul/${k}/${rl.spin}`);
   }
 }
+
+// Startbild vor der Lobby: Himmel, Titel, Ronny, ab und zu Feuerwerk. Bleibt stehen, bis der Moderator den QR-Code zeigt.
+let curtainEl = null, curtainTimer = null;
+const FW_COLORS = [['#d4af37', '#f5efe0'], ['#c4485a', '#f5efe0'], ['#e8a33d', '#d4af37'], ['#f5efe0', '#d4af37'], ['#c4485a', '#d4af37']];
+function curtainRocket() {
+  if (!curtainEl) return;
+  // Nicht auf Titel und Ronny: links oder rechts neben Ronny, selten klein ganz oben über dem Titel
+  const zone = Math.random();
+  const high = zone < 0.2;
+  const x = high ? 200 + Math.random() * 1200 : zone < 0.6 ? 170 + Math.random() * 420 : 1010 + Math.random() * 420;
+  const y = high ? 70 + Math.random() * 40 : 360 + Math.random() * 240;
+  const rk = document.createElement('div');
+  rk.className = 'crocket';
+  curtainEl.appendChild(rk);
+  const dur = 900 + Math.random() * 500;
+  rk.animate([{ transform: `translate(${x - 40 + Math.random() * 80}px, 900px)` }, { transform: `translate(${x}px, ${y}px)` }], { duration: dur, easing: 'cubic-bezier(.25,.8,.45,1)', fill: 'forwards' });
+  setTimeout(() => {
+    rk.remove();
+    if (!curtainEl) return;
+    const b = document.createElement('div');
+    b.className = 'cburst';
+    b.style.left = `${x}px`; b.style.top = `${y}px`;
+    b.innerHTML = firework(high ? 90 + Math.random() * 40 : 170 + Math.random() * 130, FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)]);
+    curtainEl.appendChild(b);
+    setTimeout(() => b.remove(), 1600);
+  }, dur);
+}
+function curtainLoop() {
+  curtainTimer = setTimeout(() => {
+    const n = Math.random() < 0.3 ? 2 + Math.floor(Math.random() * 2) : 1; // manchmal eine kleine Salve
+    for (let i = 0; i < n; i++) setTimeout(curtainRocket, i * 350);
+    curtainLoop();
+  }, 1800 + Math.random() * 2600);
+}
+function showCurtain(state) {
+  const on = state.phase === 'lobby' && !state.settings.lobbyQr;
+  if (!on) {
+    if (curtainEl && !curtainEl.classList.contains('out')) {
+      const el = curtainEl;
+      curtainEl = null; clearTimeout(curtainTimer);
+      el.classList.add('out');
+      setTimeout(() => el.remove(), 900);
+    }
+    return;
+  }
+  if (curtainEl) return;
+  curtainEl = document.createElement('div');
+  curtainEl.className = 'curtain';
+  curtainEl.innerHTML = `${nightSky(false, 1290, 1600, 900)}<div class="cframe"></div>
+    <div class="ctitle"><h1 class="title shimmer">Raketen-Roulette</h1><div class="caps">Silvester 2026</div></div>
+    <div class="cronny">${ronny(250, 'ronny-bob')}</div>`;
+  view.parentNode.appendChild(curtainEl);
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) { curtainRocket(); curtainLoop(); }
+}
+// Ab und zu ein Looping auf dem Startbild
+setInterval(() => { if (curtainEl && Math.random() < 0.5) curtainEl.querySelectorAll('svg.ronny-bob').forEach((r) => play(r, 'rloop', 1700)); }, 25000);
 
 // Pause: Schild über allem, solange der Moderator pausiert
 let pauseEl = null;
@@ -710,7 +779,7 @@ const MY = NH - 170;                  // Oberkante der Mörser
 
 function seeded(n) { let s = n * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
 
-function nightSky(withFireworks = true, moonX = 640) {
+function nightSky(withFireworks = true, moonX = 640, NW = 1488, NH = 828) {
   const r = seeded(7);
   const stars = Array.from({ length: 70 }, () => `<circle cx="${(r() * NW).toFixed(0)}" cy="${(r() * NH * 0.7).toFixed(0)}" r="${(0.8 + r() * 1.8).toFixed(1)}" fill="#f5efe0" opacity="${(0.3 + r() * 0.7).toFixed(2)}"/>`).join('');
   let x = 0; let city = ''; let windows = '';
@@ -1245,6 +1314,7 @@ const net = connect('screen', {
       if (ep !== epoch) { epoch = ep; resetOnce(); }
       render(msg.state);
       alignTitles();
+      showCurtain(msg.state);
       showAnnounce(msg.state.game);
       showMission(msg.state);
       showPause(msg.state);

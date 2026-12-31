@@ -806,6 +806,9 @@ class Engine {
       case 'volume':
         s.settings.volume = Math.max(0, Math.min(1, Number(args.value) || 0));
         break;
+      case 'lobbyQr': // Beamer in der Lobby: Startbild (Himmel mit Feuerwerk) oder QR-Code zum Beitreten
+        s.settings.lobbyQr = !!args.value;
+        break;
       case 'bossLevel': { // Boss-Leben: Anteil aller Team-Chips, wird beim Start des Finales einmal festgelegt
         const v = Number(args.value);
         if (![0.6, 0.75, 0.9].includes(v)) throw new GameError('Ungültige Stufe.');
