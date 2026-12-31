@@ -1,6 +1,6 @@
 'use strict';
 // Finale „Ronny hebt ab“ + All-In. Kommt nach dem Zwischenstand der letzten Runde,
-// wenn content/game.json einen Block "finale" hat: { "boss": [4× trivia], "allIn": trivia }.
+// wenn content/leicht.json einen Block "finale" hat: { "boss": [4× trivia], "allIn": trivia }.
 //
 // Schritt 'finale' mit Unterphasen:
 //   cut1–cut4             Zwischensequenz „Ich muss euch was gestehen“ (Nicht-Ronny ist Ronny), abschaltbar

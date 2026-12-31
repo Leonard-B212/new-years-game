@@ -1,5 +1,5 @@
 'use strict';
-// Lädt content/game.json und prüft das Schema. Fehler werden beim Start laut gemeldet,
+// Lädt content/leicht.json und prüft das Schema. Fehler werden beim Start laut gemeldet,
 // damit ein kaputter Fragenkatalog nicht erst mitten im Spiel auffällt.
 const fs = require('fs');
 const { TYPES } = require('./types');

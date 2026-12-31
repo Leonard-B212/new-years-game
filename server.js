@@ -15,7 +15,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'state.json');
 const CONTROL_PIN = process.env.CONTROL_PIN || '1234';
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const CONTENT_FILE = process.env.CONTENT_FILE || path.join(__dirname, 'content', 'game.json');
+const CONTENT_FILE = process.env.CONTENT_FILE || path.join(__dirname, 'content', 'leicht.json');
 
 if (!process.env.CONTROL_PIN) console.warn('[server] CONTROL_PIN nicht gesetzt, Standard-PIN ist 1234.');
 
@@ -66,9 +66,12 @@ const server = http.createServer(async (req, res) => {
 // ---------- WebSocket ----------
 const clients = new Set(); // { ws, role, teamId, authed }
 const store = new Store(DATA_FILE);
-// Fragen-Dateien: alle .json im Ordner der Startdatei. In der Lobby umschaltbar (z. B. game.json ↔ tutorial.json).
+// Fragen-Kataloge: alle .json im Ordner der Startdatei, in der Lobby umschaltbar (z. B. leicht.json ↔ schwer.json).
+// tutorial.json ist fest verdrahtet: Sie läuft nur über „Probe starten“ und steht nicht in der Katalog-Liste.
 const CONTENT_DIR = path.dirname(CONTENT_FILE);
-const contentFiles = () => fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith('.json')).sort();
+const TUTORIAL = 'tutorial.json';
+const allJson = () => fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith('.json')).sort();
+const contentFiles = () => allJson().filter((f) => f !== TUTORIAL);
 function readContent(file) {
   const c = loadContent(path.join(CONTENT_DIR, file));
   if (process.env.NO_EVENTS) c.settings.events = false; // für automatische Tests: keine Zufallsereignisse
@@ -82,7 +85,23 @@ const saved = engine.state.settings.contentFile;
 if (saved && saved !== startFile && contentFiles().includes(saved)) {
   try { engine.content = readContent(saved); currentFile = saved; } catch (e) { console.error('[server] Gespeicherte Fragen-Datei fehlerhaft:', e.message); }
 }
-console.log(`[server] Fragen geladen: ${engine.content.rounds.length} Runden aus ${currentFile}`);
+// Neustart mitten in der Probe: die Probe weiterspielen, danach zurück zum Katalog
+if (engine.state.settings.tutorialRun && allJson().includes(TUTORIAL)) engine.content = readContent(TUTORIAL);
+console.log(`[server] Fragen geladen: ${engine.content.rounds.length} Runden aus ${engine.state.settings.tutorialRun ? TUTORIAL : currentFile}`);
+
+// Probe starten: tutorial.json laden und los. Nach „Spiel zurücksetzen“ (o. ä.) ist wieder der gewählte Katalog aktiv.
+function startTutorial() {
+  if (engine.state.phase !== 'lobby') throw new GameError('Die Probe startet aus der Lobby.');
+  if (!allJson().includes(TUTORIAL)) throw new GameError('tutorial.json fehlt.');
+  engine.content = readContent(TUTORIAL);
+  engine.state.settings.tutorialRun = true;
+  try { engine.control('start'); } catch (e) { endTutorial(); throw e; }
+}
+function endTutorial() {
+  engine.content = readContent(currentFile);
+  delete engine.state.settings.tutorialRun;
+  engine.commit();
+}
 
 function switchContent(file) {
   if (engine.state.phase !== 'lobby') throw new GameError('Fragen nur in der Lobby wechseln.');
@@ -105,7 +124,7 @@ function broadcast() {
       msg.me = c.teamId ? engine.privateState(c.teamId) : null;
     }
     if (c.role === 'control' || c.role === 'screen') msg.joinUrl = JOIN_URL;
-    if (c.role === 'control') { msg.contentFile = currentFile; msg.contentFiles = contentFiles(); }
+    if (c.role === 'control') { msg.contentFile = currentFile; msg.contentFiles = contentFiles(); msg.hasTutorial = allJson().includes(TUTORIAL); }
     send(c, msg);
   }
 }
@@ -192,8 +211,12 @@ wss.on('connection', (ws, req) => {
           if (c.authed) broadcast();
         } else if (msg.t === 'action' && c.authed && msg.action === 'content') {
           switchContent(String((msg.args || {}).file || ''));
+        } else if (msg.t === 'action' && c.authed && msg.action === 'startTutorial') {
+          startTutorial();
         } else if (msg.t === 'action' && c.authed) {
+          const wasTutorial = !!engine.state.settings.tutorialRun;
           engine.control(msg.action, msg.args);
+          if (wasTutorial && ['reset', 'backToLobby', 'resetAll'].includes(msg.action)) endTutorial();
         }
       } else if (role === 'screen' && msg.t === 'hello') {
         broadcast();

@@ -14,7 +14,7 @@ Das vollständige Game Design steht in `GAME_DESIGN.md`. Vor größeren Änderun
 - **Geheime Infos** (Antworten vor der Auflösung, Einsätze, Items, Aufträge) gehören nie in `publicState()`. Auch `/control` darf richtige Antworten erst nach der Auflösung zeigen, weil der Moderator mitspielt.
 - Ansichten: `public/screen` (Beamer, nur Anzeige, feste Bühne 1600×900 skaliert), `public/play` (Team-Handys), `public/control` (Moderation, PIN).
 - Gemeinsames: `public/shared/net.js` (WebSocket mit Reconnect), `public/shared/theme.css` (alle Farben/Schriften als CSS-Variablen).
-- **Inhalte** (Fragen) kommen später aus `content/game.json` mit festem Schema pro Fragetyp (siehe `GAME_DESIGN.md`, Abschnitt 6). Mechaniken nie an konkrete Fragen koppeln.
+- **Inhalte** (Fragen) kommen aus Katalogen `content/*.json` (z. B. `leicht.json`, Proberunde fest `tutorial.json`) mit festem Schema pro Fragetyp (siehe `GAME_DESIGN.md`, Abschnitt 6). Mechaniken nie an konkrete Fragen koppeln.
 
 ## Design
 - Look: **Glamour-Casino** (Schwarz, Gold, Elfenbein, grüner Filz, Bordeaux, Art-Déco). Entwürfe: Designboards auf claude.ai.

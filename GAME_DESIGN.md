@@ -27,7 +27,7 @@ Status: Game Design steht. Details der Secret-Mechaniken sind mit **[TODO]** mar
   - `/control` – Moderator (Weiter, Auflösen, Ereignis auslösen, Korrekturen)
 - **Sync:** Nach jeder Änderung kompletter öffentlicher Zustand an alle, privater Zustand (Chips, Items, Auftrag, eigene Antwort) nur ans jeweilige Team → Reconnect = neu laden
 - **Persistenz:** `data/state.json` bei jeder Änderung, wird beim Start geladen
-- **Inhalte:** `content/game.json`, festes Schema pro Fragetyp. Neue Fragen = neue JSON, Mechaniken bleiben gleich
+- **Inhalte:** `content/leicht.json`, festes Schema pro Fragetyp. Neue Fragen = neue JSON, Mechaniken bleiben gleich
 - **Testmodus:** Bot-Teams, die automatisch wetten und antworten (zum Testen ohne Handys, z. B. über Tailscale)
 - **Deployment:** Git-Repo → auf dem Server `git pull && docker compose up -d --build`
 
@@ -162,7 +162,7 @@ Jedes Team bekommt **zum Spielstart einen Partyauftrag für den ganzen Abend** a
 - **Enttarnt:** Ein Team sagt laut, was es für den Auftrag eines anderen Teams hält. Stimmt es und gibt das Team es zu, tippt der Moderator „Enttarnt“ und wählt die Enttarner → Stempel „Enttarnt“, +30 für sie, der Auftrag ist verbrannt. Falsch raten kostet nichts. Kein Ersatzauftrag.
 - Der Moderator sieht den Text erst nach dem Aufdecken (er spielt mit). Vertippt: „Zurücknehmen“ macht Chips und Status rückgängig.
 - Bei der Siegerehrung werden alle Aufträge aufgedeckt, auch die nicht geschafften.
-- Liste in `game/missions.js`, eigene über `missions` (Liste von Texten) in `content/game.json`, abschaltbar mit `settings.missions: false`.
+- Liste in `game/missions.js`, eigene über `missions` (Liste von Texten) in `content/leicht.json`, abschaltbar mit `settings.missions: false`.
 
 ### 7.2 Schwarzmarkt (umgesetzt)
 Name des Dealers überall: **Nicht-Ronny**.
@@ -206,7 +206,7 @@ Ronny zieht eine Regel für die Runde, z. B.: „Doppelte Einsätze“, „Seite
 | Pflichteinsatz | Bei Wettfragen mindestens 10 Chips auf sich selbst |
 | Aufs Haus | 10 Gratis-Chips pro Wettfrage, landen automatisch auf der einen Wette (Chipbox zeigt „+10“) |
 
-- Feste Regel pro Runde: `"rule": "tax"` in der Runde in `content/game.json` (oder `"none"`).
+- Feste Regel pro Runde: `"rule": "tax"` in der Runde in `content/leicht.json` (oder `"none"`).
 - Alle Regeln aus: `"rules": false` in `settings`.
 - Anzeige: Regelkarte beim Rundenstart auf Beamer und Handy, danach als Hinweis oben. Steuerrunde und Robin Hood sind nach dem Testabend (30.12.) rausgeflogen: Den Führenden einfach zu bestrafen fanden alle blöd.
 
@@ -223,7 +223,7 @@ Der echte Ronny ruft nach der Auflösung einer Frage ein Ereignis aus: „Ereign
 - **Münzwurf:** Bis zu 20 auf Kopf oder Zahl setzen, richtig verdoppelt den Einsatz (15 s).
 - **Ronnys Zahl:** Zahl 1–10 tippen, genau getroffen +30, am nächsten dran +10 (15 s).
 
-**In echt (Ronnys Challenge):** Zufällige Aufgabe, der Moderator tippt den Sieger an (+40). Standardaufgaben: „Bring mir was“ (zufälliger Gegenstand), „Alle auf einem Bein“, „Alle müssen mit beiden Händen den Boden berühren“. Eigene Aufgaben über `challenges` in `content/game.json`.
+**In echt (Ronnys Challenge):** Zufällige Aufgabe, der Moderator tippt den Sieger an (+40). Standardaufgaben: „Bring mir was“ (zufälliger Gegenstand), „Alle auf einem Bein“, „Alle müssen mit beiden Händen den Boden berühren“. Eigene Aufgaben über `challenges` in `content/leicht.json`.
 
 Bots machen bei allen Ereignissen automatisch mit.
 
@@ -281,7 +281,7 @@ Echtes Roulette mit Raketen-Design: Rot/Schwarz, Gerade/Ungerade, Zahl. Freiwill
 Beispiel: Jackpot 400. Team 1 macht 60 % des Schadens → bekommt 240, Team 2 mit 40 % → 160.
 
 **Umgesetzt:**
-- Kommt nach dem Zwischenstand der letzten Runde, wenn `content/game.json` einen Block `finale` hat: `{ "boss": [4× trivia], "allIn": trivia }`.
+- Kommt nach dem Zwischenstand der letzten Runde, wenn `content/leicht.json` einen Block `finale` hat: `{ "boss": [4× trivia], "allIn": trivia }`.
 - Ronnys Leben = **75 % aller Team-Chips** beim Start des Finales, mindestens der Jackpot und mindestens 150. Falsche Antworten machen den Schatz größer, aber nicht das Leben. Vorher war das Leben nur der Jackpot: Bei reichen Teams fiel Ronny fast immer in Frage 1–2.
 - Moderation, Einstellungen: **Boss Leicht / Mittel / Schwer** = 60 / 75 / 90 %. Wird beim Start des Finales einmal festgelegt, im Finale gesperrt.
 - Messung (31.12.): 23 Bot-Spiele bis zum Finale (Summe Chips ~2.200, Jackpot ~850), dann je 400 Bosskämpfe mit der echten Logik. Bei 75 %: gemischtes Laden und 65 % richtig → fällt in Frage 2–4 verteilt, überlebt 29 %. Zum Ende mutiger, 65 % richtig → meist Frage 3, überlebt 9 %. Nur 20 % laden → überlebt fast immer. 100 % war zu schwer (überlebt 25–55 %), die alte Regel zu leicht (fällt 75–94 % bis Frage 2).
@@ -332,7 +332,7 @@ Auch der Beamer bleibt schlank: Kopfzeile nur „Runde x/y · Frage a/b“, Jack
 Standard seit dem iPhone-Test; das klassische Menü ist in der Moderation unter Einstellungen weiter wählbar. Oben ein Filzfach mit zwei Reihen Jetons: 5 · 10 · 25 / 50 · 100 · All-in (alle freien Chips), rechts ↺. Darüber „Eure Chips · 75 frei“, über den Zeilen „Setzen auf“. Jetons, für die nicht genug Chips frei sind, sind grau. Darunter eine Zeile pro Team: die eigene („Selbstwette“) und alle anderen („Seitenwette“, grau). Chips aus dem Fach auf eine Zeile ziehen oder Chip antippen und dann die Zeile antippen. Es gibt nur eine Wette: Legt man einen Chip auf eine andere Zeile, wandert die ganze Wette dorthin (auch von der eigenen Zeile weg). Liegen Chips auf einer Seitenwette, erscheint ein Schalter richtig/falsch mit Quote.
 
 ## 8e. Fragen-Dateien
-Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (`game.json` = echter Katalog, `tutorial.json` = Proberunde; die Rechenaufgaben `test.json` sind am 31.12. rausgeflogen). Die Wahl wird gespeichert und überlebt Neustarts.
+Alle `.json` im Ordner `content/` sind in der Lobby unter „Fragen“ als Katalog wählbar (z. B. `leicht.json`, früher `game.json`). Neue Datei reinlegen genügt, kein Neustart. Die Wahl wird gespeichert und überlebt Neustarts. **`tutorial.json` ist fest verdrahtet:** Sie steht nicht in der Liste, sondern läuft über den eigenen Knopf „Probe starten“. Nach der Probe („Zur Lobby · echtes Spiel“ oder „Spiel zurücksetzen“) ist automatisch wieder der gewählte Katalog aktiv. Die Rechenaufgaben `test.json` sind am 31.12. rausgeflogen.
 
 ## 9. To-do
 
