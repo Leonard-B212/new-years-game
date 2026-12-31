@@ -14,13 +14,94 @@
   "rounds": [
     {
       "slots": [
-        { "type": "trivia", "category": "Proberunde", "text": "7 + 5 = ?", "options": ["10", "11", "12", "13"], "correct": 2, "seconds": 60 },
-        { "type": "estimate", "category": "Proberunde", "text": "Wie viel ist 999 × 999?", "answer": 998001, "unit": "", "min": 0, "max": 2000000, "seconds": 90 },
-        { "type": "sort", "category": "Proberunde", "text": "Sortiert nach Ergebnis: kleinstes zuerst", "items": ["2 + 1", "4 + 4", "6 + 5", "9 + 9"], "labels": ["3", "8", "11", "18"], "seconds": 90 },
-        { "type": "timeline", "category": "Proberunde", "text": "In welchem Monat ist Silvester?", "month": 12, "fact": "31. Dezember", "seconds": 60 },
-        { "type": "chain", "category": "Proberunde", "text": "Ist das Ergebnis höher oder tiefer?", "unit": "", "start": { "label": "3 + 4", "value": 7 },
-          "steps": [ { "label": "6 + 6", "value": 12 }, { "label": "1 + 2", "value": 3 }, { "label": "8 + 7", "value": 15 }, { "label": "4 + 5", "value": 9 }, { "label": "10 + 10", "value": 20 } ] },
-        { "type": "fuse", "category": "Zahlen von 1 bis 100", "minSeconds": 40, "maxSeconds": 70 }
+        {
+          "type": "estimate",
+          "category": "Geschichte",
+          "text": "In welchem Jahr fiel die Berliner Mauer?",
+          "answer": 1989,
+          "unit": "",
+          "min": 1900,
+          "max": 2030,
+          "year": true,
+          "seconds": 90
+        },
+        {
+          "type": "trivia",
+          "category": "Allgemeinwissen",
+          "text": "Wie viele Beine hat eine Spinne?",
+          "options": [
+            "6",
+            "8",
+            "10",
+            "12"
+          ],
+          "correct": 1,
+          "seconds": 60
+        },
+        {
+          "type": "sort",
+          "category": "Weltall",
+          "text": "Sortiert die Planeten: der Sonne am nächsten zuerst",
+          "items": [
+            "Merkur",
+            "Venus",
+            "Erde",
+            "Mars"
+          ],
+          "labels": [
+            "1. Planet",
+            "2. Planet",
+            "3. Planet",
+            "4. Planet"
+          ],
+          "seconds": 90
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat fanden die Olympischen Winterspiele in Mailand und Cortina statt?",
+          "month": 2,
+          "fact": "6. bis 22. Februar 2026",
+          "seconds": 60
+        },
+        {
+          "type": "chain",
+          "category": "Einwohner",
+          "text": "Hat die Stadt mehr oder weniger Einwohner?",
+          "unit": "Einwohner",
+          "start": {
+            "label": "Berlin",
+            "value": 3700000
+          },
+          "steps": [
+            {
+              "label": "Bremen",
+              "value": 580000
+            },
+            {
+              "label": "München",
+              "value": 1510000
+            },
+            {
+              "label": "Köln",
+              "value": 1080000
+            },
+            {
+              "label": "Hamburg",
+              "value": 1910000
+            },
+            {
+              "label": "Dresden",
+              "value": 570000
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Automarken",
+          "minSeconds": 40,
+          "maxSeconds": 70
+        }
       ]
     }
   ]
