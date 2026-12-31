@@ -31,6 +31,6 @@ Das vollständige Game Design steht in `GAME_DESIGN.md`. Vor größeren Änderun
 ## Lokal starten
 ```
 npm install
-CONTROL_PIN=1234 npm run dev
+CONTROL_PIN=3040 npm run dev
 ```
 Beamer: `/screen` · Handys: `/play` · Moderation: `/control`
