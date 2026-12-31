@@ -13,11 +13,11 @@ const { loadContent } = require('./game/content');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'state.json');
-const CONTROL_PIN = process.env.CONTROL_PIN || '1234';
+const CONTROL_PIN = process.env.CONTROL_PIN || '3040';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const CONTENT_FILE = process.env.CONTENT_FILE || path.join(__dirname, 'content', 'leicht.json');
 
-if (!process.env.CONTROL_PIN) console.warn('[server] CONTROL_PIN nicht gesetzt, Standard-PIN ist 1234.');
+if (!process.env.CONTROL_PIN) console.warn('[server] CONTROL_PIN nicht gesetzt, Standard-PIN ist 3040.');
 
 // ---------- Beitritts-URL ----------
 // PUBLIC_URL überschreibt alles (z. B. http://192.168.178.20:3000). Sonst die LAN-IP raten.

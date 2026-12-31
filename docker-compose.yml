@@ -8,7 +8,7 @@ services:
     network_mode: host
     environment:
       # PIN für /control, bitte ändern
-      - CONTROL_PIN=1234
+      - CONTROL_PIN=3040
       # Optional, falls die erkannte Adresse im QR-Code nicht stimmt:
       # - PUBLIC_URL=http://192.168.178.2:3000
     volumes:

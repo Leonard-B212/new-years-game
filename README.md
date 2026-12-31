@@ -29,14 +29,14 @@ Der Spielstand liegt in `./data/state.json` und überlebt Neustarts.
 Geht genauso, wenn Node ≥ 20 installiert ist:
 ```
 npm install
-CONTROL_PIN=1234 node server.js
+CONTROL_PIN=3040 node server.js
 ```
 
 ## Lokal entwickeln
 
 ```
 npm install
-CONTROL_PIN=1234 npm run dev
+CONTROL_PIN=3040 npm run dev
 npm test
 ```
 
