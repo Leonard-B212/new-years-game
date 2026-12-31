@@ -1,0 +1,627 @@
+{
+  "title": "Raketen-Roulette · Mittel-leicht",
+  "rounds": [
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Welcher Fluss ist innerhalb Deutschlands am längsten?",
+          "options": [
+            "Elbe",
+            "Rhein",
+            "Donau",
+            "Main"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Geografie",
+          "text": "Wie viele Kilometer sind Berlin und München Luftlinie voneinander entfernt?",
+          "answer": 504,
+          "unit": "km",
+          "min": 0,
+          "max": 2000
+        },
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Zu welchem Bundesland gehört die Hauptstadt Wiesbaden?",
+          "options": [
+            "Hessen",
+            "Rheinland-Pfalz",
+            "Saarland",
+            "Thüringen"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "sort",
+          "category": "Geografie",
+          "text": "Sortiert nach Fläche: größtes Land zuerst",
+          "items": [
+            "Russland",
+            "Kanada",
+            "China",
+            "Brasilien"
+          ],
+          "labels": [
+            "17,1 Mio. km²",
+            "10,0 Mio. km²",
+            "9,6 Mio. km²",
+            "8,5 Mio. km²"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war Rosenmontag?",
+          "month": 2,
+          "fact": "16. Februar 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Welcher Ozean ist der größte?",
+          "options": [
+            "Atlantik",
+            "Indischer Ozean",
+            "Pazifik",
+            "Arktischer Ozean"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "chain",
+          "category": "Berge",
+          "text": "Ist der Berg höher oder niedriger?",
+          "unit": "m",
+          "start": {
+            "label": "Mount Everest",
+            "value": 8849
+          },
+          "steps": [
+            {
+              "label": "Brocken",
+              "value": 1141
+            },
+            {
+              "label": "Großglockner",
+              "value": 3798
+            },
+            {
+              "label": "Feldberg (Schwarzwald)",
+              "value": 1493
+            },
+            {
+              "label": "Fuji",
+              "value": 3776
+            },
+            {
+              "label": "Watzmann",
+              "value": 2713
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Tiere im Zoo",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Essen",
+          "text": "Aus welchem Fleisch besteht ein echtes Wiener Schnitzel?",
+          "options": [
+            "Schwein",
+            "Kalb",
+            "Huhn",
+            "Pute"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Essen",
+          "text": "In welchem Jahr eröffnete die erste McDonald’s-Filiale in Deutschland?",
+          "answer": 1971,
+          "unit": "",
+          "min": 1940,
+          "max": 2010,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Essen",
+          "text": "Aus welchem Land kommt der Feta-Käse?",
+          "options": [
+            "Türkei",
+            "Griechenland",
+            "Italien",
+            "Bulgarien"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Essen",
+          "text": "Sortiert nach Größe: kleinste Frucht zuerst",
+          "items": [
+            "Heidelbeere",
+            "Erdbeere",
+            "Apfel",
+            "Wassermelone"
+          ],
+          "labels": [
+            "etwa 1 cm",
+            "etwa 3 cm",
+            "etwa 8 cm",
+            "etwa 30 cm"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war Ostersonntag?",
+          "month": 4,
+          "fact": "5. April 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Getränke",
+          "text": "Was kommt neben Aperol und Soda in einen Aperol Spritz?",
+          "options": [
+            "Prosecco",
+            "Gin",
+            "Rum",
+            "Bier"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "chain",
+          "category": "Vitamin C",
+          "text": "Hat es mehr oder weniger Vitamin C (pro 100 g)?",
+          "unit": "mg pro 100 g",
+          "start": {
+            "label": "Zitrone",
+            "value": 53
+          },
+          "steps": [
+            {
+              "label": "Rote Paprika",
+              "value": 140
+            },
+            {
+              "label": "Apfel",
+              "value": 12
+            },
+            {
+              "label": "Kiwi",
+              "value": 93
+            },
+            {
+              "label": "Banane",
+              "value": 9
+            },
+            {
+              "label": "Brokkoli",
+              "value": 89
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Pizzabeläge",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Wie viele Spieler einer Basketballmannschaft stehen gleichzeitig auf dem Feld?",
+          "options": [
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Sport",
+          "text": "In welchem Jahr wurde Deutschland im eigenen Land Fußball-Weltmeister?",
+          "answer": 1974,
+          "unit": "",
+          "min": 1930,
+          "max": 2020,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Welche Farbe hat das Trikot des Gesamtführenden bei der Tour de France?",
+          "options": [
+            "Gelb",
+            "Grün",
+            "Rot",
+            "Weiß"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "sort",
+          "category": "Sport",
+          "text": "Sortiert nach Länge des Spielfelds: kürzestes zuerst",
+          "items": [
+            "Tischtennisplatte",
+            "Tennisplatz",
+            "Basketballfeld",
+            "Fußballfeld"
+          ],
+          "labels": [
+            "2,74 m",
+            "23,77 m",
+            "28 m",
+            "etwa 105 m"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war das Champions-League-Finale in Budapest?",
+          "month": 5,
+          "fact": "30. Mai 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Wie lange dauert ein Handballspiel (reguläre Spielzeit)?",
+          "options": [
+            "40 Minuten",
+            "60 Minuten",
+            "80 Minuten",
+            "90 Minuten"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Olympia",
+          "text": "Hat der Star mehr oder weniger olympische Goldmedaillen?",
+          "unit": "Goldmedaillen",
+          "start": {
+            "label": "Michael Phelps",
+            "value": 23
+          },
+          "steps": [
+            {
+              "label": "Usain Bolt",
+              "value": 8
+            },
+            {
+              "label": "Carl Lewis",
+              "value": 9
+            },
+            {
+              "label": "Steffi Graf",
+              "value": 1
+            },
+            {
+              "label": "Simone Biles",
+              "value": 7
+            },
+            {
+              "label": "Katarina Witt",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Fußballspieler",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Film",
+          "text": "Wie heißt der Schneemann in „Die Eiskönigin“?",
+          "options": [
+            "Olaf",
+            "Sven",
+            "Kristoff",
+            "Hans"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "estimate",
+          "category": "Film",
+          "text": "In welchem Jahr kam „Der König der Löwen“ (Zeichentrick) ins Kino?",
+          "answer": 1994,
+          "unit": "",
+          "min": 1960,
+          "max": 2020,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Musik",
+          "text": "Aus welchem Land kommt die Band ABBA?",
+          "options": [
+            "Norwegen",
+            "Dänemark",
+            "Schweden",
+            "Finnland"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "sort",
+          "category": "Film",
+          "text": "Sortiert die Filme nach Kinostart: frühester zuerst",
+          "items": [
+            "Der weiße Hai",
+            "Zurück in die Zukunft",
+            "Matrix",
+            "Inception"
+          ],
+          "labels": [
+            "1975",
+            "1985",
+            "1999",
+            "2010"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war das Eröffnungsspiel der Fußball-WM in Mexiko-Stadt?",
+          "month": 6,
+          "fact": "11. Juni 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Spiele",
+          "text": "Welche Farbe hat Pac-Man?",
+          "options": [
+            "Gelb",
+            "Rot",
+            "Blau",
+            "Grün"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "chain",
+          "category": "Stars",
+          "text": "Ist das Geburtsjahr höher (später) oder niedriger (früher)?",
+          "unit": "Geburtsjahr",
+          "start": {
+            "label": "Madonna",
+            "value": 1958
+          },
+          "steps": [
+            {
+              "label": "Taylor Swift",
+              "value": 1989
+            },
+            {
+              "label": "Elvis Presley",
+              "value": 1935
+            },
+            {
+              "label": "Helene Fischer",
+              "value": 1984
+            },
+            {
+              "label": "Mick Jagger",
+              "value": 1943
+            },
+            {
+              "label": "Billie Eilish",
+              "value": 2001
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Musikinstrumente",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Silvester",
+          "text": "Welches Tier gilt an Silvester als Glücksbringer, oft aus Marzipan?",
+          "options": [
+            "Schwein",
+            "Katze",
+            "Hase",
+            "Pferd"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "estimate",
+          "category": "Silvester",
+          "text": "Um wie viel Uhr deutscher Zeit beginnt in Sydney das neue Jahr?",
+          "answer": 14,
+          "unit": "Uhr",
+          "min": 0,
+          "max": 24
+        },
+        {
+          "type": "trivia",
+          "category": "Silvester",
+          "text": "In welchem Land heißt Silvester „Hogmanay“?",
+          "options": [
+            "Irland",
+            "Schottland",
+            "Wales",
+            "Island"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Feiertage",
+          "text": "Sortiert nach Datum: frühester Tag im Jahr zuerst",
+          "items": [
+            "Heilige Drei Könige",
+            "Valentinstag",
+            "Tag der Arbeit",
+            "Halloween"
+          ],
+          "labels": [
+            "6. Januar",
+            "14. Februar",
+            "1. Mai",
+            "31. Oktober"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat endete die Sommerzeit?",
+          "month": 10,
+          "fact": "25. Oktober 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Silvester",
+          "text": "Was bedeutet der Trinkspruch „Prosit“ wörtlich?",
+          "options": [
+            "Auf die Gesundheit",
+            "Es möge nützen",
+            "Frohes Fest",
+            "Gutes Gelingen"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Städte",
+          "text": "Liegt die Stadt nördlicher (höher) oder südlicher (tiefer)?",
+          "unit": "° nördliche Breite",
+          "start": {
+            "label": "Berlin",
+            "value": 52.5
+          },
+          "steps": [
+            {
+              "label": "Rom",
+              "value": 41.9
+            },
+            {
+              "label": "Oslo",
+              "value": 59.9
+            },
+            {
+              "label": "Kairo",
+              "value": 30
+            },
+            {
+              "label": "Hamburg",
+              "value": 53.6
+            },
+            {
+              "label": "Madrid",
+              "value": 40.4
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Getränke",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    }
+  ],
+  "finale": {
+    "boss": [
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Wie viele Zähne hat ein erwachsener Mensch normalerweise?",
+        "options": [
+          "28",
+          "30",
+          "32",
+          "36"
+        ],
+        "correct": 2
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Welches Gas nehmen Pflanzen für die Photosynthese auf?",
+        "options": [
+          "Sauerstoff",
+          "Kohlendioxid",
+          "Stickstoff",
+          "Helium"
+        ],
+        "correct": 1
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Wer schrieb „Faust“?",
+        "options": [
+          "Friedrich Schiller",
+          "Johann Wolfgang von Goethe",
+          "Gotthold Ephraim Lessing",
+          "Heinrich Heine"
+        ],
+        "correct": 1
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Wie viele Minuten hat ein Tag?",
+        "options": [
+          "1.240",
+          "1.440",
+          "1.640",
+          "2.400"
+        ],
+        "correct": 1
+      }
+    ],
+    "allIn": {
+      "type": "trivia",
+      "category": "Finale",
+      "text": "Welcher ist der kleinste Planet unseres Sonnensystems?",
+      "options": [
+        "Mars",
+        "Merkur",
+        "Venus",
+        "Pluto"
+      ],
+      "correct": 1
+    }
+  }
+}

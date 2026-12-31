@@ -71,7 +71,10 @@ const store = new Store(DATA_FILE);
 const CONTENT_DIR = path.dirname(CONTENT_FILE);
 const TUTORIAL = 'tutorial.json';
 const allJson = () => fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith('.json')).sort();
-const contentFiles = () => allJson().filter((f) => f !== TUTORIAL);
+// Reihenfolge in der Lobby: nach Schwierigkeit, unbekannte Kataloge alphabetisch dahinter
+const LEVELS = ['leicht', 'mittel-leicht', 'mittel', 'mittel-schwer', 'schwer'].map((n) => `${n}.json`);
+const rankOf = (f) => (LEVELS.includes(f) ? LEVELS.indexOf(f) : LEVELS.length);
+const contentFiles = () => allJson().filter((f) => f !== TUTORIAL).sort((a, b) => rankOf(a) - rankOf(b) || a.localeCompare(b));
 function readContent(file) {
   const c = loadContent(path.join(CONTENT_DIR, file));
   if (process.env.NO_EVENTS) c.settings.events = false; // für automatische Tests: keine Zufallsereignisse

@@ -1,0 +1,627 @@
+{
+  "title": "Raketen-Roulette · Mittel",
+  "rounds": [
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Welcher Fluss fließt durch die meisten Länder?",
+          "options": [
+            "Donau",
+            "Nil",
+            "Rhein",
+            "Amazonas"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "estimate",
+          "category": "Geografie",
+          "text": "Wie tief ist der Bodensee an seiner tiefsten Stelle in Metern?",
+          "answer": 251,
+          "unit": "m",
+          "min": 0,
+          "max": 2000
+        },
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Welches Bundesland hat die meisten Einwohner?",
+          "options": [
+            "Bayern",
+            "Nordrhein-Westfalen",
+            "Baden-Württemberg",
+            "Niedersachsen"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Geografie",
+          "text": "Sortiert die Berge nach Höhe: höchster zuerst",
+          "items": [
+            "Aconcagua",
+            "Kilimandscharo",
+            "Mont Blanc",
+            "Matterhorn"
+          ],
+          "labels": [
+            "6.961 m",
+            "5.895 m",
+            "4.806 m",
+            "4.478 m"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war der Super Bowl LX in Santa Clara?",
+          "month": 2,
+          "fact": "8. Februar 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Geografie",
+          "text": "Auf welchem Kontinent liegen die meisten Länder?",
+          "options": [
+            "Asien",
+            "Afrika",
+            "Europa",
+            "Südamerika"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Inseln",
+          "text": "Ist die Insel größer oder kleiner?",
+          "unit": "km²",
+          "start": {
+            "label": "Grönland",
+            "value": 2166086
+          },
+          "steps": [
+            {
+              "label": "Sylt",
+              "value": 99
+            },
+            {
+              "label": "Madagaskar",
+              "value": 587041
+            },
+            {
+              "label": "Großbritannien",
+              "value": 209331
+            },
+            {
+              "label": "Mallorca",
+              "value": 3640
+            },
+            {
+              "label": "Island",
+              "value": 103000
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Hauptstädte in Europa",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Getränke",
+          "text": "Aus welchem Getreide wird schottischer Single Malt Whisky gebrannt?",
+          "options": [
+            "Weizen",
+            "Gerste",
+            "Roggen",
+            "Mais"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Essen",
+          "text": "In welchem Jahr wurde Coca-Cola erfunden?",
+          "answer": 1886,
+          "unit": "",
+          "min": 1800,
+          "max": 2000,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Essen",
+          "text": "Welche Zutat macht Pesto alla genovese grün?",
+          "options": [
+            "Petersilie",
+            "Basilikum",
+            "Spinat",
+            "Rucola"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Essen",
+          "text": "Sortiert nach Schärfe: mildeste zuerst",
+          "items": [
+            "Gemüsepaprika",
+            "Jalapeño",
+            "Habanero",
+            "Carolina Reaper"
+          ],
+          "labels": [
+            "0 Scoville",
+            "bis 8.000",
+            "bis 350.000",
+            "über 1,6 Mio."
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war die Landtagswahl in Baden-Württemberg?",
+          "month": 3,
+          "fact": "8. März 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Essen",
+          "text": "In welchem Land trinken die Menschen pro Kopf am meisten Kaffee?",
+          "options": [
+            "Italien",
+            "Brasilien",
+            "Finnland",
+            "USA"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "chain",
+          "category": "Kalorien",
+          "text": "Hat es mehr oder weniger Kalorien (pro 100 g)?",
+          "unit": "kcal pro 100 g",
+          "start": {
+            "label": "Butter",
+            "value": 741
+          },
+          "steps": [
+            {
+              "label": "Gurke",
+              "value": 12
+            },
+            {
+              "label": "Vollmilchschokolade",
+              "value": 535
+            },
+            {
+              "label": "Banane",
+              "value": 89
+            },
+            {
+              "label": "Olivenöl",
+              "value": 884
+            },
+            {
+              "label": "Reis (gekocht)",
+              "value": 130
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Käsesorten",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Welcher Tennisspieler hat die meisten Grand-Slam-Titel bei den Herren?",
+          "options": [
+            "Roger Federer",
+            "Rafael Nadal",
+            "Novak Djokovic",
+            "Pete Sampras"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "estimate",
+          "category": "Sport",
+          "text": "In welchem Jahr fanden die ersten Olympischen Spiele der Neuzeit statt?",
+          "answer": 1896,
+          "unit": "",
+          "min": 1800,
+          "max": 2000,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Wie viele Punkte gibt beim Darts ein Treffer in die innere Mitte (Bullseye)?",
+          "options": [
+            "25",
+            "50",
+            "60",
+            "100"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Sport",
+          "text": "Sortiert nach Distanz: kürzeste zuerst",
+          "items": [
+            "Halbmarathon",
+            "Marathon",
+            "Ironman-Radstrecke",
+            "Tour de France (gesamt)"
+          ],
+          "labels": [
+            "21,1 km",
+            "42,2 km",
+            "180 km",
+            "rund 3.400 km"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat feierten die USA ihren 250. Geburtstag?",
+          "month": 7,
+          "fact": "4. Juli 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Sport",
+          "text": "Wie viele Spieler einer Volleyballmannschaft stehen gleichzeitig auf dem Feld?",
+          "options": [
+            "5",
+            "6",
+            "7",
+            "9"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "chain",
+          "category": "Bälle",
+          "text": "Ist der Ball größer oder kleiner?",
+          "unit": "cm Durchmesser",
+          "start": {
+            "label": "Basketball",
+            "value": 24
+          },
+          "steps": [
+            {
+              "label": "Tischtennisball",
+              "value": 4
+            },
+            {
+              "label": "Fußball",
+              "value": 22
+            },
+            {
+              "label": "Golfball",
+              "value": 4.3
+            },
+            {
+              "label": "Volleyball",
+              "value": 21
+            },
+            {
+              "label": "Tennisball",
+              "value": 6.7
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Deutsche Fußballvereine",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Film",
+          "text": "Wie heißt der Hund von Obelix?",
+          "options": [
+            "Struppi",
+            "Idefix",
+            "Snoopy",
+            "Pluto"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Musik",
+          "text": "In welchem Jahr erschien das Album „Thriller“ von Michael Jackson?",
+          "answer": 1982,
+          "unit": "",
+          "min": 1950,
+          "max": 2020,
+          "year": true
+        },
+        {
+          "type": "trivia",
+          "category": "Film",
+          "text": "Wie viele Oscars gewann der Film „Titanic“?",
+          "options": [
+            "7",
+            "9",
+            "11",
+            "14"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "sort",
+          "category": "Musik",
+          "text": "Sortiert nach Gründungsjahr der Band: älteste zuerst",
+          "items": [
+            "The Beatles",
+            "Queen",
+            "ABBA",
+            "Nirvana"
+          ],
+          "labels": [
+            "1960",
+            "1970",
+            "1972",
+            "1987"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat war die totale Sonnenfinsternis über Island und Spanien?",
+          "month": 8,
+          "fact": "12. August 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Film",
+          "text": "Welcher Zauberer ruft in „Der Herr der Ringe“: „Du kannst nicht vorbei!“?",
+          "options": [
+            "Gandalf",
+            "Saruman",
+            "Dumbledore",
+            "Merlin"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "chain",
+          "category": "Serien",
+          "text": "Hat die Serie mehr oder weniger Folgen?",
+          "unit": "Folgen",
+          "start": {
+            "label": "Friends",
+            "value": 236
+          },
+          "steps": [
+            {
+              "label": "Game of Thrones",
+              "value": 73
+            },
+            {
+              "label": "How I Met Your Mother",
+              "value": 208
+            },
+            {
+              "label": "Dark",
+              "value": 26
+            },
+            {
+              "label": "The Office (US)",
+              "value": 201
+            },
+            {
+              "label": "Stranger Things",
+              "value": 42
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Bands und Musiker",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    },
+    {
+      "slots": [
+        {
+          "type": "trivia",
+          "category": "Silvester",
+          "text": "In welcher Stadt fällt an Silvester der berühmte „Ball Drop“?",
+          "options": [
+            "London",
+            "New York",
+            "Sydney",
+            "Las Vegas"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "estimate",
+          "category": "Welt",
+          "text": "Wie viele Menschen leben ungefähr auf der Erde (in Milliarden)?",
+          "answer": 8.2,
+          "unit": "Milliarden",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "type": "trivia",
+          "category": "Silvester",
+          "text": "Was isst man in Spanien traditionell um Mitternacht an Silvester?",
+          "options": [
+            "Linsen",
+            "Weintrauben",
+            "Berliner",
+            "Heringe"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "sort",
+          "category": "Getränke",
+          "text": "Sortiert nach Alkoholgehalt: schwächstes zuerst",
+          "items": [
+            "Bier",
+            "Wein",
+            "Baileys",
+            "Wodka"
+          ],
+          "labels": [
+            "etwa 5 %",
+            "etwa 12 %",
+            "17 %",
+            "40 %"
+          ]
+        },
+        {
+          "type": "timeline",
+          "category": "Jahresrückblick 2026",
+          "text": "In welchem Monat waren die Zwischenwahlen (Midterms) in den USA?",
+          "month": 11,
+          "fact": "3. November 2026"
+        },
+        {
+          "type": "trivia",
+          "category": "Silvester",
+          "text": "Wie heißt der Butler in „Dinner for One“?",
+          "options": [
+            "James",
+            "Jeeves",
+            "Alfred",
+            "Sebastian"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "chain",
+          "category": "Tiere",
+          "text": "Ist das Tier schwerer oder leichter?",
+          "unit": "kg",
+          "start": {
+            "label": "Blauwal",
+            "value": 150000
+          },
+          "steps": [
+            {
+              "label": "Hauskatze",
+              "value": 4
+            },
+            {
+              "label": "Afrikanischer Elefant",
+              "value": 6000
+            },
+            {
+              "label": "Kaiserpinguin",
+              "value": 30
+            },
+            {
+              "label": "Giraffe",
+              "value": 1200
+            },
+            {
+              "label": "Eisbär",
+              "value": 450
+            }
+          ]
+        },
+        {
+          "type": "fuse",
+          "category": "Deutsche Städte",
+          "minSeconds": 30,
+          "maxSeconds": 60
+        }
+      ]
+    }
+  ],
+  "finale": {
+    "boss": [
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Welches Element hat das chemische Symbol „Au“?",
+        "options": [
+          "Silber",
+          "Gold",
+          "Aluminium",
+          "Argon"
+        ],
+        "correct": 1
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Welches ist das größte Organ des Menschen?",
+        "options": [
+          "Leber",
+          "Lunge",
+          "Haut",
+          "Darm"
+        ],
+        "correct": 2
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "Wer malte „Die Sternennacht“?",
+        "options": [
+          "Monet",
+          "Van Gogh",
+          "Picasso",
+          "Dalí"
+        ],
+        "correct": 1
+      },
+      {
+        "type": "trivia",
+        "category": "Finale",
+        "text": "In welchem Jahr endete der Zweite Weltkrieg in Europa?",
+        "options": [
+          "1939",
+          "1944",
+          "1945",
+          "1946"
+        ],
+        "correct": 2
+      }
+    ],
+    "allIn": {
+      "type": "trivia",
+      "category": "Finale",
+      "text": "Welche Sprache haben die meisten Menschen als Muttersprache?",
+      "options": [
+        "Englisch",
+        "Spanisch",
+        "Mandarin",
+        "Hindi"
+      ],
+      "correct": 2
+    }
+  }
+}
