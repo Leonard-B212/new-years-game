@@ -7,10 +7,10 @@
 
 const RULES = {
   double: { label: 'Doppelte Gewinne', text: 'Alle Grundgewinne zählen doppelt, auch der Starttopf bei Höher oder tiefer.' },
-  side3: { label: 'Seitenwetten-Rausch', text: 'Seitenwetten zahlen eine Quote mehr: ×3 statt ×2.' },
+  side3: { label: 'Seitenwetten-Rausch', text: 'Wetten auf andere Teams zahlen eine ganze Quote mehr.' },
   tax: { label: 'Steuerrunde', text: 'Am Ende der Runde zahlt der Führende 10 % seiner Chips in den Jackpot.' },
   noFold: { label: 'Kein Zurück', text: 'Aussteigen ist verboten. Wer setzt, zieht durch.' },
-  minBet: { label: 'Pflichteinsatz', text: 'Bei jeder Wettfrage müsst ihr mindestens 10 Chips auf euch setzen.' },
+  minBet: { label: 'Pflichteinsatz', text: 'Bei jeder Wettfrage müsst ihr mindestens 10 Chips setzen.' },
   robin: { label: 'Robin Hood', text: 'Am Ende der Runde gibt der Führende 10 % seiner Chips an den Letzten.' },
 };
 const MIN_BET = 10;
