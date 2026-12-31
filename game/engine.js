@@ -544,24 +544,39 @@ class Engine {
     if (this.submittedIds().length >= need) this.advance();
   }
 
-  // Quote für Seitenwetten nach Teamzahl: „richtig“ heißt Platz 1, das trifft bei n Teams etwa 1/n.
-  // Im Schnitt ~0,9 zurück (etwas unter der Selbstwette), auf Schwächere zu setzen zahlt mehr.
-  // 4 Teams: richtig ×2,5 (Erster) bis ×3,6 (Letzter), falsch ×1,4 bis ×1,1.
+  // Quote für Seitenwetten nach Trefferquote: Wie oft lag das Team bei Wettfragen bisher „richtig“?
+  // Start (noch keine Treffer): Schätzung aus dem Chipstand, 4 Teams → Erster ×2,5, Letzter ×3,6.
+  // Mit jeder Wettfrage zählt die echte Trefferquote mehr (wie 3 gedachte Fragen Vorwissen).
+  // Gleichstände und leichte Fragen treiben die Trefferquote hoch und drücken die Quote von selbst.
+  // Im Schnitt ~0,9 zurück, etwas unter der Selbstwette, damit die eigene Antwort das Spiel bleibt.
   computeOdds() {
+    const g = this.state.game;
+    const stats = (g && g.oddsStats) || { qs: 0, hits: {} };
     const teams = this.state.teams.slice().sort((a, b) => b.chips - a.chips);
-    const n = teams.length;
+    const n = Math.max(teams.length, 2);
+    const PRIOR = 3;
     const odds = {};
     teams.forEach((t) => {
       const rank = 1 + teams.filter((o) => o.chips > t.chips).length;
-      const f = n > 1 ? (rank - 1) / (n - 1) : 0;
+      const f = teams.length > 1 ? (rank - 1) / (teams.length - 1) : 0;
+      const p0 = 1 / (n * (0.7 + 0.3 * f)); // Erster trifft öfter als der Letzte
+      const p = ((stats.hits[t.id] || 0) + PRIOR * p0) / (stats.qs + PRIOR);
       const extra = this.hasRule('side3') ? 1 : 0; // Rundenregel: eine Quote mehr
-      const k = Math.max(n, 2);
-      const right = 0.9 * k * (0.7 + 0.3 * f);
-      const wrong = Math.max(1.1, (0.9 * k) / (k - 1) * (1.15 - 0.3 * f));
       const r1 = (v) => Math.round(v * 10) / 10;
-      odds[t.id] = { right: r1(right + extra), wrong: r1(wrong + extra) };
+      odds[t.id] = {
+        right: r1(Math.min(5, Math.max(1.2, 0.9 / p)) + extra),
+        wrong: r1(Math.min(4, Math.max(1.1, 0.9 / (1 - p))) + extra),
+      };
     });
     return odds;
+  }
+
+  // Trefferquote für die Quoten mitzählen (nur Fragen mit Wetten)
+  countOddsStats(scores) {
+    const g = this.state.game;
+    const st = g.oddsStats || (g.oddsStats = { qs: 0, hits: {} });
+    st.qs += 1;
+    for (const [id, sc] of Object.entries(scores)) if (sc && sc.correct) st.hits[id] = (st.hits[id] || 0) + 1;
   }
 
   // Nicht abgegebene Auswahl wird zur Antwort, zählt aber als langsamste
@@ -654,6 +669,7 @@ class Engine {
       teams[id].side = { ...sb, win, payout };
       teams[id].delta += payout - sb.amount;
     }
+    if (type.withBets) this.countOddsStats(scores);
     cur.result = { solution: type.solution(q, cur), teams };
   }
 

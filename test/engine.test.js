@@ -60,25 +60,33 @@ test('Zahlenstrahl: Seitenwette statt Selbstwette, Verdoppeln, Auszahlung', () =
   assert.deepEqual(e.publicState().game.raiseInfo.betting, [a.id]);
   e.raise(a.id, 'double');
   assert.equal(g().step, 'reveal');
-  // 2 Teams, Beta ist Letzter: „falsch“ zahlt ×1,5. Alpha: 110 - 20 (Verdoppeln) + 20 Basis + 60 (40 × 1,5) = 170
-  assert.equal(g().cur.lockedSide[a.id].odds, 1.5);
-  assert.equal(e.team(a.id).chips, 170);
+  // 2 Teams, Beta ist Letzter: „falsch“ zahlt ×1,8. Alpha: 110 - 20 (Verdoppeln) + 20 Basis + 72 (40 × 1,8) = 182
+  assert.equal(g().cur.lockedSide[a.id].odds, 1.8);
+  assert.equal(e.team(a.id).chips, 182);
   assert.equal(e.team(b.id).chips, 110); // Platz 2: +10 Basis
   assert.equal(g().jackpot, 0);
   const r = g().cur.result.teams[a.id];
-  assert.equal(r.delta, 40); // 130 → 170
+  assert.equal(r.delta, 52); // 130 → 182
   assert.equal(r.side.win, true);
   assert.equal(r.side.amount, 40);
   e.clearTimers();
 });
 
-test('Quoten nach Teamzahl: 4 Teams, Erster richtig ×2,5, Letzter falsch ×1,1', () => {
+test('Quoten: Start nach Chipstand, dann nach Trefferquote', () => {
   const e = new Engine(store, content);
   const ts = ['A', 'B', 'C', 'D'].map((n) => e.join(n));
+  e.control('start');
   ts.forEach((t, i) => { e.team(t.id).chips = 200 - i * 30; });
-  const o = e.computeOdds();
-  assert.deepEqual(o[ts[0].id], { right: 2.5, wrong: 1.4 });
-  assert.deepEqual(o[ts[3].id], { right: 3.6, wrong: 1.1 });
+  let o = e.computeOdds();
+  assert.deepEqual(o[ts[0].id], { right: 2.5, wrong: 1.4 }); // Erster
+  assert.deepEqual(o[ts[3].id], { right: 3.6, wrong: 1.2 }); // Letzter
+  // Nach 6 Wettfragen: A lag 5× richtig, D nie
+  e.state.game.oddsStats = { qs: 6, hits: { [ts[0].id]: 5 } };
+  o = e.computeOdds();
+  assert.ok(o[ts[0].id].right <= 1.5, `A richtig ${o[ts[0].id].right}`);
+  assert.ok(o[ts[0].id].wrong >= 2.5, `A falsch ${o[ts[0].id].wrong}`);
+  assert.equal(o[ts[3].id].right, 5); // Obergrenze
+  assert.equal(o[ts[3].id].wrong, 1.1);
   e.clearTimers();
 });
 
@@ -480,7 +488,7 @@ test('Rundenregeln: doppelte Gewinne, Pflichteinsatz, Kein Zurück, Steuer, Robi
   // Runde 6: Seitenwetten eine Quote mehr
   assert.equal(g().rule.id, 'side3');
   next(2);
-  assert.ok(Object.values(g().cur.oddsPreview).every((o) => o.right >= 2.2 && o.wrong >= 2.4)); // 2 Teams: +1 auf ×1,3–2,1
+  assert.ok(Object.values(g().cur.oddsPreview).every((o) => o.right >= 2.2 && o.wrong >= 2.1)); // +1 auf die Untergrenzen ×1,2 / ×1,1
   e.clearTimers();
 });
 
