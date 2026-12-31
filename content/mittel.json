@@ -6,14 +6,14 @@
         {
           "type": "trivia",
           "category": "Geografie",
-          "text": "Wie heißt die Hauptstadt von Australien?",
+          "text": "Welcher Fluss fließt durch die meisten Länder?",
           "options": [
-            "Sydney",
-            "Melbourne",
-            "Canberra",
-            "Perth"
+            "Donau",
+            "Nil",
+            "Rhein",
+            "Amazonas"
           ],
-          "correct": 2
+          "correct": 0
         },
         {
           "type": "estimate",
@@ -251,12 +251,12 @@
         {
           "type": "trivia",
           "category": "Sport",
-          "text": "Wie lange dauert ein Eishockeyspiel ohne Unterbrechungen und Verlängerung?",
+          "text": "Wie viele Punkte gibt ein Treffer ins Bullseye beim Darts?",
           "options": [
-            "45 Minuten",
-            "60 Minuten",
-            "80 Minuten",
-            "90 Minuten"
+            "25",
+            "50",
+            "60",
+            "100"
           ],
           "correct": 1
         },
@@ -363,14 +363,14 @@
         {
           "type": "trivia",
           "category": "Film",
-          "text": "Wie heißt der Mond, auf dem „Avatar“ spielt?",
+          "text": "Wie viele Oscars gewann der Film „Titanic“?",
           "options": [
-            "Arrakis",
-            "Pandora",
-            "Naboo",
-            "Endor"
+            "7",
+            "9",
+            "11",
+            "14"
           ],
-          "correct": 1
+          "correct": 2
         },
         {
           "type": "sort",
@@ -474,14 +474,14 @@
         {
           "type": "trivia",
           "category": "Silvester",
-          "text": "Welches Land begrüßt das neue Jahr als Erstes?",
+          "text": "Was isst man in Spanien traditionell um Mitternacht an Silvester?",
           "options": [
-            "Neuseeland",
-            "Japan",
-            "Kiribati",
-            "Australien"
+            "Linsen",
+            "12 Weintrauben",
+            "Berliner",
+            "Heringe"
           ],
-          "correct": 2
+          "correct": 1
         },
         {
           "type": "sort",
