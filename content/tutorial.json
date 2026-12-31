@@ -15,17 +15,6 @@
     {
       "slots": [
         {
-          "type": "estimate",
-          "category": "Geschichte",
-          "text": "In welchem Jahr fiel die Berliner Mauer?",
-          "answer": 1989,
-          "unit": "",
-          "min": 1900,
-          "max": 2030,
-          "year": true,
-          "seconds": 90
-        },
-        {
           "type": "trivia",
           "category": "Allgemeinwissen",
           "text": "Wie viele Beine hat eine Spinne?",
@@ -37,6 +26,17 @@
           ],
           "correct": 1,
           "seconds": 60
+        },
+        {
+          "type": "estimate",
+          "category": "Geschichte",
+          "text": "In welchem Jahr fiel die Berliner Mauer?",
+          "answer": 1989,
+          "unit": "",
+          "min": 1900,
+          "max": 2030,
+          "year": true,
+          "seconds": 90
         },
         {
           "type": "sort",

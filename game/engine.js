@@ -9,7 +9,7 @@
 //   Wett-Fragen: announce → bet → question → raise → reveal
 //   Speed-Trivia: question → reveal
 const crypto = require('crypto');
-const { TYPES } = require('./types');
+const { TYPES, BET_STEPS } = require('./types');
 const { chainMethods } = require('./chain');
 const { fuseMethods } = require('./fuse');
 const { rouletteMethods } = require('./roulette');
@@ -118,7 +118,7 @@ class Engine {
     Object.assign(base, {
       slot: g.slot + 1, slots: rounds[g.round].slots.length,
       type: q.type, typeLabel: type.label, typeHint: type.hint, category: q.category || '',
-      withBets: type.withBets,
+      withBets: this.betsOn(type),
       submitted: this.submittedIds(),
     });
     const stepIdx = this.stepsOf(type).indexOf(g.step);
@@ -495,7 +495,11 @@ class Engine {
   }
 
   // Schrittfolge eines Fragetyps. In der Proberunde bekommt auch Speed-Trivia eine Ansage (für die Erklärkarte).
+  // Speed-Trivia mit Wette (settings.triviaBets, Standard in Fragen-Dateien): gleicher Ablauf wie die Wettfragen
+  betsOn(type) { return type.withBets || (type === TYPES.trivia && this.content.settings.triviaBets === true); }
+
   stepsOf(type) {
+    if (type === TYPES.trivia && this.betsOn(type)) return BET_STEPS;
     if (this.content.settings.tutorial && type.steps[0] !== 'announce') return ['announce', ...type.steps];
     return type.steps;
   }
@@ -549,9 +553,13 @@ class Engine {
   // Mit jeder Wettfrage zählt die echte Trefferquote mehr (wie 3 gedachte Fragen Vorwissen).
   // Gleichstände und leichte Fragen treiben die Trefferquote hoch und drücken die Quote von selbst.
   // Im Schnitt ~0,9 zurück, etwas unter der Selbstwette, damit die eigene Antwort das Spiel bleibt.
-  computeOdds() {
+  computeOdds(kind) {
     const g = this.state.game;
-    const stats = (g && g.oddsStats) || { qs: 0, hits: {} };
+    let q = null;
+    try { q = g ? this.slot() : null; } catch { q = null; }
+    kind = kind || (q && q.type === 'trivia' ? 'trivia' : 'place');
+    const all = (g && g.oddsStats) || {};
+    const stats = all[kind] || (kind === 'place' && all.qs !== undefined ? all : null) || { qs: 0, hits: {} };
     const teams = this.state.teams.slice().sort((a, b) => b.chips - a.chips);
     const n = Math.max(teams.length, 2);
     const PRIOR = 3;
@@ -559,7 +567,8 @@ class Engine {
     teams.forEach((t) => {
       const rank = 1 + teams.filter((o) => o.chips > t.chips).length;
       const f = teams.length > 1 ? (rank - 1) / (teams.length - 1) : 0;
-      const p0 = 1 / (n * (0.7 + 0.3 * f)); // Erster trifft öfter als der Letzte
+      // Erster trifft öfter als der Letzte. Speed-Trivia: richtige Antwort ist viel häufiger als Platz 1
+      const p0 = kind === 'trivia' ? 0.65 - 0.15 * f : 1 / (n * (0.7 + 0.3 * f));
       const p = ((stats.hits[t.id] || 0) + PRIOR * p0) / (stats.qs + PRIOR);
       const extra = this.hasRule('side3') ? 1 : 0; // Rundenregel: eine Quote mehr
       const r1 = (v) => Math.round(v * 10) / 10;
@@ -572,9 +581,10 @@ class Engine {
   }
 
   // Trefferquote für die Quoten mitzählen (nur Fragen mit Wetten)
-  countOddsStats(scores) {
+  countOddsStats(scores, kind = 'place') {
     const g = this.state.game;
-    const st = g.oddsStats || (g.oddsStats = { qs: 0, hits: {} });
+    if (!g.oddsStats || g.oddsStats.qs !== undefined) g.oddsStats = { place: g.oddsStats && g.oddsStats.qs !== undefined ? g.oddsStats : { qs: 0, hits: {} } };
+    const st = g.oddsStats[kind] || (g.oddsStats[kind] = { qs: 0, hits: {} });
     st.qs += 1;
     for (const [id, sc] of Object.entries(scores)) if (sc && sc.correct) st.hits[id] = (st.hits[id] || 0) + 1;
   }
@@ -682,7 +692,7 @@ class Engine {
       teams[id].side = { ...sb, win, payout, insured };
       teams[id].delta += payout + insured - sb.amount;
     }
-    if (type.withBets) this.countOddsStats(scores);
+    if (this.betsOn(type)) this.countOddsStats(scores, q.type === 'trivia' ? 'trivia' : 'place');
     cur.result = { solution: type.solution(q, cur), teams };
   }
 

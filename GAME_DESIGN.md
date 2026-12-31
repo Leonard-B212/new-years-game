@@ -43,18 +43,20 @@ Jede Runde hat dieselben 8 Slots in fester Reihenfolge:
 | # | Slot | Wetten? |
 |---|---|---|
 | 0 | **Ronnys Rundenregel** (Modifikator, siehe 7.3) | – |
-| 1 | Speed-Trivia | nein |
+| 1 | Speed-Trivia | ja |
 | 2 | Zahlenstrahl | ja |
-| 3 | Speed-Trivia | nein |
+| 3 | Speed-Trivia | ja |
 | 4 | Sortieren | ja |
 | 5 | Zeitstrahl 2026 | ja |
-| 6 | Speed-Trivia | nein |
+| 6 | Speed-Trivia | ja |
 | 7 | Höher oder tiefer (Kette) | eigene Topf-Logik |
 | 8 | Zündschnur (Rundenfinale) | nein |
 
 Danach **Pause:** Schwarzmarkt (fest, ca. 90 s) → Raketen-Roulette (open end, Moderator startet die nächste Runde).
 
 Rhythmus: Speed-Trivia sind kurz und schnell (ca. 1 min), die Wett-Fragen langsamer (ca. 3 min). Das hält das Tempo hoch.
+
+**Seit 31.12.:** Auch Speed-Trivia hat Ansage, Wette und Nachlegen (`settings.triviaBets`, Standard in Fragen-Dateien an), damit von der ersten Frage an gewettet wird. Die Quote für Wetten auf andere Teams wird für Speed-Trivia getrennt gezählt (richtige Antwort ist viel häufiger als Platz 1), Startschätzung 65 % für den Ersten bis 50 % für den Letzten. Fragen dürfen dafür nicht geschenkt sein.
 
 ## 5. Phasen einer Wett-Frage
 
@@ -70,7 +72,7 @@ Rhythmus: Speed-Trivia sind kurz und schnell (ca. 1 min), die Wett-Fragen langsa
 
 | Typ | Grundgewinn (ohne Einsatz) | Einsatz-Faktor | „richtig“ für Seitenwetten |
 |---|---|---|---|
-| Speed-Trivia | 30 / 20 / 15 / 10 … nach Schnelligkeit der Richtigen | keine Wetten | – |
+| Speed-Trivia | 30 / 20 / 15 / 10 … nach Schnelligkeit der Richtigen | richtig ×2 | richtige Antwort |
 | Zahlenstrahl | Platz 1: 20, Platz 2: 10 | Platz 1: ×2, Platz 2: ×1 (zurück), sonst ×0 | Platz 1 (Gleichstand teilt) |
 | Sortieren | 5 pro richtiger Position | ×2 × Trefferquote | nur 4 von 4 |
 | Zeitstrahl 2026 | Platz 1: 20, Platz 2: 10 | wie Zahlenstrahl | Platz 1 |
@@ -368,7 +370,7 @@ Alle `.json` im Ordner `content/` sind in der Lobby in der Moderation wählbar (
 - [ ] Testabend mit echten Handys
 - [ ] Nice to have: Töne aufwerten (leichter Raumhall, vollere Klänge statt Spielkonsolen-Piepsen), erst nach dem Ausprobieren entscheiden
 - [x] Proberunde: Fragen-Datei „tutorial“ (Plus-Aufgaben bis 20, alle Fragetypen, Zündschnur „Zahlen von 1 bis 100“). Auf dem Beamer stehen Erklärkarten an Ronnys Platz (Akte, Wetten, jeder Fragetyp), am Zwischenstand eine Karte mit allen Items (ohne zu verraten, woher sie kommen). Lange Timer, keine Regeln, Ereignisse, Schwarzmarkt oder Roulette, kein Nicht-Ronny. Danach „Spiel zurücksetzen“ und „game“ wählen
-- [x] Proberunde mit echten Fragen statt Rechenaufgaben (Testabend 30.12.: Rechnen fanden alle doof). Die sechs Typen aus der ersten leichten Runde, Zahlenstrahl zuerst, damit schon bei Frage 1 gewettet wird (Speed-Trivia hat keine Wette).
+- [x] Proberunde mit echten Fragen statt Rechenaufgaben (Testabend 30.12.: Rechnen fanden alle doof). Die sechs Typen aus der ersten leichten Runde in derselben Reihenfolge wie im Spiel, jeder Typ einmal.
 - [x] Proberunde am Handy: Beim ersten Mal auf jedem Bildschirm (Akte, Wetten, jeder Fragetyp, Nachlegen, Höher/Tiefer, Zündschnur) dunkelt das Handy ab, ein Spotlight hebt das Bedienelement hervor, daneben eine Blase mit 1–2 Sätzen und „Weiter“/„Ausprobieren“. Jede Blase pro Team nur einmal (Server merkt es sich, `tipSeen`), die Uhr läuft weiter. Beamer erklärt was und warum, Handy zeigt wo man drückt.
 - [x] Sortieren am Handy per Ziehen: Karte folgt dem Finger, die anderen rutschen auf den freien Platz
 - [x] Ronny lebt (Beamer): blinzelt und schaut sich zufällig um; Looping, wenn alle eine Frage richtig haben, bei einem Roulette-Volltreffer und bei der Siegerehrung; erschrickt beim Böller-Knall und beim Jackpot-Leck

@@ -57,7 +57,8 @@ const TYPES = {
       const out = {};
       for (const id of teamIds) {
         const pos = right.indexOf(id);
-        out[id] = { correct: pos >= 0, multiplier: 0, base: pos >= 0 ? REWARDS[pos] : 0, detail: { place: pos >= 0 ? pos + 1 : null } };
+        // Mit Wette (settings.triviaBets): richtig → Einsatz ×2, falsch → weg
+        out[id] = { correct: pos >= 0, multiplier: pos >= 0 ? 2 : 0, base: pos >= 0 ? REWARDS[pos] : 0, detail: { place: pos >= 0 ? pos + 1 : null } };
       }
       return out;
     },
@@ -159,4 +160,4 @@ const TYPES = {
   },
 };
 
-module.exports = { TYPES, MONTHS };
+module.exports = { BET_STEPS, TYPES, MONTHS };

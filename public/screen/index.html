@@ -1260,7 +1260,7 @@ function render(state) {
       const shown = g.type === 'sort'
         ? `<div class="list">${ans.map((o) => `<div class="item"><span>${o.map(esc).join(' → ')}</span></div>`).join('')}</div>`
         : `<div style="display:flex;gap:18px;flex-wrap:wrap">${ans.map((v) => `<div class="face" style="min-width:150px;height:200px;border-radius:10px;background:var(--ivory);color:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px">
-            <span class="deco" style="font-size:30px">${esc(g.type === 'timeline' ? g.question.months[v - 1] : fmt(v))}</span></div>`).join('')}</div>`;
+            <span class="deco" style="font-size:30px">${g.type === 'trivia' ? `${LETTERS[v]}<br><span style="font-family:var(--font-body);font-size:20px;font-weight:700">${esc(g.question.options[v])}</span>` : esc(g.type === 'timeline' ? g.question.months[v - 1] : fmt(v))}</span></div>`).join('')}</div>`;
       body = `<div class="question" style="font-size:36px">${esc(g.question.text)}</div>
         <h1 class="title" style="font-size:64px">Nachlegen oder aussteigen?</h1>
         <div class="subtitle">So haben die Teams getippt, verdeckt ohne Namen:</div>${shown}`;

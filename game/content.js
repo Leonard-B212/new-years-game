@@ -6,7 +6,7 @@ const { TYPES } = require('./types');
 const { RULES } = require('./rules');
 
 // Zeiten großzügig: Teams müssen sich absprechen. Haben alle eingeloggt, geht es ohnehin sofort weiter.
-const DEFAULT_SETTINGS = { betSeconds: 45, raiseSeconds: 25, chainGuessSeconds: 25, chainFlipSeconds: 4, chainDecideSeconds: 20, marketSeconds: 90 };
+const DEFAULT_SETTINGS = { triviaBets: true, betSeconds: 45, raiseSeconds: 25, chainGuessSeconds: 25, chainFlipSeconds: 4, chainDecideSeconds: 20, marketSeconds: 90 };
 
 function check(cond, where, msg) { if (!cond) throw new Error(`content: ${where}: ${msg}`); }
 
