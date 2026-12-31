@@ -8,7 +8,7 @@ Game Design: siehe [`GAME_DESIGN.md`](GAME_DESIGN.md).
 
 | URL | Wer | Was |
 |---|---|---|
-| `/screen` | Beamer/Laptop | Spielanzeige mit QR-Code zum Beitreten |
+| `/screen` | Beamer/Laptop | Spielanzeige mit QR-Code zum Beitreten. Auch aufs iPhone: Teilen → „Zum Home-Bildschirm“ gibt die Vollbild-App „R-Beamer“ (quer halten). |
 | `/play` | ein Handy pro Team | Beitreten, später Wetten und Antworten |
 | `/control` | Moderator (PIN) | Spiel starten, Teams verwalten, Bots, Zurücksetzen |
 
