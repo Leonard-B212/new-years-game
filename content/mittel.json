@@ -128,9 +128,9 @@
         },
         {
           "type": "estimate",
-          "category": "Essen",
-          "text": "In welchem Jahr wurde Coca-Cola erfunden?",
-          "answer": 1886,
+          "category": "Sport",
+          "text": "In welchem Jahr fanden die ersten Olympischen Spiele der Neuzeit statt?",
+          "answer": 1896,
           "unit": "",
           "min": 1800,
           "max": 2000,
@@ -138,31 +138,31 @@
         },
         {
           "type": "trivia",
-          "category": "Essen",
-          "text": "Welche Zutat macht Pesto alla genovese grün?",
+          "category": "Film",
+          "text": "Wie viele Oscars gewann der Film „Titanic“?",
           "options": [
-            "Petersilie",
-            "Basilikum",
-            "Spinat",
-            "Rucola"
+            "7",
+            "9",
+            "11",
+            "14"
           ],
-          "correct": 1
+          "correct": 2
         },
         {
           "type": "sort",
-          "category": "Essen",
-          "text": "Sortiert nach Schärfe: mildeste zuerst",
+          "category": "Getränke",
+          "text": "Sortiert nach Alkoholgehalt: schwächstes zuerst",
           "items": [
-            "Gemüsepaprika",
-            "Jalapeño",
-            "Habanero",
-            "Carolina Reaper"
+            "Bier",
+            "Wein",
+            "Baileys",
+            "Wodka"
           ],
           "labels": [
-            "0 Scoville",
-            "bis 8.000",
-            "bis 350.000",
-            "über 1,6 Mio."
+            "etwa 5 %",
+            "etwa 12 %",
+            "17 %",
+            "40 %"
           ]
         },
         {
@@ -174,15 +174,15 @@
         },
         {
           "type": "trivia",
-          "category": "Essen",
-          "text": "In welchem Land trinken die Menschen pro Kopf am meisten Kaffee?",
+          "category": "Sport",
+          "text": "Wie viele Spieler einer Volleyballmannschaft stehen gleichzeitig auf dem Feld?",
           "options": [
-            "Italien",
-            "Brasilien",
-            "Finnland",
-            "USA"
+            "5",
+            "6",
+            "7",
+            "9"
           ],
-          "correct": 2
+          "correct": 1
         },
         {
           "type": "chain",
@@ -240,41 +240,41 @@
         },
         {
           "type": "estimate",
-          "category": "Sport",
-          "text": "In welchem Jahr fanden die ersten Olympischen Spiele der Neuzeit statt?",
-          "answer": 1896,
+          "category": "Musik",
+          "text": "In welchem Jahr erschien das Album „Thriller“ von Michael Jackson?",
+          "answer": 1982,
           "unit": "",
-          "min": 1800,
-          "max": 2000,
+          "min": 1950,
+          "max": 2020,
           "year": true
         },
         {
           "type": "trivia",
-          "category": "Sport",
-          "text": "Wie viele Punkte gibt beim Darts ein Treffer in die innere Mitte (Bullseye)?",
+          "category": "Silvester",
+          "text": "Was isst man in Spanien traditionell um Mitternacht an Silvester?",
           "options": [
-            "25",
-            "50",
-            "60",
-            "100"
+            "Linsen",
+            "Weintrauben",
+            "Berliner",
+            "Heringe"
           ],
           "correct": 1
         },
         {
           "type": "sort",
-          "category": "Sport",
-          "text": "Sortiert nach Distanz: kürzeste zuerst",
+          "category": "Essen",
+          "text": "Sortiert nach Schärfe: mildeste zuerst",
           "items": [
-            "Halbmarathon",
-            "Marathon",
-            "Ironman-Radstrecke",
-            "Tour de France (gesamt)"
+            "Gemüsepaprika",
+            "Jalapeño",
+            "Habanero",
+            "Carolina Reaper"
           ],
           "labels": [
-            "21,1 km",
-            "42,2 km",
-            "180 km",
-            "rund 3.400 km"
+            "0 Scoville",
+            "bis 8.000",
+            "bis 350.000",
+            "über 1,6 Mio."
           ]
         },
         {
@@ -286,15 +286,15 @@
         },
         {
           "type": "trivia",
-          "category": "Sport",
-          "text": "Wie viele Spieler einer Volleyballmannschaft stehen gleichzeitig auf dem Feld?",
+          "category": "Film",
+          "text": "Welcher Zauberer ruft in „Der Herr der Ringe“: „Du kannst nicht vorbei!“?",
           "options": [
-            "5",
-            "6",
-            "7",
-            "9"
+            "Gandalf",
+            "Saruman",
+            "Dumbledore",
+            "Merlin"
           ],
-          "correct": 1
+          "correct": 0
         },
         {
           "type": "chain",
@@ -352,41 +352,40 @@
         },
         {
           "type": "estimate",
-          "category": "Musik",
-          "text": "In welchem Jahr erschien das Album „Thriller“ von Michael Jackson?",
-          "answer": 1982,
-          "unit": "",
-          "min": 1950,
-          "max": 2020,
-          "year": true
+          "category": "Welt",
+          "text": "Wie viele Menschen leben ungefähr auf der Erde (in Milliarden)?",
+          "answer": 8.2,
+          "unit": "Milliarden",
+          "min": 0,
+          "max": 20
         },
         {
           "type": "trivia",
-          "category": "Film",
-          "text": "Wie viele Oscars gewann der Film „Titanic“?",
+          "category": "Essen",
+          "text": "Welche Zutat macht Pesto alla genovese grün?",
           "options": [
-            "7",
-            "9",
-            "11",
-            "14"
+            "Petersilie",
+            "Basilikum",
+            "Spinat",
+            "Rucola"
           ],
-          "correct": 2
+          "correct": 1
         },
         {
           "type": "sort",
-          "category": "Musik",
-          "text": "Sortiert nach Gründungsjahr der Band: älteste zuerst",
+          "category": "Sport",
+          "text": "Sortiert nach Distanz: kürzeste zuerst",
           "items": [
-            "The Beatles",
-            "Queen",
-            "ABBA",
-            "Nirvana"
+            "Halbmarathon",
+            "Marathon",
+            "Ironman-Radstrecke",
+            "Tour de France (gesamt)"
           ],
           "labels": [
-            "1960",
-            "1970",
-            "1972",
-            "1987"
+            "21,1 km",
+            "42,2 km",
+            "180 km",
+            "rund 3.400 km"
           ]
         },
         {
@@ -398,13 +397,13 @@
         },
         {
           "type": "trivia",
-          "category": "Film",
-          "text": "Welcher Zauberer ruft in „Der Herr der Ringe“: „Du kannst nicht vorbei!“?",
+          "category": "Silvester",
+          "text": "Wie heißt der Butler in „Dinner for One“?",
           "options": [
-            "Gandalf",
-            "Saruman",
-            "Dumbledore",
-            "Merlin"
+            "James",
+            "Jeeves",
+            "Alfred",
+            "Sebastian"
           ],
           "correct": 0
         },
@@ -464,40 +463,41 @@
         },
         {
           "type": "estimate",
-          "category": "Welt",
-          "text": "Wie viele Menschen leben ungefähr auf der Erde (in Milliarden)?",
-          "answer": 8.2,
-          "unit": "Milliarden",
-          "min": 0,
-          "max": 20
+          "category": "Essen",
+          "text": "In welchem Jahr wurde Coca-Cola erfunden?",
+          "answer": 1886,
+          "unit": "",
+          "min": 1800,
+          "max": 2000,
+          "year": true
         },
         {
           "type": "trivia",
-          "category": "Silvester",
-          "text": "Was isst man in Spanien traditionell um Mitternacht an Silvester?",
+          "category": "Sport",
+          "text": "Wie viele Punkte gibt beim Darts ein Treffer in die innere Mitte (Bullseye)?",
           "options": [
-            "Linsen",
-            "Weintrauben",
-            "Berliner",
-            "Heringe"
+            "25",
+            "50",
+            "60",
+            "100"
           ],
           "correct": 1
         },
         {
           "type": "sort",
-          "category": "Getränke",
-          "text": "Sortiert nach Alkoholgehalt: schwächstes zuerst",
+          "category": "Musik",
+          "text": "Sortiert nach Gründungsjahr der Band: älteste zuerst",
           "items": [
-            "Bier",
-            "Wein",
-            "Baileys",
-            "Wodka"
+            "The Beatles",
+            "Queen",
+            "ABBA",
+            "Nirvana"
           ],
           "labels": [
-            "etwa 5 %",
-            "etwa 12 %",
-            "17 %",
-            "40 %"
+            "1960",
+            "1970",
+            "1972",
+            "1987"
           ]
         },
         {
@@ -509,15 +509,15 @@
         },
         {
           "type": "trivia",
-          "category": "Silvester",
-          "text": "Wie heißt der Butler in „Dinner for One“?",
+          "category": "Essen",
+          "text": "In welchem Land trinken die Menschen pro Kopf am meisten Kaffee?",
           "options": [
-            "James",
-            "Jeeves",
-            "Alfred",
-            "Sebastian"
+            "Italien",
+            "Brasilien",
+            "Finnland",
+            "USA"
           ],
-          "correct": 0
+          "correct": 2
         },
         {
           "type": "chain",

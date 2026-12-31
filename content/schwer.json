@@ -17,40 +17,41 @@
         },
         {
           "type": "estimate",
-          "category": "Geografie",
-          "text": "An wie viele Länder grenzt Deutschland?",
-          "answer": 9,
-          "unit": "Länder",
-          "min": 0,
-          "max": 20
+          "category": "Getränke",
+          "text": "In welchem Jahr wurde das bayerische Reinheitsgebot für Bier erlassen?",
+          "answer": 1516,
+          "unit": "",
+          "min": 1000,
+          "max": 2000,
+          "year": true
         },
         {
           "type": "trivia",
-          "category": "Geografie",
-          "text": "Welches ist die größte Wüste der Welt?",
+          "category": "Sport",
+          "text": "Wie oft wurde Brasilien Fußball-Weltmeister?",
           "options": [
-            "Sahara",
-            "Gobi",
-            "Antarktis",
-            "Kalahari"
+            "3",
+            "4",
+            "5",
+            "6"
           ],
           "correct": 2
         },
         {
           "type": "sort",
-          "category": "Geografie",
-          "text": "Sortiert nach Fläche: größter See zuerst",
+          "category": "Musik",
+          "text": "Sortiert nach Erscheinungsjahr: ältester Song zuerst",
           "items": [
-            "Kaspisches Meer",
-            "Oberer See",
-            "Victoriasee",
-            "Baikalsee"
+            "Yesterday",
+            "Bohemian Rhapsody",
+            "Smells Like Teen Spirit",
+            "Hey Ya!"
           ],
           "labels": [
-            "371.000 km²",
-            "82.100 km²",
-            "68.800 km²",
-            "31.500 km²"
+            "1965",
+            "1975",
+            "1991",
+            "2003"
           ]
         },
         {
@@ -62,13 +63,13 @@
         },
         {
           "type": "trivia",
-          "category": "Geografie",
-          "text": "Wie heißt die Hauptstadt von Kasachstan?",
+          "category": "Silvester",
+          "text": "Nach welchem römischen Gott ist der Januar benannt?",
           "options": [
-            "Almaty",
-            "Astana",
-            "Taschkent",
-            "Bischkek"
+            "Jupiter",
+            "Janus",
+            "Juno",
+            "Mars"
           ],
           "correct": 1
         },
@@ -128,41 +129,41 @@
         },
         {
           "type": "estimate",
-          "category": "Getränke",
-          "text": "In welchem Jahr wurde das bayerische Reinheitsgebot für Bier erlassen?",
-          "answer": 1516,
+          "category": "Sport",
+          "text": "In welchem Jahr fand der erste Ironman auf Hawaii statt?",
+          "answer": 1978,
           "unit": "",
-          "min": 1000,
-          "max": 2000,
+          "min": 1950,
+          "max": 2010,
           "year": true
         },
         {
           "type": "trivia",
-          "category": "Getränke",
-          "text": "Woraus wird Grappa gebrannt?",
+          "category": "Musik",
+          "text": "Welcher Komponist verlor im Laufe seines Lebens das Gehör?",
           "options": [
-            "Traubentrester",
-            "Kartoffeln",
-            "Getreide",
-            "Pflaumen"
+            "Mozart",
+            "Beethoven",
+            "Bach",
+            "Chopin"
           ],
-          "correct": 0
+          "correct": 1
         },
         {
           "type": "sort",
-          "category": "Essen",
-          "text": "Sortiert nach Gewicht: leichtestes Ei zuerst",
+          "category": "Geschichte",
+          "text": "Sortiert nach Erfindung: älteste zuerst",
           "items": [
-            "Wachtelei",
-            "Hühnerei",
-            "Gänseei",
-            "Straußenei"
+            "Schwarzpulver",
+            "Buchdruck",
+            "Glühbirne",
+            "Internet"
           ],
           "labels": [
-            "etwa 10 g",
-            "etwa 60 g",
-            "etwa 170 g",
-            "etwa 1,4 kg"
+            "9. Jahrhundert",
+            "um 1450",
+            "1879",
+            "1969"
           ]
         },
         {
@@ -174,13 +175,13 @@
         },
         {
           "type": "trivia",
-          "category": "Essen",
-          "text": "Nach welcher japanischen Stadt ist ein berühmtes Rindfleisch benannt?",
+          "category": "Geografie",
+          "text": "Wie heißt die Hauptstadt von Kasachstan?",
           "options": [
-            "Osaka",
-            "Kobe",
-            "Kyoto",
-            "Nagoya"
+            "Almaty",
+            "Astana",
+            "Taschkent",
+            "Bischkek"
           ],
           "correct": 1
         },
@@ -240,41 +241,41 @@
         },
         {
           "type": "estimate",
-          "category": "Sport",
-          "text": "In welchem Jahr fand der erste Ironman auf Hawaii statt?",
-          "answer": 1978,
+          "category": "Film",
+          "text": "In welchem Jahr kam der erste James-Bond-Film ins Kino?",
+          "answer": 1962,
           "unit": "",
-          "min": 1950,
-          "max": 2010,
+          "min": 1930,
+          "max": 2000,
           "year": true
         },
         {
           "type": "trivia",
-          "category": "Sport",
-          "text": "Wie oft wurde Brasilien Fußball-Weltmeister?",
+          "category": "Welt",
+          "text": "Nach welchem Papst ist der heute übliche Kalender benannt?",
           "options": [
-            "3",
-            "4",
-            "5",
-            "6"
+            "Julius",
+            "Gregor",
+            "Leo",
+            "Pius"
           ],
-          "correct": 2
+          "correct": 1
         },
         {
           "type": "sort",
-          "category": "Sport",
-          "text": "Sortiert nach Gewicht: leichtester zuerst",
+          "category": "Geografie",
+          "text": "Sortiert nach Fläche: größter See zuerst",
           "items": [
-            "Federball",
-            "Golfball",
-            "Baseball",
-            "Bowlingkugel"
+            "Kaspisches Meer",
+            "Oberer See",
+            "Victoriasee",
+            "Baikalsee"
           ],
           "labels": [
-            "etwa 5 g",
-            "etwa 46 g",
-            "etwa 145 g",
-            "bis 7,26 kg"
+            "371.000 km²",
+            "82.100 km²",
+            "68.800 km²",
+            "31.500 km²"
           ]
         },
         {
@@ -286,13 +287,13 @@
         },
         {
           "type": "trivia",
-          "category": "Sport",
-          "text": "Wo fanden 1924 die ersten Olympischen Winterspiele statt?",
+          "category": "Essen",
+          "text": "Nach welcher japanischen Stadt ist ein berühmtes Rindfleisch benannt?",
           "options": [
-            "St. Moritz",
-            "Chamonix",
-            "Lake Placid",
-            "Oslo"
+            "Osaka",
+            "Kobe",
+            "Kyoto",
+            "Nagoya"
           ],
           "correct": 1
         },
@@ -352,41 +353,40 @@
         },
         {
           "type": "estimate",
-          "category": "Film",
-          "text": "In welchem Jahr kam der erste James-Bond-Film ins Kino?",
-          "answer": 1962,
-          "unit": "",
-          "min": 1930,
-          "max": 2000,
-          "year": true
+          "category": "Weltall",
+          "text": "Wie viele Minuten braucht die ISS für eine Erdumrundung?",
+          "answer": 92,
+          "unit": "Minuten",
+          "min": 0,
+          "max": 600
         },
         {
           "type": "trivia",
-          "category": "Musik",
-          "text": "Welcher Komponist verlor im Laufe seines Lebens das Gehör?",
+          "category": "Geografie",
+          "text": "Welches ist die größte Wüste der Welt?",
           "options": [
-            "Mozart",
-            "Beethoven",
-            "Bach",
-            "Chopin"
+            "Sahara",
+            "Gobi",
+            "Antarktis",
+            "Kalahari"
           ],
-          "correct": 1
+          "correct": 2
         },
         {
           "type": "sort",
-          "category": "Musik",
-          "text": "Sortiert nach Erscheinungsjahr: ältester Song zuerst",
+          "category": "Essen",
+          "text": "Sortiert nach Gewicht: leichtestes Ei zuerst",
           "items": [
-            "Yesterday",
-            "Bohemian Rhapsody",
-            "Smells Like Teen Spirit",
-            "Hey Ya!"
+            "Wachtelei",
+            "Hühnerei",
+            "Gänseei",
+            "Straußenei"
           ],
           "labels": [
-            "1965",
-            "1975",
-            "1991",
-            "2003"
+            "etwa 10 g",
+            "etwa 60 g",
+            "etwa 170 g",
+            "etwa 1,4 kg"
           ]
         },
         {
@@ -398,15 +398,15 @@
         },
         {
           "type": "trivia",
-          "category": "Serien",
-          "text": "Wie viele Staffeln hat „Game of Thrones“?",
+          "category": "Sport",
+          "text": "Wo fanden 1924 die ersten Olympischen Winterspiele statt?",
           "options": [
-            "6",
-            "7",
-            "8",
-            "9"
+            "St. Moritz",
+            "Chamonix",
+            "Lake Placid",
+            "Oslo"
           ],
-          "correct": 2
+          "correct": 1
         },
         {
           "type": "chain",
@@ -464,40 +464,40 @@
         },
         {
           "type": "estimate",
-          "category": "Weltall",
-          "text": "Wie viele Minuten braucht die ISS für eine Erdumrundung?",
-          "answer": 92,
-          "unit": "Minuten",
+          "category": "Geografie",
+          "text": "An wie viele Länder grenzt Deutschland?",
+          "answer": 9,
+          "unit": "Länder",
           "min": 0,
-          "max": 600
+          "max": 20
         },
         {
           "type": "trivia",
-          "category": "Welt",
-          "text": "Nach welchem Papst ist der heute übliche Kalender benannt?",
+          "category": "Getränke",
+          "text": "Woraus wird Grappa gebrannt?",
           "options": [
-            "Julius",
-            "Gregor",
-            "Leo",
-            "Pius"
+            "Traubentrester",
+            "Kartoffeln",
+            "Getreide",
+            "Pflaumen"
           ],
-          "correct": 1
+          "correct": 0
         },
         {
           "type": "sort",
-          "category": "Geschichte",
-          "text": "Sortiert nach Erfindung: älteste zuerst",
+          "category": "Sport",
+          "text": "Sortiert nach Gewicht: leichtester zuerst",
           "items": [
-            "Schwarzpulver",
-            "Buchdruck",
-            "Glühbirne",
-            "Internet"
+            "Federball",
+            "Golfball",
+            "Baseball",
+            "Bowlingkugel"
           ],
           "labels": [
-            "9. Jahrhundert",
-            "um 1450",
-            "1879",
-            "1969"
+            "etwa 5 g",
+            "etwa 46 g",
+            "etwa 145 g",
+            "bis 7,26 kg"
           ]
         },
         {
@@ -509,15 +509,15 @@
         },
         {
           "type": "trivia",
-          "category": "Silvester",
-          "text": "Nach welchem römischen Gott ist der Januar benannt?",
+          "category": "Serien",
+          "text": "Wie viele Staffeln hat „Game of Thrones“?",
           "options": [
-            "Jupiter",
-            "Janus",
-            "Juno",
-            "Mars"
+            "6",
+            "7",
+            "8",
+            "9"
           ],
-          "correct": 1
+          "correct": 2
         },
         {
           "type": "chain",
