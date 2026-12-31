@@ -50,18 +50,23 @@
   .rsel { flex-direction: column; justify-content: center; min-height: 72px; gap: 2px; font-size: 22px; }
   .rsel span { font-size: 14px; color: var(--text-muted); font-weight: 600; }
   /* Chipbox */
-  .bxtray { display: flex; align-items: center; gap: 12px; padding: 14px; background: #0f5132; border: 3px solid var(--gold-dim); border-radius: 16px; box-shadow: inset 0 4px 14px rgba(0,0,0,.45); }
+  .bxtray { display: flex; align-items: center; gap: 14px; padding: 14px; background: #0f5132; border: 3px solid var(--gold-dim); border-radius: 16px; box-shadow: inset 0 4px 14px rgba(0,0,0,.45); }
   .bxtray .pchip { width: 62px; height: 62px; font-size: 18px; touch-action: none; }
   .bxtray .pchip.sel { outline: 3px solid var(--gold); outline-offset: 3px; }
-  .bxfree { margin-left: auto; font-family: var(--font-display); font-size: 26px; color: var(--ivory); }
+  .bxhead { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-soft); margin: 2px 4px -4px; }
+  .bxhead b { color: var(--ivory); font-size: 16px; letter-spacing: .04em; }
+  .bxrows.many .bxrow { min-height: 54px; padding: 6px 12px; }
+  .bxchips { display: grid; grid-template-columns: repeat(3, 62px); gap: 10px; }
+  .bxside { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .bxtray .pchip.allin { font-size: 13px; line-height: 1; letter-spacing: .06em; font-weight: 800; }
   .bxghost { position: fixed; left: 0; top: 0; z-index: 99; pointer-events: none; width: 66px; height: 66px; border-radius: 50%; box-shadow: 0 10px 24px rgba(0,0,0,.6); }
   .bxrows { display: flex; flex-direction: column; gap: 10px; }
-  .bxrow { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 68px; border: 2px dashed var(--gold-dim); border-radius: 14px; }
+  .bxrow { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 68px; border: 2px dashed var(--gold-dim); border-radius: 14px; }
   .bxrow.on { border-style: solid; border-color: var(--gold); background: rgba(212,175,55,.08); }
   .bxrow.hover { background: rgba(212,175,55,.22); border-color: var(--gold); }
   .bxrow:first-child { border-width: 3px; }
   .bxlbl { color: var(--text-muted); font-size: 17px; }
-  .bxval { margin-left: auto; font-family: var(--font-display); font-size: 34px; color: var(--gold); }
+  .bxval { margin-left: auto; font-family: var(--font-display); font-size: 30px; color: var(--gold); white-space: nowrap; }
   .bxhouse { border: 1px dashed var(--gold); color: var(--gold); border-radius: 999px; padding: 2px 8px; font-weight: 800; font-size: 13px; }
   .bxpick { border: 1px solid var(--gold-dim); background: transparent; color: var(--ivory); border-radius: 14px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
   .bxpick.right { border-color: var(--good); color: var(--good); } .bxpick.wrong { border-color: var(--bad); color: var(--bad); }
@@ -550,7 +555,9 @@ let sideOpen = false; // Seitenwette aufgeklappt (nur Anzeige)
 // Oben ein Fach mit Chips, darunter eine Zeile pro Team. Chips aus dem Fach auf eine Zeile ziehen
 // (oder Chip antippen, dann Zeile antippen). Eigene Zeile = Selbstwette, andere = Seitenwette. Immer nur eine Wette: ein Chip auf einer anderen Zeile nimmt alles mit.
 let boxPick = 10; // zuletzt gewählter Chipwert fürs Antippen
-const BOX_CHIPS = [5, 10, 25];
+// Zwei Reihen wie Casino-Jetons: 5 · 10 · 25 / 50 · 100 · All-in (alle freien Chips)
+const BOX_CHIPS = [5, 10, 25, 50, 100, 'all'];
+const chipValue = (v) => (v === 'all' ? Infinity : Number(v));
 function boxView(g) {
   const d = draftFor(g);
   const chips = me.team.chips;
@@ -577,9 +584,14 @@ function boxView(g) {
   };
   const total = d.bet + (d.sideTarget ? d.sideAmount : 0);
   return `
-    <div class="bxtray">${BOX_CHIPS.map((v, i) => `<button class="pchip bxchip ${boxPick === v ? 'sel' : ''}" data-bxchip="${v}" ${dis || (free < v && free <= 0 ? 'disabled' : '')} style="${CHIP_STYLES[i]}">${v}</button>`).join('')}
-      <span class="bxfree">${fmt(free)}</span><button class="reset" data-bxreset ${dis} aria-label="Zurücksetzen">↺</button></div>
-    <div class="bxrows">${row(self, true)}${state.teams.filter((t) => t.id !== me.team.id).map((t) => row(t, false)).join('')}</div>
+    <div class="bxhead"><span>Eure Chips</span><span><b>${fmt(free)}</b> frei</span></div>
+    <div class="bxtray"><div class="bxchips">${BOX_CHIPS.map((v, i) => {
+      const off = dis || (free <= 0 || (v !== 'all' && free < v) ? 'disabled' : ''); // zu wenig frei → grau
+      return `<button class="pchip bxchip ${v === 'all' ? 'allin' : ''} ${String(boxPick) === String(v) ? 'sel' : ''}" data-bxchip="${v}" ${off} style="${CHIP_STYLES[i]}">${v === 'all' ? 'ALL<br>IN' : v}</button>`;
+    }).join('')}</div>
+      <div class="bxside"><button class="reset" data-bxreset ${dis} aria-label="Zurücksetzen">↺</button></div></div>
+    <div class="bxhead"><span>Setzen auf</span></div>
+    <div class="bxrows ${state.teams.length > 4 ? 'many' : ''}">${row(self, true)}${state.teams.filter((t) => t.id !== me.team.id).map((t) => row(t, false)).join('')}</div>
     <div class="grow"></div>
     <button class="btn full ${locked ? 'locked' : ''}" id="sendBet">${locked ? `✓ ${fmt(total)} eingeloggt` : `${fmt(total)} Chips einloggen`}</button>`;
 }
@@ -656,12 +668,12 @@ function bindBox(g) {
   const $$ = (sel, fn) => view.querySelectorAll(sel).forEach((el) => { el.onclick = (ev) => fn(el, ev); });
   $$('[data-bxreset]', () => { d.bet = 0; d.sideTarget = null; d.sideAmount = 0; normBet(d); sendDraft({ t: 'betDraft', ...betPayload(d) }); render(); });
   $$('[data-bxpick]', (el, ev) => { ev.stopPropagation(); d.sidePick = d.sidePick === 'right' ? 'wrong' : 'right'; sendDraft({ t: 'betDraft', ...betPayload(d) }); render(); });
-  $$('[data-bxrow]', (el, ev) => { if (ev && ev.target.closest('[data-bxpick]')) return; boxDrop(g, el.dataset.bxrow, boxPick); });
+  $$('[data-bxrow]', (el, ev) => { if (ev && ev.target.closest('[data-bxpick]')) return; boxDrop(g, el.dataset.bxrow, chipValue(boxPick)); });
   document.querySelectorAll('[data-bxchip]').forEach((el) => {
     el.addEventListener('pointerdown', (ev) => {
       if (el.disabled) return;
       ev.preventDefault();
-      const value = Number(el.dataset.bxchip);
+      const value = el.dataset.bxchip === 'all' ? 'all' : Number(el.dataset.bxchip);
       const ghost = el.cloneNode(true);
       ghost.classList.add('bxghost');
       document.body.appendChild(ghost);
@@ -682,7 +694,7 @@ function bindBox(g) {
         ghost.remove();
         const over = document.elementFromPoint(e.clientX, e.clientY);
         const r = over && over.closest('[data-bxrow]');
-        if (moved && r) boxDrop(g, r.dataset.bxrow, value);
+        if (moved && r) boxDrop(g, r.dataset.bxrow, chipValue(value));
         else if (!moved) { boxPick = value; render(); } // Antippen wählt den Chip fürs Zeilen-Antippen
       };
       move(ev);
@@ -693,7 +705,8 @@ function bindBox(g) {
   });
 }
 // Einsätze überall gleich: Betrag groß, ↺ zum Zurücksetzen, Chips zum Drauflegen
-const CHIP_STYLES = ['background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b', 'background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0', 'background:#0f5132;color:#f5efe0;border:5px dashed #f5efe0'];
+const CHIP_STYLES = ['background:#f5efe0;color:#0b0b0d;border:5px dashed #7a1f2b', 'background:#7a1f2b;color:#f5efe0;border:5px dashed #f5efe0', 'background:#0f5132;color:#f5efe0;border:5px dashed #f5efe0',
+  'background:#1f4e8c;color:#f5efe0;border:5px dashed #f5efe0', 'background:#0b0b0d;color:#d4af37;border:5px dashed #d4af37', 'background:#d4af37;color:#0b0b0d;border:5px dashed #0b0b0d'];
 function amountPicker({ value, add, reset, max, steps = [5, 10, 25], dis = '', label = 'Einsatz' }) {
   return `<div class="bettitle"><span>${label}</span><button class="reset" data-${reset} ${dis} aria-label="Zurücksetzen">↺</button></div>
     <div class="betval">${fmt(value)}</div>
