@@ -77,12 +77,12 @@ test('Quoten: Start nach Chipstand, dann nach Trefferquote', () => {
   const ts = ['A', 'B', 'C', 'D'].map((n) => e.join(n));
   e.control('start');
   ts.forEach((t, i) => { e.team(t.id).chips = 200 - i * 30; });
-  let o = e.computeOdds();
+  let o = e.computeOdds('place');
   assert.deepEqual(o[ts[0].id], { right: 2.5, wrong: 1.4 }); // Erster
   assert.deepEqual(o[ts[3].id], { right: 3.6, wrong: 1.2 }); // Letzter
   // Nach 6 Wettfragen: A lag 5× richtig, D nie
-  e.state.game.oddsStats = { qs: 6, hits: { [ts[0].id]: 5 } };
-  o = e.computeOdds();
+  e.state.game.oddsStats = { place: { qs: 6, hits: { [ts[0].id]: 5 } } };
+  o = e.computeOdds('place');
   assert.ok(o[ts[0].id].right <= 1.5, `A richtig ${o[ts[0].id].right}`);
   assert.ok(o[ts[0].id].wrong >= 2.5, `A falsch ${o[ts[0].id].wrong}`);
   assert.equal(o[ts[3].id].right, 5); // Obergrenze
@@ -989,5 +989,32 @@ test('Rundenregeln: Versicherung, High Roller, Aufs Haus', () => {
   assert.equal(e.team(B.id).chips, before[1] - 10 + 10 + Math.round(20 * odds));
   assert.equal(e.team(C.id).chips, before[2]); // Platz 3: nur die Gratis-Chips verloren
   assert.equal(r[C.id].delta, 0);
+  e.clearTimers();
+});
+
+test('Speed-Trivia mit Wette: Ansage, Wetten, Frage, Nachlegen, richtig ×2 plus Tempo-Bonus', () => {
+  const tc = { title: 'Test', settings: { events: false, rules: false, triviaBets: true, betSeconds: 60, raiseSeconds: 60 },
+    rounds: [{ slots: [{ type: 'trivia', text: 'T?', options: ['a', 'b', 'c', 'd'], correct: 1 }] }] };
+  const e = new Engine(store, tc);
+  const a = e.join('Alpha');
+  const b = e.join('Beta');
+  e.control('start');
+  const g = () => e.state.game;
+  e.control('next');
+  assert.equal(g().step, 'announce');
+  assert.equal(e.publicState().game.withBets, true);
+  e.control('next');
+  assert.equal(g().step, 'bet');
+  e.placeBet(a.id, { amount: 20 });
+  e.placeBet(b.id, { amount: 0, side: { target: a.id, pick: 'right', amount: 10 } });
+  assert.equal(g().step, 'question');
+  e.answer(a.id, 1); e.answer(b.id, 0);
+  assert.equal(g().step, 'raise');
+  e.raise(a.id, 'stay'); e.raise(b.id, 'stay');
+  assert.equal(g().step, 'reveal');
+  assert.equal(e.team(a.id).chips, 100 - 20 + 30 + 40); // Tempo-Bonus 30, Einsatz ×2
+  const odds = g().cur.lockedSide[b.id].odds;
+  assert.equal(e.team(b.id).chips, 100 - 10 + Math.round(10 * odds));
+  assert.ok(odds < 2, `Trivia-Quote „richtig“ niedrig (häufig richtig): ${odds}`);
   e.clearTimers();
 });
