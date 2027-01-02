@@ -28,6 +28,7 @@ Status: Game Design steht. Details der Secret-Mechaniken sind mit **[TODO]** mar
 - **Sync:** Nach jeder Änderung kompletter öffentlicher Zustand an alle, privater Zustand (Chips, Items, Auftrag, eigene Antwort) nur ans jeweilige Team → Reconnect = neu laden
 - **Persistenz:** `data/state.json` bei jeder Änderung, wird beim Start geladen
 - **Inhalte:** `content/leicht.json`, festes Schema pro Fragetyp. Neue Fragen = neue JSON, Mechaniken bleiben gleich
+- **Themes (02.01.2027):** Figur, Texte, Farben, Schriften, Icons und thematische Bilder liegen in `themes/<id>/` (siehe 8f). Dasselbe Spiel kann so als Raketen-Roulette oder z. B. als Pizza-Party laufen.
 - **Testmodus:** Bot-Teams, die automatisch wetten und antworten (zum Testen ohne Handys, z. B. über Tailscale)
 - **Deployment:** Git-Repo → auf dem Server `git pull && docker compose up -d --build`
 
@@ -333,6 +334,16 @@ Standard seit dem iPhone-Test; das klassische Menü ist in der Moderation unter 
 
 ## 8e. Fragen-Dateien
 Alle `.json` im Ordner `content/` sind in der Lobby unter „Fragen“ als Katalog wählbar (z. B. `leicht.json`, früher `game.json`). Neue Datei reinlegen genügt, kein Neustart. Die Wahl wird gespeichert und überlebt Neustarts. **`tutorial.json` ist fest verdrahtet:** Sie steht nicht in der Liste, sondern läuft über den eigenen Knopf „Probe starten“. Nach der Probe („Zur Lobby · echtes Spiel“ oder „Spiel zurücksetzen“) ist automatisch wieder der gewählte Katalog aktiv. Die Rechenaufgaben `test.json` sind am 31.12. rausgeflogen. Kataloge in fünf Stufen, in der Lobby nach Schwierigkeit sortiert: `leicht.json` (sehr leicht, Proberunde stammt daraus), `mittel-leicht.json`, `mittel-schwer.json`, `schwer.json` und `mittel.json` (31.12., mittlere Schwierigkeit: Geografie, Essen, Sport, Film & Musik, Silvester & Welt; Zeitstrahl nur mit 2026-Terminen, die fest standen).
+
+## 8f. Themes
+Entscheidung 02.01.2027: Ein Repo, mehrere Themes statt Kopie oder Fork. Verbesserungen an der Mechanik gelten damit für alle Partys.
+
+- `themes/<id>/theme.json`: `name`, `shortName` (Home-Bildschirm), `screenName` (Beamer-App), `appColor`, `texts` (alle Texte mit Bezug zum Thema, Schlüssel wie `finale.introTitle`, `{platzhalter}` für Zahlen und Namen, auch Listen wie `bots`)
+- `theme.css`: Schriften, Farben als CSS-Variablen, Animationen der Figur (`.host-bob`, `.host-eyes`, Momente `rblink`, `rlookl`, `rloop`, `rscare` …)
+- `host.js`: `host()` (Figur mit Varianten boss, dealer, morph, damage, sack, plaster, shop), `LINES` (Sprüche je Moment), `fuseItem()` (Gegenstand der Zündschnur), `wheelPointer()` (Zeiger am Roulette-Rad), `launcher()` und `projectile()` (Finale), `backdrop()` (Hintergrund für Vorhang, Finale, Siegerehrung)
+- `icons/` (180, 192, 512 px) und `fonts/`
+- Aktives Theme über die Umgebungsvariable `THEME` (Standard `rakete`). Umschalten in der Moderation folgt.
+- Schritt 1 (PR „Themes“): Rakete herausgelöst, ohne sichtbare Änderung. Die Abläufe von Finale und Zwischensequenz bleiben im Code, ihre Texte und Bilder kommen aus dem Theme.
 
 ## 9. To-do
 

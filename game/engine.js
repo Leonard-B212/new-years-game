@@ -18,12 +18,12 @@ const { finaleMethods } = require('./finale');
 const { marketMethods } = require('./market');
 const { eventMethods } = require('./events');
 const { missionMethods } = require('./missions');
+const { t } = require('./theme');
 
 const MAX_TEAMS = 6;
 const START_CHIPS = 100;
 // Teamfarben = Pokerchip-Designs (siehe public/shared/ui.js)
 const TEAM_COLORS = ['#7a1f2b', '#1d4e89', '#0f5132', '#0b0b0d', '#f5efe0', '#4b2a6b'];
-const BOT_NAMES = ['Bot Böller', 'Bot Wunderkerze', 'Bot Bleigießer', 'Bot Sektkorken', 'Bot Knallfrosch', 'Bot Tischfeuerwerk'];
 const TIMED_STEPS = ['bet', 'question', 'raise', 'chain', 'fuse', 'roulette', 'finale', 'market', 'event'];
 
 function initialState() {
@@ -864,7 +864,7 @@ class Engine {
       }
       case 'addBot': {
         if (s.teams.length >= MAX_TEAMS) throw new GameError(`Maximal ${MAX_TEAMS} Teams.`);
-        const name = BOT_NAMES.find((n) => !s.teams.some((t) => t.name === n)) || `Bot ${s.nextTeamId}`;
+        const name = t('bots').find((n) => !s.teams.some((t) => t.name === n)) || `Bot ${s.nextTeamId}`;
         s.teams.push(this.newTeam(name, true));
         break;
       }

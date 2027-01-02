@@ -8,6 +8,7 @@
 //   solution(q, slot)        Lösung für die Auflösung
 //   botAnswer(q, slot)       zufällige, halbwegs plausible Antwort für Bot-Teams
 
+const { t } = require('./theme');
 const BET_STEPS = ['announce', 'bet', 'question', 'raise', 'reveal'];
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
@@ -135,8 +136,8 @@ const TYPES = {
 
   // Ablauf steht in game/fuse.js
   fuse: {
-    label: 'Zündschnur',
-    hint: 'Wer den Böller hat, nennt laut einen Begriff zur Kategorie und gibt weiter. Wer ihn hält, wenn es knallt, zahlt.',
+    get label() { return t('type.fuse.label'); },
+    get hint() { return t('type.fuse.hint'); },
     steps: ['announce', 'fuse', 'reveal'],
     withBets: false,
     publicQuestion: () => ({}),

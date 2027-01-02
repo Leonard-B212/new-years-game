@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Raketen-Roulette</title>
+<title>%APP_NAME%</title>
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0b0614">
+<meta name="theme-color" content="%APP_COLOR%">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="R-Roulette">
+<meta name="apple-mobile-web-app-title" content="%APP_SHORT%">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="/icons/icon-180.png">
-<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/theme/icons/icon-180.png">
+<link rel="icon" href="/theme/icons/icon-192.png">
 <link rel="stylesheet" href="/shared/theme.css">
+<link rel="stylesheet" href="/theme/theme.css">
 <style>
   html, body { height: 100%; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   body { padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; }
@@ -205,7 +206,9 @@
 <div id="rotate">📱 Bitte das Handy hochkant halten.</div>
 <script type="module">
 import { connect, esc, syncClock, secondsLeft, fmt, fmtNum, signed, LETTERS, formatAnswer, breakdown, updateFuses, serverNow } from '/shared/net.js';
-import { chip, ronny, sparks, once, towerFor, boeller, firework, resetOnce, ITEM_INFO, mortarSvg, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
+import { chip, sparks, once, towerFor, firework, resetOnce, ITEM_INFO, rColor, rLabel, rDescribe, R_FILL } from '/shared/ui.js';
+import { host, fuseItem, launcher } from '/theme/host.js';
+import { t as txt, THEME } from '/shared/text.js';
 
 const TOKEN_KEY = 'nyg_token';
 // Testmodus (/play?test): Jeder Tab merkt sich sein eigenes Team, ohne App-Pflicht
@@ -295,15 +298,15 @@ function draw() {
         <h1>Erst installieren</h1>
         <div class="card"><p class="big" style="margin-top:0">Das Spiel läuft als App im Vollbild. So geht's:</p>
           <ol class="steps"><li>Unten in Safari auf <b>Teilen</b> tippen (Quadrat mit Pfeil)</li>
-          <li><b>„Zum Home-Bildschirm“</b> wählen</li><li>Die App <b>„R-Roulette“</b> öffnen und dort beitreten</li></ol></div>
+          <li><b>„Zum Home-Bildschirm“</b> wählen</li><li>Die App <b>„${THEME.shortName}“</b> öffnen und dort beitreten</li></ol></div>
         <p class="muted">Wichtig: In der App beitreten, nicht hier im Browser.</p>`;
       return;
     }
     if (state.phase !== 'lobby') { view.innerHTML = `<h1>Spiel läuft schon</h1><p class="muted">Frag den Moderator, ob er dich noch reinlässt.</p>`; return; }
     if (state.teams.length >= state.maxTeams) { view.innerHTML = `<h1>Alle Plätze belegt</h1>`; return; }
     view.innerHTML = `
-      <div style="display:flex;justify-content:center">${ronny(150)}</div>
-      <h1 style="text-align:center">Raketen-Roulette</h1>
+      <div style="display:flex;justify-content:center">${host(150)}</div>
+      <h1 style="text-align:center">${THEME.name}</h1>
       <p class="muted" style="margin:0;text-align:center">Ein Handy pro Team. Wie heißt ihr?</p>${err}
       <input id="name" class="input" maxlength="20" placeholder="Teamname" autocomplete="off">
       <button id="join" class="btn full">Beitreten</button>
@@ -334,8 +337,8 @@ function draw() {
     case 'roulette': body = rouletteView(g); break;
     case 'finale': body = finaleView(g); break;
     case 'roundIntro':
-      body = `<div class="center">${ronny(140)}<div class="huge" style="color:var(--gold)">Runde ${g.round}</div>
-        ${g.rule && g.rule.id ? `<div class="card" style="width:100%;text-align:center"><p class="muted caps" style="margin:0">Ronnys Rundenregel</p>
+      body = `<div class="center">${host(140)}<div class="huge" style="color:var(--gold)">Runde ${g.round}</div>
+        ${g.rule && g.rule.id ? `<div class="card" style="width:100%;text-align:center"><p class="muted caps" style="margin:0">${txt('rule.title')}</p>
           <div class="huge" style="font-size:30px;color:var(--gold);margin:6px 0">${esc(g.rule.label)}</div><p style="margin:0">${esc(g.rule.text)}</p></div>` : '<p class="muted">Schaut auf den Beamer.</p>'}</div>`; break;
     case 'roundEnd': {
       const rank = 1 + state.teams.filter((t) => t.chips > me.team.chips).length;
@@ -395,10 +398,10 @@ function eventView(g) {
   const key = `${g.round}/${g.slot}/${e.id}`;
   if (evDraft.key !== key) evDraft = { key, side: null, amount: 0, value: null };
   const mine = (me.event && me.event.input) || null;
-  const cardHtml = `<div class="card" style="width:100%;text-align:center"><p class="muted caps" style="margin:0">${e.kind === 'In echt' ? 'Ronnys Challenge' : 'Ereignis'}</p>
+  const cardHtml = `<div class="card" style="width:100%;text-align:center"><p class="muted caps" style="margin:0">${e.kind === 'In echt' ? txt('event.challenge.label') : 'Ereignis'}</p>
     <div class="huge" style="font-size:32px;color:var(--gold);margin:6px 0">${esc(e.label)}</div><p style="margin:0">${esc(e.task || e.text)}</p></div>`;
   if (e.phase === 'intro') return `<div class="center"><div class="huge ${once(`evi/${key}`, 'anim-pop')}" style="font-size:52px;color:var(--gold)">Ereignis!</div>
-    <div class="evback-p">${ronny(90)}<span>?</span></div><p class="big">Ronny deckt eine Karte auf …</p><p class="muted">Schaut auf den Beamer.</p></div>`;
+    <div class="evback-p">${host(90)}<span>?</span></div><p class="big">${txt('event.reveal')}</p><p class="muted">Schaut auf den Beamer.</p></div>`;
   if (e.phase === 'result') {
     const d = e.result.deltas[me.team.id] || 0;
     return `<div class="center"><p class="muted caps">${esc(e.label)}</p><div class="huge ${d > 0 ? 'plus' : d < 0 ? 'minus' : 'zero'} ${once(`evr/${key}`, 'anim-pop')}" style="font-size:60px">${d ? signed(d) : '±0'}</div>
@@ -419,7 +422,7 @@ function eventView(g) {
       <div class="grow"></div><button class="btn full" id="evSend" ${evDraft.side ? '' : 'disabled'}>Setzen</button>`;
   }
   if (e.id === 'number') {
-    if (mine) return `<div class="center"><p class="big">Euer Tipp: <b style="font-size:40px;color:var(--gold)">${mine.value}</b></p><p class="muted">Ronny verrät gleich seine Zahl …</p></div>`;
+    if (mine) return `<div class="center"><p class="big">Euer Tipp: <b style="font-size:40px;color:var(--gold)">${mine.value}</b></p><p class="muted">${txt('event.number.wait')}</p></div>`;
     return `${cardHtml}<div class="rnums" style="grid-template-columns:repeat(5,1fr)">${Array.from({ length: 10 }, (_, i) => `<button class="choice ${evDraft.value === i + 1 ? 'on' : ''}" data-num="${i + 1}" style="justify-content:center;font-size:24px;padding:16px 0">${i + 1}</button>`).join('')}</div>
       <div class="grow"></div><button class="btn full" id="evSend" ${evDraft.value ? '' : 'disabled'}>Tippen</button>`;
   }
@@ -837,13 +840,13 @@ function finaleView(g) {
   const info = (t) => `<p class="muted" style="margin:0">Finale · ${t}</p>`;
   const d = finSel(g);
   if (f.phase.startsWith('cut')) {
-    const t = { cut1: 'Nicht-Ronny will euch etwas sagen …', cut2: 'Moment mal … ist das …?', cut3: 'RONNY!', cut4: 'Er hebt ab!' }[f.phase];
-    return `<div class="center">${ronny(160, 'ronny-bob', f.phase === 'cut1' ? { dealer: true } : { boss: f.phase !== 'cut2' })}<div class="huge" style="font-size:36px;color:var(--gold)">${t}</div><p class="muted">Schaut auf den Beamer.</p></div>`;
+    const t = txt('finale.cutPhone')[f.phase];
+    return `<div class="center">${host(160, 'host-bob', f.phase === 'cut1' ? { dealer: true } : { boss: f.phase !== 'cut2' })}<div class="huge" style="font-size:36px;color:var(--gold)">${t}</div><p class="muted">Schaut auf den Beamer.</p></div>`;
   }
   if (f.phase === 'intro') {
-    return `<div class="center">${ronny(150, 'ronny-bob', { boss: true })}<div class="huge" style="font-size:40px;color:var(--gold)">Ronny hebt ab!</div>
-      <p>Ladet vor jeder Boss-Frage Chips als Raketen. Richtig: Treffer und Chips zurück. Falsch: Ronny schnappt sie sich.</p>
-      <p class="muted">Fällt Ronny, wird sein Schatz nach Schaden verteilt.</p></div>`;
+    return `<div class="center">${host(150, 'host-bob', { boss: true })}<div class="huge" style="font-size:40px;color:var(--gold)">${txt('finale.introTitle')}</div>
+      <p>${txt('finale.introPhone')}</p>
+      <p class="muted">${txt('finale.introPhone2')}</p></div>`;
   }
   if (f.phase === 'load' || f.phase === 'allInBet') {
     const allIn = f.phase === 'allInBet';
@@ -855,11 +858,11 @@ function finaleView(g) {
     const rockets = Math.min(8, Math.ceil(d.amount / Math.max(1, chips) * 8));
     const mortar = allIn ? '' : `<div style="display:flex;justify-content:center;align-items:flex-end;gap:2px;height:96px">
       <div style="display:flex;gap:2px;align-items:flex-end;margin-right:6px">${Array.from({ length: rockets }, (_, i) => `<svg width="16" height="${40 + (i % 2) * 10}" viewBox="0 0 40 60"><path d="M20 2 C28 8 32 20 30 40 L10 40 C8 20 12 8 20 2Z" fill="#f5efe0" stroke="#d4af37" stroke-width="3"/><path d="M14 42 L20 58 L26 42Z" fill="#e8a33d"/></svg>`).join('')}</div>
-      ${mortarSvg(me.team, 90)}</div>`;
-    return `${info(allIn ? 'All-In · Letzte Runde vor Mitternacht' : `Boss-Frage ${f.q} von ${f.qs}`)}${mortar}
-      <div class="card betcard">${amountPicker({ value: d.amount, add: 'fin', reset: 'finreset', max: chips, steps: [10, 25, 50], dis, label: allIn ? 'All-In' : 'Mörser laden' })}</div>
+      ${launcher(me.team, 90)}</div>`;
+    return `${info(allIn ? txt('finale.allInPhone') : `Boss-Frage ${f.q} von ${f.qs}`)}${mortar}
+      <div class="card betcard">${amountPicker({ value: d.amount, add: 'fin', reset: 'finreset', max: chips, steps: [10, 25, 50], dis, label: allIn ? 'All-In' : txt('finale.loadButton') })}</div>
       <div class="grow"></div>
-      <button class="btn full ${locked ? 'locked' : ''}" id="finLock">${locked ? '✓ Eingeloggt · zum Ändern tippen' : allIn ? 'All-In einloggen' : 'Raketen einloggen'}</button>`;
+      <button class="btn full ${locked ? 'locked' : ''}" id="finLock">${locked ? '✓ Eingeloggt · zum Ändern tippen' : allIn ? 'All-In einloggen' : txt('finale.lockButton')}</button>`;
   }
   if (f.phase === 'question' || f.phase === 'allInQuestion') {
     const q = f.question;
@@ -874,15 +877,15 @@ function finaleView(g) {
   }
   if (f.phase === 'shot') {
     const h = f.shot.hits[id];
-    if (!h || !h.fired) return `${info('Abschuss')}<div class="center"><p class="big">Ihr habt keine Raketen geladen.</p><p class="muted">Ronny hat noch ${fmt(f.hp)} Leben.</p></div>`;
+    if (!h || !h.fired) return `${info('Abschuss')}<div class="center"><p class="big">${txt('finale.noShotsPhone')}</p><p class="muted">${txt('finale.hpLeft', { hp: fmt(f.hp) })}</p></div>`;
     return `${info('Abschuss')}<div class="center"><div class="huge ${h.correct ? 'plus' : 'minus'} ${once(`fs/${f.q}`, 'anim-pop')}" style="font-size:52px">${h.correct ? 'Treffer!' : 'Daneben!'}</div>
-      <p class="big">${h.correct ? `${fmt(h.dmg)} Schaden${h.crit ? ' (★ ×1,5)' : ''}, eure ${fmt(h.fired)} Chips sind zurück.` : `Ronny schnappt sich eure ${fmt(h.fired)} Chips.`}</p>
-      <p class="muted">Ronny hat noch ${fmt(f.hp)} von ${fmt(f.maxHp)} Leben.</p></div>`;
+      <p class="big">${h.correct ? `${fmt(h.dmg)} Schaden${h.crit ? ' (★ ×1,5)' : ''}, eure ${fmt(h.fired)} Chips sind zurück.` : txt('finale.stolen', { n: fmt(h.fired) })}</p>
+      <p class="muted">${txt('finale.hpLeftOf', { hp: fmt(f.hp), max: fmt(f.maxHp) })}</p></div>`;
   }
   if (f.phase === 'bossEnd') {
     const r = f.result;
     const p = r.payouts[id] || 0;
-    return `<div class="center"><div class="huge" style="font-size:40px;color:var(--gold)">${r.fallen ? 'Ronny ist gefallen!' : 'Ronny ist abgehauen!'}</div>
+    return `<div class="center"><div class="huge" style="font-size:40px;color:var(--gold)">${r.fallen ? txt('finale.fallen') : txt('finale.escaped')}</div>
       ${r.fallen ? `<div class="huge plus ${once('fbe', 'anim-pop')}">+${fmt(p)}</div>${p > 0 && once('fbe/s', 'x') ? sparks(12, 100) : ''}<p class="muted">Euer Schaden: ${fmt(r.damage[id] || 0)}</p>`
         : `<p class="big">Mit ${fmt(r.treasure)} Chips. Der Schatz ist weg.</p>`}
       ${f.hasAllIn ? '<p class="muted">Gleich kommt das All-In.</p>' : ''}</div>`;
@@ -937,15 +940,15 @@ function fuseView(g) {
   const next = state.teams.find((t) => t.id === f.next);
   if (f.holder === me.team.id) {
     const busy = fuseSent === `${g.slot}/${f.passes}`;
-    return `<div class="center" style="gap:10px">${boeller(170, f)}
-      <div class="huge" style="font-size:40px;color:#e8a33d">Ihr habt den Böller!</div>
+    return `<div class="center" style="gap:10px">${fuseItem(170, f)}
+      <div class="huge" style="font-size:40px;color:#e8a33d">${txt('fuse.youHold')}</div>
       <p class="big" style="margin:0">Nennt laut einen Begriff:</p>
       <div class="huge" style="font-size:34px;color:var(--gold)">${esc(g.category)}</div></div>
       <button class="btn full" id="fusePass" style="padding:26px;font-size:20px" ${busy ? 'disabled' : ''}>Gesagt · weiter an ${esc(next ? next.name : '?')}</button>`;
   }
   return `<div class="center" style="gap:10px"><p class="muted caps" style="margin:0">Kategorie</p>
     <div class="huge" style="font-size:34px;color:var(--gold)">${esc(g.category)}</div>
-    ${holder ? C(holder, 80) : ''}<p class="big" style="margin:0">Der Böller ist bei <b>${esc(holder ? holder.name : '?')}</b></p>
+    ${holder ? C(holder, 80) : ''}<p class="big" style="margin:0">${txt('fuse.holderIs')} <b>${esc(holder ? holder.name : '?')}</b></p>
     ${f.next === me.team.id ? '<p class="big" style="color:#e8a33d;margin:0">Ihr seid als Nächstes dran. Überlegt schon mal!</p>' : '<p class="muted">Haltet Begriffe bereit.</p>'}</div>`;
 }
 
@@ -953,9 +956,9 @@ function fuseRevealView(g) {
   const r = me.result;
   if (!r) return `<div class="center card"><p class="muted">Auflösung auf dem Beamer.</p></div>`;
   return r.detail.boom
-    ? `<div class="center"><div style="position:relative"><div class="huge ${once(`fb/${g.round}/${g.slot}`, 'anim-boom')}" style="font-size:72px;color:#e8a33d;position:relative;z-index:1">BUMM!</div>${once(`fbw/${g.round}/${g.slot}`, 'x') ? firework(240) : ''}</div>
+    ? `<div class="center"><div style="position:relative"><div class="huge ${once(`fb/${g.round}/${g.slot}`, 'anim-boom')}" style="font-size:72px;color:#e8a33d;position:relative;z-index:1">${txt('fuse.boom')}</div>${once(`fbw/${g.round}/${g.slot}`, 'x') ? firework(240) : ''}</div>
         <div class="huge minus" style="font-size:56px">${signed(r.delta)}</div><p class="muted">Bei euch ist er hochgegangen. Ab in den Jackpot.</p></div>`
-    : `<div class="center"><div class="huge plus" style="font-size:44px">Glück gehabt!</div><p class="muted">Der Böller ist woanders hochgegangen.</p></div>`;
+    : `<div class="center"><div class="huge plus" style="font-size:44px">Glück gehabt!</div><p class="muted">${txt('fuse.elsewhere')}</p></div>`;
 }
 
 // ---------- Höher oder tiefer ----------
@@ -1089,8 +1092,8 @@ const TIPS = {
     { sel: '[data-cpick="cash"]', text: 'Kassieren: Der Topf gehört euch und ihr seid aus der Kette raus.' },
     { sel: '[data-cpick="go"]', text: 'Weiter: Der Topf wächst um die Hälfte. Aber beim nächsten Fehler ist alles weg.' },
   ],
-  fuseHold: [{ sel: '#fusePass', text: 'Schnell! Ruft laut einen Begriff zur Kategorie und tippt dann hier. Wer den Böller beim Knall hat, zahlt.' }],
-  fuseWait: [{ text: 'Der Böller wandert von Team zu Team. Kommt er zu euch, müsst ihr schnell einen Begriff rufen. Überlegt schon mal!' }],
+  fuseHold: [{ sel: '#fusePass', get text() { return txt('fuse.tipHold'); } }],
+  fuseWait: [{ get text() { return txt('fuse.tipWait'); } }],
 };
 let coach = null; // { key, i } – nur Anzeige, die Wahrheit über „gesehen“ liegt beim Server
 const tipsDone = new Set(); // sofort ausblenden, bis der Server bestätigt

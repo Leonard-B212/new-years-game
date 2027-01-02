@@ -7,6 +7,7 @@
 //
 // Die Methoden werden in Engine.prototype gemischt (this = Engine).
 
+const { t } = require('./theme');
 const PENALTY = 30;
 
 const fuseMethods = {
@@ -44,7 +45,7 @@ const fuseMethods = {
   fusePass(teamId = null) {
     const g = this.requireStep('fuse');
     const f = g.cur.fuse;
-    if (teamId !== null && f.holder !== teamId) throw this.err('Ihr habt den Böller gerade nicht.');
+    if (teamId !== null && f.holder !== teamId) throw this.err(t('fuse.notHolder'));
     f.log.push(f.holder);
     f.holder = this.fuseNext(f.holder);
     f.passes += 1;

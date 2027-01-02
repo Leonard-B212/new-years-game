@@ -1,10 +1,12 @@
 'use strict';
-// Ronnys Rundenregel. Zu Beginn jeder Runde zieht Ronny eine Regel, die für die ganze Runde gilt.
+// Rundenregel. Zu Beginn jeder Runde zieht die Figur eine Regel, die für die ganze Runde gilt.
 // Jede Regel kommt pro Spiel höchstens einmal, bis alle einmal dran waren.
 // Eine Runde in content/leicht.json kann die Regel fest vorgeben: "rule": "high" (oder "none").
 // Steuerrunde und Robin Hood sind nach dem Testabend (30.12.) rausgeflogen: Den Führenden einfach zu bestrafen fanden alle blöd.
 //
 // Die Methoden werden in Engine.prototype gemischt (this = Engine).
+
+const { t } = require('./theme');
 
 const RULES = {
   double: { label: 'Doppelte Gewinne', text: 'Alle Grundgewinne zählen doppelt, auch der Starttopf bei Höher oder tiefer.' },
@@ -13,7 +15,7 @@ const RULES = {
   minBet: { label: 'Pflichteinsatz', text: 'Bei jeder Wettfrage müsst ihr mindestens 10 Chips setzen.' },
   insure: { label: 'Versicherung', text: 'Verlorene Einsätze kommen diese Runde zur Hälfte zurück.' },
   high: { label: 'High Roller', text: 'Selbstwetten zahlen anderthalbmal so viel: ×3 statt ×2.' },
-  house: { label: 'Aufs Haus', text: 'Ronny spendiert bei jeder Wettfrage 10 Chips, die ihr mitsetzt.' },
+  house: { label: 'Aufs Haus', get text() { return t('rule.house.text'); } },
 };
 const MIN_BET = 10;
 const HOUSE_CHIPS = 10; // Aufs Haus: Gratis-Chips pro Wettfrage, landen immer auf der Wette
