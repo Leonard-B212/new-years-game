@@ -1281,6 +1281,7 @@ const net = connect('play', {
     else if (msg.t === 'hello' && !msg.known) tokenStore.removeItem(TOKEN_KEY);
     else if (msg.t === 'error') { error = msg.message; render(); }
     else if (msg.t === 'state') {
+      if (msg.state.theme && msg.state.theme !== THEME.id) { location.reload(); return; } // Theme gewechselt
       const ep = msg.state.game ? msg.state.game.epoch : 0;
       if (ep !== epoch) { epoch = ep; resetOnce(); } // nach einem Sprung Animationen wieder abspielen
       syncClock(msg.now);

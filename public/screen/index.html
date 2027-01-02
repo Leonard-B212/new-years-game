@@ -1317,6 +1317,7 @@ const net = connect('screen', {
   onStatus: (ok) => document.getElementById('offline').classList.toggle('on', !ok),
   onMessage: (msg) => {
     if (msg.t === 'state') {
+      if (msg.state.theme && msg.state.theme !== THEME.id) { location.reload(); return; } // Theme gewechselt
       syncClock(msg.now);
       joinUrl = msg.joinUrl || joinUrl;
       const ep = msg.state.game ? msg.state.game.epoch : 0;

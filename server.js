@@ -10,7 +10,7 @@ const QRCode = require('qrcode');
 const { Store } = require('./game/store');
 const { Engine, GameError } = require('./game/engine');
 const { loadContent } = require('./game/content');
-const { theme } = require('./game/theme');
+const { theme, listThemes, setTheme } = require('./game/theme');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'state.json');
@@ -110,6 +110,12 @@ if (saved && saved !== startFile && contentFiles().includes(saved)) {
 }
 // Neustart mitten in der Probe: die Probe weiterspielen, danach zurück zum Katalog
 if (engine.state.settings.tutorialRun && allJson().includes(TUTORIAL)) engine.content = readContent(TUTORIAL);
+// Zuletzt gewähltes Theme wieder laden
+const savedTheme = engine.state.settings.theme;
+if (savedTheme && savedTheme !== theme().id && listThemes().some((x) => x.id === savedTheme)) {
+  try { setTheme(savedTheme); } catch (e) { console.error('[server] Gespeichertes Theme fehlerhaft:', e.message); }
+}
+console.log(`[server] Theme: ${theme().id}`);
 console.log(`[server] Fragen geladen: ${engine.content.rounds.length} Runden aus ${engine.state.settings.tutorialRun ? TUTORIAL : currentFile}`);
 
 // Probe starten: tutorial.json laden und los. Nach „Spiel zurücksetzen“ (o. ä.) ist wieder der gewählte Katalog aktiv.
@@ -123,6 +129,15 @@ function startTutorial() {
 function endTutorial() {
   engine.content = readContent(currentFile);
   delete engine.state.settings.tutorialRun;
+  engine.commit();
+}
+
+// Theme wechseln (nur in der Lobby). Alle Ansichten laden danach neu (publicState.theme).
+function switchTheme(id) {
+  if (engine.state.phase !== 'lobby') throw new GameError('Theme nur in der Lobby wechseln.');
+  if (!listThemes().some((x) => x.id === id)) throw new GameError('Theme nicht gefunden.');
+  setTheme(id);
+  engine.state.settings.theme = id;
   engine.commit();
 }
 
@@ -147,7 +162,7 @@ function broadcast() {
       msg.me = c.teamId ? engine.privateState(c.teamId) : null;
     }
     if (c.role === 'control' || c.role === 'screen') msg.joinUrl = JOIN_URL;
-    if (c.role === 'control') { msg.contentFile = currentFile; msg.contentFiles = contentFiles(); msg.hasTutorial = allJson().includes(TUTORIAL); }
+    if (c.role === 'control') { msg.contentFile = currentFile; msg.contentFiles = contentFiles(); msg.hasTutorial = allJson().includes(TUTORIAL); msg.themes = listThemes(); }
     send(c, msg);
   }
 }
@@ -234,6 +249,8 @@ wss.on('connection', (ws, req) => {
           if (c.authed) broadcast();
         } else if (msg.t === 'action' && c.authed && msg.action === 'content') {
           switchContent(String((msg.args || {}).file || ''));
+        } else if (msg.t === 'action' && c.authed && msg.action === 'theme') {
+          switchTheme(String((msg.args || {}).id || ''));
         } else if (msg.t === 'action' && c.authed && msg.action === 'startTutorial') {
           startTutorial();
         } else if (msg.t === 'action' && c.authed) {
