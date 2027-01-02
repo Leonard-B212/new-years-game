@@ -130,3 +130,39 @@ test('Theme: Texte, Manifest und Seitentitel kommen aus themes/rakete', async ()
   assert.match((await get('/play')).body, /<title>Raketen-Roulette<\/title>/);
   assert.equal((await get('/theme/%2e%2e/%2e%2e/server.js')).status, 404);
 });
+
+test('Theme wechseln: nur in der Lobby, überlebt einen Neustart', async () => {
+  const get = async (p) => (await fetch(`http://localhost:${PORT}${p}`)).text();
+  const c = client('control'); await c.ready;
+  c.send({ t: 'auth', pin: '4711' });
+  const s0 = await c.wait((m) => m.t === 'state' && m.themes);
+  assert.deepStrictEqual(s0.themes.map((x) => x.id).slice(0, 1), ['rakete']);
+  assert.ok(s0.themes.some((x) => x.id === 'pizza'));
+  assert.equal(s0.state.theme, 'rakete');
+  // Spiel läuft noch (aus dem Test davor): Wechsel verboten
+  assert.equal(s0.state.phase, 'playing');
+  c.send({ t: 'action', action: 'theme', args: { id: 'pizza' } });
+  assert.match((await c.wait((m) => m.t === 'error')).message, /Lobby/);
+  c.clear();
+  c.send({ t: 'action', action: 'backToLobby' });
+  await c.wait((m) => m.t === 'state' && m.state.phase === 'lobby');
+  c.clear();
+  c.send({ t: 'action', action: 'theme', args: { id: 'gibtsnicht' } });
+  assert.match((await c.wait((m) => m.t === 'error')).message, /nicht gefunden/);
+  c.clear();
+  c.send({ t: 'action', action: 'theme', args: { id: 'pizza' } });
+  await c.wait((m) => m.t === 'state' && m.state.theme === 'pizza');
+  assert.match(await get('/theme/texts.js'), /"name":"Pizza-Party"/);
+  assert.match(await get('/screen'), /<title>Pizza-Party · Beamer<\/title>/);
+  c.close();
+  await stopServer();
+  await startServer();
+  assert.match(await get('/theme/texts.js'), /"name":"Pizza-Party"/);
+  const c2 = client('control'); await c2.ready;
+  c2.send({ t: 'auth', pin: '4711' });
+  await c2.wait((m) => m.t === 'auth' && m.ok);
+  c2.clear();
+  c2.send({ t: 'action', action: 'theme', args: { id: 'rakete' } });
+  await c2.wait((m) => m.t === 'state' && m.state.theme === 'rakete');
+  c2.close();
+});

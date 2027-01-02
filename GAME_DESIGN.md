@@ -342,8 +342,11 @@ Entscheidung 02.01.2027: Ein Repo, mehrere Themes statt Kopie oder Fork. Verbess
 - `theme.css`: Schriften, Farben als CSS-Variablen, Animationen der Figur (`.host-bob`, `.host-eyes`, Momente `rblink`, `rlookl`, `rloop`, `rscare` …)
 - `host.js`: `host()` (Figur mit Varianten boss, dealer, morph, damage, sack, plaster, shop), `LINES` (Sprüche je Moment), `fuseItem()` (Gegenstand der Zündschnur), `wheelPointer()` (Zeiger am Roulette-Rad), `launcher()` und `projectile()` (Finale), `backdrop()` (Hintergrund für Vorhang, Finale, Siegerehrung)
 - `icons/` (180, 192, 512 px) und `fonts/`
-- Aktives Theme über die Umgebungsvariable `THEME` (Standard `rakete`). Umschalten in der Moderation folgt.
+- Umschalten in der Moderation (Lobby, „Theme“ unter „Fragen“). Die Wahl wird gespeichert (`settings.theme`) und überlebt Neustarts, Standard ist `THEME` bzw. `rakete`. Beamer, Handys und Moderation laden nach dem Wechsel von selbst neu (`publicState.theme`). Auf dem Handy bereits installierte Apps behalten Name und Icon von der Installation.
+- `themes/pizza/`: Entwurf für die Pizza-Party, vorerst eine Kopie von Rakete mit eigenem Namen. Idee (02.01.): Salamis statt Raketen im Finale, Boss z. B. eine Riesenpizza, die aus dem Ofen entkommen will.
 - Schritt 1 (PR „Themes“): Rakete herausgelöst, ohne sichtbare Änderung. Die Abläufe von Finale und Zwischensequenz bleiben im Code, ihre Texte und Bilder kommen aus dem Theme.
+- Schritt 2 (PR „Theme-Wahl“): Umschalten in der Moderation, Pizza-Entwurf.
+- Offen: Pizza-Design; Währung umbenennbar (z. B. „Salamis“ statt „Chips“, betrifft sehr viele Texte).
 
 ## 9. To-do
 

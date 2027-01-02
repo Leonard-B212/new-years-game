@@ -18,7 +18,7 @@ const { finaleMethods } = require('./finale');
 const { marketMethods } = require('./market');
 const { eventMethods } = require('./events');
 const { missionMethods } = require('./missions');
-const { t } = require('./theme');
+const { t, theme } = require('./theme');
 
 const MAX_TEAMS = 6;
 const START_CHIPS = 100;
@@ -65,6 +65,7 @@ class Engine {
     return {
       phase: s.phase,
       title: this.content.title,
+      theme: theme().id, // Ansichten laden neu, wenn es nicht zu ihrem geladenen Theme passt
       settings: s.settings,
       maxTeams: MAX_TEAMS,
       teams: s.teams.map((t) => ({
