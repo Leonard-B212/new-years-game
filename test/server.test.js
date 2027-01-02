@@ -117,3 +117,16 @@ test('Spielstand überlebt einen Neustart', async () => {
   assert.ok(st.state.teams.some((t) => t.name === 'Die Böller'));
   s.close();
 });
+
+test('Theme: Texte, Manifest und Seitentitel kommen aus themes/rakete', async () => {
+  const get = async (p) => { const r = await fetch(`http://localhost:${PORT}${p}`); return { status: r.status, type: r.headers.get('content-type'), body: await r.text() }; };
+  const texts = await get('/theme/texts.js');
+  assert.match(texts.type, /javascript/);
+  assert.match(texts.body, /"name":"Raketen-Roulette"/);
+  const man = JSON.parse((await get('/manifest.webmanifest')).body);
+  assert.equal(man.short_name, 'R-Roulette');
+  assert.equal(man.icons[0].src, '/theme/icons/icon-192.png');
+  assert.equal((await get('/theme/icons/icon-180.png')).status, 200);
+  assert.match((await get('/play')).body, /<title>Raketen-Roulette<\/title>/);
+  assert.equal((await get('/theme/%2e%2e/%2e%2e/server.js')).status, 404);
+});

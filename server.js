@@ -1,5 +1,5 @@
 'use strict';
-// Raketen-Roulette: HTTP + WebSocket-Server.
+// HTTP + WebSocket-Server. Figur, Texte und Look kommen aus dem aktiven Theme (themes/<id>, game/theme.js).
 // Ansichten: /screen (Beamer), /play (Team-Handys), /control (Moderator, PIN-geschützt).
 const http = require('http');
 const fs = require('fs');
@@ -10,6 +10,7 @@ const QRCode = require('qrcode');
 const { Store } = require('./game/store');
 const { Engine, GameError } = require('./game/engine');
 const { loadContent } = require('./game/content');
+const { theme } = require('./game/theme');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'state.json');
@@ -38,17 +39,30 @@ const TYPES = {
 };
 const ROUTES = { '/screen': 'screen/index.html', '/play': 'play/index.html', '/control': 'control/index.html' };
 
-function sendFile(res, rel) {
-  const file = path.join(PUBLIC_DIR, rel);
-  if (!file.startsWith(PUBLIC_DIR + path.sep)) return notFound(res);
+function sendFile(res, rel, base = PUBLIC_DIR) {
+  const file = path.join(base, rel);
+  if (!file.startsWith(base + path.sep)) return notFound(res);
   fs.readFile(file, (err, buf) => {
     if (err) return notFound(res);
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    res.end(buf);
+    const ext = path.extname(file);
+    res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    // Seiten tragen den App-Namen des Themes (Tab-Titel, Name auf dem Home-Bildschirm)
+    res.end(ext === '.html' ? themeHtml(buf.toString('utf8')) : buf);
   });
 }
+function sendText(res, type, body) { res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' }); res.end(body); }
 function notFound(res) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Nicht gefunden'); }
 
+// ---------- Theme ----------
+// /theme/… liefert Dateien aus themes/<aktiv>/, /theme/texts.js die Texte als ES-Modul.
+const themeHtml = (html) => { const th = theme(); return html.replaceAll('%APP_NAME%', th.name).replaceAll('%APP_SHORT%', th.shortName).replaceAll('%APP_SCREEN%', th.screenName || th.shortName).replaceAll('%APP_COLOR%', th.appColor || '#000000'); };
+function manifest(screen) {
+  const th = theme();
+  const icons = [192, 512].map((n) => ({ src: `/theme/icons/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' }));
+  return JSON.stringify(screen
+    ? { name: `${th.name} · Beamer`, short_name: th.screenName || th.shortName, start_url: '/screen', scope: '/screen', display: 'fullscreen', orientation: 'landscape', background_color: '#000000', theme_color: '#000000', icons }
+    : { name: th.name, short_name: th.shortName, start_url: '/play', scope: '/', display: 'standalone', orientation: 'portrait', background_color: th.appColor || '#000000', theme_color: th.appColor || '#000000', icons }, null, 2);
+}
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname.replace(/\/$/, '') || '/';
@@ -60,6 +74,12 @@ const server = http.createServer(async (req, res) => {
     return res.end(svg);
   }
   if (p === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
+  if (p === '/manifest.webmanifest' || p === '/screen.webmanifest') return sendText(res, TYPES['.webmanifest'], manifest(p === '/screen.webmanifest'));
+  if (p === '/theme/texts.js') {
+    const th = theme();
+    return sendText(res, TYPES['.js'], `export const THEME = ${JSON.stringify({ id: th.id, name: th.name, shortName: th.shortName })};\nexport const TEXTS = ${JSON.stringify(th.texts)};\n`);
+  }
+  if (p.startsWith('/theme/')) return sendFile(res, decodeURIComponent(p.slice('/theme/'.length)), theme().dir);
   return sendFile(res, decodeURIComponent(p.slice(1)));
 });
 

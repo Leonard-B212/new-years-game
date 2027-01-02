@@ -1,5 +1,5 @@
 'use strict';
-// Zufallsereignisse. Ronny (der echte) ruft sie zwischen zwei Fragen aus.
+// Zufallsereignisse. Die Figur des Themes ruft sie zwischen zwei Fragen aus.
 // Chance 15 % nach jeder Auflösung (außer nach der letzten Frage einer Runde), höchstens eins pro Runde,
 // nicht im Finale. Der Moderator kann bei einer Auflösung eins von Hand auslösen. Abschaltbar mit
 // settings.events = false, Chance über settings.eventChance.
@@ -15,15 +15,16 @@
 
 // Aufdecken der Karte: 1,2 s „Ereignis!“, 1,3 s Umdrehen, danach Zeit zum Lesen
 const INTRO_MS = 7500;
+const { t } = require('./theme');
 
 const EVENTS = {
   luck: { label: 'Glückskeks', kind: 'Sofort', text: 'Ein zufälliges Team findet einen Glückskeks.' },
-  treat: { label: 'Spendierlaune', kind: 'Sofort', text: 'Ronny ist großzügig: alle bekommen Chips.' },
+  treat: { label: 'Spendierlaune', kind: 'Sofort', get text() { return t('event.treat.text'); } },
   leak: { label: 'Jackpot-Leck', kind: 'Sofort', text: 'Der Jackpot leckt, das letzte Team bekommt 10 % davon.' },
-  reaction: { label: 'Raketenstart', kind: 'Handy', text: 'Tippt, sobald „JETZT!“ erscheint. Das schnellste Team gewinnt, wer zu früh tippt, zahlt.' },
+  reaction: { get label() { return t('event.reaction.label'); }, kind: 'Handy', text: 'Tippt, sobald „JETZT!“ erscheint. Das schnellste Team gewinnt, wer zu früh tippt, zahlt.' },
   coin: { label: 'Münzwurf', kind: 'Handy', text: 'Setzt bis zu 20 Chips auf Kopf oder Zahl. Richtig verdoppelt den Einsatz.' },
-  number: { label: 'Ronnys Zahl', kind: 'Handy', text: 'Ronny denkt an eine Zahl von 1 bis 10. Genau getroffen gibt viel, nah dran etwas.' },
-  challenge: { label: 'Ronnys Challenge', kind: 'In echt', text: 'Eine Aufgabe in echt. Der Croupier kürt den Sieger.' },
+  number: { get label() { return t('event.number.label'); }, kind: 'Handy', get text() { return t('event.number.text'); } },
+  challenge: { get label() { return t('event.challenge.label'); }, kind: 'In echt', text: 'Eine Aufgabe in echt. Der Croupier kürt den Sieger.' },
 };
 const DEFAULT_CHALLENGES = [
   { text: 'Bring mir was!', variants: ['etwas Rotes', 'eine Socke', 'einen Löffel', 'ein Feuerzeug', 'einen Schlüssel', 'einen Kronkorken', 'ein Haargummi', 'eine Münze'] },
@@ -175,7 +176,7 @@ const eventMethods = {
         const best = Math.min(...entries.map(([, x]) => Math.abs(x.value - secret)));
         entries.filter(([, x]) => Math.abs(x.value - secret) === best).forEach(([id]) => add(this.team(Number(id)), this.amount(10)));
       }
-      text = `Ronny dachte an die ${secret}.`;
+      text = t('event.number.result', { n: secret });
     } else if (e.id === 'challenge') {
       const w = e.data.winner !== undefined && e.data.winner !== null ? this.team(e.data.winner) : null;
       add(w, this.amount(40));

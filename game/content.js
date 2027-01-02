@@ -4,6 +4,7 @@
 const fs = require('fs');
 const { TYPES } = require('./types');
 const { RULES } = require('./rules');
+const { theme } = require('./theme');
 
 // Zeiten großzügig: Teams müssen sich absprechen. Haben alle eingeloggt, geht es ohnehin sofort weiter.
 const DEFAULT_SETTINGS = { triviaBets: true, betSeconds: 45, raiseSeconds: 25, chainGuessSeconds: 25, chainFlipSeconds: 4, chainDecideSeconds: 20, marketSeconds: 90 };
@@ -61,7 +62,7 @@ function loadContent(file) {
     fin.boss.forEach((q, i) => { check(q.type === 'trivia', `finale.boss ${i + 1}`, 'nur trivia erlaubt'); validateSlot(q, `finale.boss ${i + 1}`); });
     if (fin.allIn) { check(fin.allIn.type === 'trivia', 'finale.allIn', 'nur trivia erlaubt'); validateSlot(fin.allIn, 'finale.allIn'); }
   }
-  return { title: raw.title || 'Raketen-Roulette', settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) }, rounds: raw.rounds, finale: raw.finale || null, challenges: raw.challenges || null, missions: raw.missions || null };
+  return { title: raw.title || theme().name, settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) }, rounds: raw.rounds, finale: raw.finale || null, challenges: raw.challenges || null, missions: raw.missions || null };
 }
 
 module.exports = { loadContent };

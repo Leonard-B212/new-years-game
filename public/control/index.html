@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Raketen-Roulette · Moderation</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E">
-<meta name="theme-color" content="#0b0614">
+<title>%APP_NAME% · Moderation</title>
+<link rel="icon" href="/theme/icons/icon-192.png">
+<meta name="theme-color" content="%APP_COLOR%">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="apple-touch-icon" href="/theme/icons/icon-180.png">
 <link rel="stylesheet" href="/shared/theme.css">
+<link rel="stylesheet" href="/theme/theme.css">
 <style>
   body { padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px); max-width: 640px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-weight: 400; font-size: 28px; margin: 0 0 12px; color: var(--gold); }
@@ -48,6 +49,7 @@
 <script type="module">
 import { connect, esc, syncClock, secondsLeft } from '/shared/net.js';
 import { chip, ITEM_INFO } from '/shared/ui.js';
+import { t as txt } from '/shared/text.js';
 
 const PIN_KEY = 'nyg_control_pin';
 const view = document.getElementById('view');
@@ -65,7 +67,7 @@ const NEXT_LABEL = {
 };
 const STEP_NAME = {
   roundIntro: 'Rundenstart', announce: 'Ansage', bet: 'Wetten', question: 'Frage', raise: 'Nachlegen oder aussteigen',
-  reveal: 'Auflösung', roundEnd: 'Zwischenstand', fuse: 'Zündschnur brennt', roulette: 'Pause · Raketen-Roulette', market: 'Pause · Schwarzmarkt', event: 'Zufallsereignis',
+  reveal: 'Auflösung', roundEnd: 'Zwischenstand', fuse: txt('fuse.ctlStep'), roulette: txt('roulette.head'), market: 'Pause · Schwarzmarkt', event: 'Zufallsereignis',
 };
 
 // Springen zu jeder Frage (nur zum Entwickeln). Zeigt nur die Fragetypen, keine Inhalte.
@@ -80,7 +82,7 @@ function devCard() {
         : (state.dev.finale ? btn('Finale', { round: r, target: 'finale' }, g && g.step === 'finale') : '') + btn('Ende', { round: r, target: 'end' }, state.phase === 'end')}</div></div>`).join('');
   return `<div class="card" style="margin-top:10px;border-color:var(--bad)"><b>Springen</b> <span class="muted">(Chips bleiben, nur zum Testen)</span>
     <div class="muted" style="margin-top:8px">Bestimmtes Ereignis (bei einer Auflösung):</div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${[['luck', 'Glückskeks'], ['treat', 'Spendierlaune'], ['leak', 'Jackpot-Leck'], ['reaction', 'Raketenstart'], ['coin', 'Münzwurf'], ['number', 'Ronnys Zahl'], ['challenge', 'Challenge']]
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${[['luck', 'Glückskeks'], ['treat', 'Spendierlaune'], ['leak', 'Jackpot-Leck'], ['reaction', txt('event.reaction.label')], ['coin', 'Münzwurf'], ['number', txt('event.number.label')], ['challenge', 'Challenge']]
       .map(([id, l]) => `<button class="btn secondary" style="padding:8px 10px;font-size:13px" data-evid="${id}">${l}</button>`).join('')}</div>
     <div style="margin-top:8px;display:flex;gap:8px"><button class="btn secondary" data-act="back" style="flex:1">Eine Frage zurück</button>
       <button class="btn secondary" data-act="devChips" style="flex:1">+100 Chips für alle</button></div>${rows}</div>`;
@@ -132,15 +134,15 @@ function gameCard() {
   if (ev) label = ev.phase === 'intro' ? (ev.kind === 'Sofort' ? 'Karte aufgedeckt · Ergebnis' : 'Karte aufgedeckt · Los geht’s') : ev.phase === 'play' ? (ev.id === 'challenge' ? 'Ohne Sieger beenden' : 'Auflösen') : 'Weiter';
   if (fi) {
     const last = fi.hp <= 0 || fi.q >= fi.qs;
-    label = { intro: 'Raketen laden', load: 'Laden beenden', question: 'Feuer!', shot: last ? 'Zum Ergebnis' : 'Nächste Boss-Frage',
+    label = { intro: txt('finale.ctl').introButton, load: 'Laden beenden', question: 'Feuer!', shot: last ? 'Zum Ergebnis' : 'Nächste Boss-Frage',
       bossEnd: fi.hasAllIn ? 'All-In starten' : 'Zur Siegerehrung', allInBet: 'Einsätze schließen', allInQuestion: 'Auflösen', allInReveal: 'Zur Siegerehrung' }[fi.phase] || 'Weiter';
   }
-  const stepName = fi ? `Finale · ${{ cut1: 'Geständnis', cut2: 'Geständnis', cut3: 'Geständnis', cut4: 'Sprengung', intro: 'Ronny hebt ab', load: `Boss-Frage ${fi.q}: Raketen laden`, question: `Boss-Frage ${fi.q}`, shot: `Abschuss · Leben ${fi.hp}/${fi.maxHp}`,
-    bossEnd: fi.result && fi.result.fallen ? 'Ronny ist gefallen' : 'Ronny ist abgehauen', allInBet: 'All-In: Einsätze', allInQuestion: 'All-In: Frage', allInReveal: 'All-In: Auflösung' }[fi.phase]}` : null;
+  const stepName = fi ? `Finale · ${{ cut1: 'Geständnis', cut2: 'Geständnis', cut3: 'Geständnis', cut4: txt('finale.ctl').cut4, intro: txt('finale.ctl').intro, load: txt('finale.ctl').load.replace('{q}', fi.q), question: `Boss-Frage ${fi.q}`, shot: `Abschuss · Leben ${fi.hp}/${fi.maxHp}`,
+    bossEnd: fi.result && fi.result.fallen ? txt('finale.ctl').fallen : txt('finale.ctl').escaped, allInBet: 'All-In: Einsätze', allInQuestion: 'All-In: Frage', allInReveal: 'All-In: Auflösung' }[fi.phase]}` : null;
   const rl = g.step === 'roulette' ? g.roulette : null;
   if (rl) label = rl.phase === 'bet' ? 'Rien ne va plus · drehen' : rl.phase === 'spin' ? 'Kugel liegt' : `Pause beenden · Runde ${g.round + 1}`;
   if (g.step === 'announce' && g.type === 'chain') label = 'Kette starten';
-  if (g.step === 'announce' && g.type === 'fuse') label = 'Lunte zünden';
+  if (g.step === 'announce' && g.type === 'fuse') label = txt('fuse.ctlLight');
   const fz = g.step === 'fuse' ? g.fuse : null;
   if (fz) label = 'Sofort knallen lassen';
   if (ch) label = ch.phase === 'guess' ? 'Aufdecken' : ch.phase === 'flip' ? (ch.final ? 'Zur Auflösung' : 'Kassieren oder weiter') : 'Nächste Karte';
@@ -163,9 +165,9 @@ function gameCard() {
       <div class="muted">Wer was gekauft hat, siehst du nicht.</div>` : ''}
     ${rl ? `<div class="muted" style="margin:6px 0">${rl.phase === 'bet' ? `${Object.keys(rl.bets).length} von ${state.teams.length} Teams haben gesetzt` : rl.phase === 'result' ? `Ergebnis: ${rl.result.number}` : 'Rad dreht …'}</div>` : ''}
     ${rl && rl.phase === 'result' ? `<button class="btn" data-act="rouletteAgain" style="width:100%;margin-top:6px;padding:18px;font-size:20px">Nochmal drehen</button>
-      <button class="btn secondary" data-act="next" style="width:100%;margin-top:8px">${label}</button></div>` : fz ? `<div style="margin:8px 0">Kategorie: <b>${esc(g.category)}</b> · Böller bei <b>${esc((state.teams.find((t) => t.id === fz.holder) || {}).name || '?')}</b></div>
+      <button class="btn secondary" data-act="next" style="width:100%;margin-top:8px">${label}</button></div>` : fz ? `<div style="margin:8px 0">Kategorie: <b>${esc(g.category)}</b> · ${txt('fuse.ctlHolder')} <b>${esc((state.teams.find((t) => t.id === fz.holder) || {}).name || '?')}</b></div>
       <button class="btn" data-act="fusePass" style="width:100%;margin-top:6px;padding:18px;font-size:20px">Gültig · weitergeben</button>
-      <button class="btn secondary" data-act="fuseBack" style="width:100%;margin-top:8px" ${fz.canBack ? '' : 'disabled'}>Ungültig · Böller zurück</button>
+      <button class="btn secondary" data-act="fuseBack" style="width:100%;margin-top:8px" ${fz.canBack ? '' : 'disabled'}>${txt('fuse.ctlBack')}</button>
       <button class="btn secondary" data-act="next" style="width:100%;margin-top:8px">${label}</button></div>`
     : `<button class="btn" data-act="next" style="width:100%;margin-top:12px;padding:18px;font-size:20px">${label}</button></div>`}
     ${g.paused ? `<button class="btn" data-act="resume" style="width:100%;margin-top:10px;padding:16px;font-size:20px;background:var(--good)">Pause beenden · Uhr läuft weiter</button>`

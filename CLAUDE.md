@@ -13,13 +13,16 @@ Das vollständige Game Design steht in `GAME_DESIGN.md`. Vor größeren Änderun
 - Jeder Client bekommt den **kompletten öffentlichen Zustand** plus seinen privaten Teil (`me`). Clients zeichnen immer komplett neu aus dem Zustand. Kein clientseitiger Spielzustand außer dem Team-Token.
 - **Geheime Infos** (Antworten vor der Auflösung, Einsätze, Items, Aufträge) gehören nie in `publicState()`. Auch `/control` darf richtige Antworten erst nach der Auflösung zeigen, weil der Moderator mitspielt.
 - Ansichten: `public/screen` (Beamer, nur Anzeige, feste Bühne 1600×900 skaliert), `public/play` (Team-Handys), `public/control` (Moderation, PIN).
-- Gemeinsames: `public/shared/net.js` (WebSocket mit Reconnect), `public/shared/theme.css` (alle Farben/Schriften als CSS-Variablen).
+- Gemeinsames: `public/shared/net.js` (WebSocket mit Reconnect), `public/shared/theme.css` (gemeinsame Bauteile und Bewegungen), `public/shared/text.js` (`t()` für Theme-Texte).
+- **Themes** (`themes/<id>/`, Standard `rakete`, Auswahl über `THEME`): alles, was eine Party ausmacht. `theme.json` (Name, App-Name, alle thematischen Texte unter `texts`), `theme.css` (Schriften, Farben als CSS-Variablen, Animationen der Figur), `host.js` (Figur als SVG, Sprüche, Böller, Roulette-Zeiger, Finale-Bilder, Hintergrund), `icons/`, `fonts/`. Der Server liefert das aktive Theme unter `/theme/…` aus (`game/theme.js`), Manifeste und Seitentitel kommen aus `theme.json`.
+- **Keine thematischen Texte im Code.** Alles mit Figur, Anlass oder Requisiten (Ronny, Rakete, Böller, Silvester …) gehört in `theme.json` und wird über `t('schlüssel')` (Server) bzw. `txt('schlüssel')` (Ansichten) geholt. `test/theme.test.js` prüft, dass jedes Theme alle benutzten Schlüssel hat.
 - **Inhalte** (Fragen) kommen aus Katalogen `content/*.json` (z. B. `leicht.json`, Proberunde fest `tutorial.json`) mit festem Schema pro Fragetyp (siehe `GAME_DESIGN.md`, Abschnitt 6). Mechaniken nie an konkrete Fragen koppeln.
 
 ## Design
 - Look: **Glamour-Casino** (Schwarz, Gold, Elfenbein, grüner Filz, Bordeaux, Art-Déco). Entwürfe: Designboards auf claude.ai.
-- Alle Farben, Schriften und wiederkehrenden Bauteile (Doppelrahmen `.frame`/`.frame-in`, Knöpfe, Chips, Animationen) in `public/shared/theme.css`. Schriften liegen lokal in `public/fonts` (Limelight, Josefin Sans, OFL).
-- `public/shared/ui.js`: Team-Pokerchips (`chip()`, Buchstaben aus dem Teamnamen), Ronny Rakete als SVG (`ronny()`), Ronnys Sprüche (`ronnyLine()`), Funken (`sparks()`), `once()` für Animationen, die beim Neuzeichnen nicht neu starten sollen.
+- Wiederkehrende Bauteile (Doppelrahmen `.frame`/`.frame-in`, Knöpfe, Chips, Animationen) in `public/shared/theme.css`, Farben und Schriften im Theme (`themes/rakete/theme.css`, Schriften lokal in `themes/rakete/fonts`: Limelight, Josefin Sans, OFL).
+- `public/shared/ui.js`: Team-Pokerchips (`chip()`, Buchstaben aus dem Teamnamen), Sprüche der Figur (`hostLine()`, Texte aus `host.js`), Funken (`sparks()`), `once()` für Animationen, die beim Neuzeichnen nicht neu starten sollen.
+- Figur aus dem Theme: `host()` (Ronny Rakete als SVG), Klassen `.host-bob` (schwebt) und `.host-eyes` (Augen für Blinzeln/Umschauen).
 - Teamfarben im Server (`TEAM_COLORS`) sind die Schlüssel der Chip-Designs.
 - Animationen respektieren `prefers-reduced-motion`.
 
